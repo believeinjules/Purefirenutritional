@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { products } from "@/data/products";
 import { SHOP_SYSTEMS, getSystem, productInSystem, SYSTEM_HELP_LINE } from "@/data/systems";
+import { pageProducts } from "@/data/bodySystems";
+import { tagsFor } from "@/data/productTags";
+import fs from "node:fs";
+import path from "node:path";
 import { DOCTOR_QUESTIONS } from "@/data/doctorQuestions";
 import {
   PROTOCOLS,
@@ -46,6 +50,48 @@ describe("shop by system", () => {
     const organ = getSystem("organ")!;
     expect(productInSystem(products.find((p) => p.id === "bonomarlot")!, organ)).toBe(true);
     expect(getSystem("nope")).toBeUndefined();
+  });
+
+  it("Brain & Cognitive Vitality filter is five products; homepage card is three", () => {
+    const brain = getSystem("brain")!;
+    expect(brain.listed).toEqual(["prime-peptide-brain", "cerluten", "pinealon"]);
+    const filterIds = products.filter((p) => productInSystem(p, brain)).map((p) => p.id);
+    expect([...filterIds].sort()).toEqual([
+      "cerluten",
+      "mesotel",
+      "mesotel-ultra",
+      "pinealon",
+      "prime-peptide-brain",
+    ]);
+    expect(filterIds).not.toContain("mesotel-neo");
+    expect(filterIds).not.toContain("mesotel-beauty");
+
+    const index = fs.readFileSync(path.resolve(__dirname, "../pages/Index.tsx"), "utf8");
+    expect(index).toContain('products: ["Prime Peptide Brain", "Cerluten", "Pinealon"]');
+    expect(index).not.toContain("Revilab ML 03");
+    expect(index).not.toContain("Revilab SL 02");
+    expect(index).not.toContain("Mesotel");
+
+    expect(filterIds).not.toContain("revilab-ml-03");
+    expect(filterIds).not.toContain("revilab-sl-02");
+    const pageIds = pageProducts({ kind: "system", slug: "brain-nervous-system" }, products).map((p) => p.id);
+    expect(pageIds).toContain("revilab-ml-03");
+    expect(pageIds).toContain("revilab-sl-02");
+    expect(pageIds).toContain("pinealon");
+    expect(pageIds).toContain("cerluten");
+    expect(pageIds).toContain("mesotel");
+    expect(pageIds).toContain("mesotel-ultra");
+    expect(pageIds).toContain("mesotel-neo");
+    expect(pageIds).not.toContain("mesotel-beauty");
+    expect(pageIds).toHaveLength(13);
+    expect(tagsFor("revilab-ml-03")).toContain("system:brain-nervous-system");
+    expect(tagsFor("revilab-sl-02")).toContain("system:brain-nervous-system");
+    expect(tagsFor("revilab-ml-03")).toContain("list:eyes-vision");
+
+    for (const hid of ["calsil-t", "indosine", "panaxod"]) {
+      expect(filterIds, hid).not.toContain(hid);
+      expect(pageIds, hid).not.toContain(hid);
+    }
   });
 });
 

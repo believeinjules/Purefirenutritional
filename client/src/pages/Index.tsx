@@ -32,7 +32,7 @@ const wellnessCategories = [
     title: "Brain & Cognitive Vitality",
     description:
       "The brain is the body's most adaptive organ — constantly rewiring, responding, and recovering. These formulas support memory, focus, neuroplasticity, and mental clarity across every stage of life.",
-    products: ["Cerluten", "Pinealon", "Prime Peptide Brain", "Revilab ML 03", "Revilab SL 02"],
+    products: ["Prime Peptide Brain", "Cerluten", "Pinealon"],
     href: "/products?category=PEPTIDE+BIOREGULATORS",
     cta: "Explore Cognitive Support",
   },

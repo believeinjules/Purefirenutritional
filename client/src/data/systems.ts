@@ -5,6 +5,11 @@
  * nothing new is claimed about any product:
  *  - `listed`: the same product lists the homepage "Guided by System" cards
  *    already show for each system (names not in the catalog are skipped).
+ *  - Brain & Cognitive Vitality: the homepage card lists Prime Peptide
+ *    Brain, Cerluten and Pinealon; the shop filter also includes Mesotel
+ *    and Mesotel Ultra (Julia, 2026-11-28). Revilab ML 03 and SL 02 stay
+ *    on the Brain & Nervous System browse page via their existing tags.
+ *    Mesotel Neo and Mesotel Beauty are not in the filter.
  *  - Longevity & Healthy Aging also includes every product in the existing
  *    "ANTI AGING-LONGEVITY" category.
  *  - Organ & Foundational Support also includes every Cytomax / Cytogen
@@ -43,7 +48,8 @@ export const SHOP_SYSTEMS: ShopSystem[] = [
     name: "Brain & Cognitive Vitality",
     intro:
       "For people who want to support focus, memory, and mental clarity as part of a long-term routine.",
-    listed: ["prime-peptide-brain", "revilab-ml-03", "revilab-sl-02"],
+    listed: ["prime-peptide-brain", "cerluten", "pinealon"],
+    includes: (p) => p.id === "mesotel" || p.id === "mesotel-ultra",
   },
   {
     id: "recovery",
