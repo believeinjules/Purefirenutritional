@@ -15,17 +15,47 @@ import { BUSINESS_PHONE_DISPLAY, BUSINESS_PHONE_HREF } from "@shared/contact-pho
 
 const EMAIL_PATTERN = /([A-Za-z0-9._%+-]+@purefirenutritional\.com)/g;
 
-/** Renders an answer with any of our addresses turned into mailto links. */
-function linkEmails(text: string): ReactNode[] {
-  return text.split(EMAIL_PATTERN).map((part, i) =>
-    i % 2 === 1 ? (
-      <a key={i} href={mailto(part)} className="text-orange-600 hover:underline">
-        {part}
-      </a>
-    ) : (
-      part
-    )
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Link emails, and any FAQ link labels that appear in the answer (internal, no target=_blank). */
+function linkAnswer(text: string, links: { href: string; label: string }[] = []): ReactNode[] {
+  const byLabel = new Map(
+    links
+      .filter((l) => l.label && l.href.startsWith("/"))
+      .sort((a, b) => b.label.length - a.label.length)
+      .map((l) => [l.label, l.href]),
   );
+  const labelRe = byLabel.size ? new RegExp(`(${[...byLabel.keys()].map(escapeRegExp).join("|")})`, "g") : null;
+
+  const linkPlain = (plain: string, keyPrefix: string): ReactNode[] => {
+    if (!labelRe || !plain) return [plain];
+    return plain.split(labelRe).map((part, i) => {
+      const href = byLabel.get(part);
+      return href ? (
+        <a key={`${keyPrefix}${i}`} href={href} className="text-orange-600 hover:underline">
+          {part}
+        </a>
+      ) : (
+        part
+      );
+    });
+  };
+
+  const out: ReactNode[] = [];
+  text.split(EMAIL_PATTERN).forEach((part, i) => {
+    if (i % 2 === 1) {
+      out.push(
+        <a key={`e${i}`} href={mailto(part)} className="text-orange-600 hover:underline">
+          {part}
+        </a>,
+      );
+    } else {
+      out.push(...linkPlain(part, `p${i}-`));
+    }
+  });
+  return out;
 }
 
 interface FAQItem {
@@ -80,8 +110,8 @@ export const faqs: FAQItem[] = [
   {
     category: "General",
     question: "How do I know a product is genuine?",
-    answer: `Every genuine package carries a lot number and expiry date, and ours are listed on each product page so you can match them. Pure Fire Nutritional is an authorized U.S. retailer of Khavinson peptide bioregulators. If you have a question about a product you already bought, email ${SUPPORT_EMAIL} with the lot number and we'll help you check it.`,
-    links: [{ href: "/authenticity", label: "Authenticity" }],
+    answer: `Every genuine package carries a lot number and expiry date. Enter your bottle's lot number in Batch Passport. Pure Fire Nutritional is an authorized U.S. retailer of Khavinson peptide bioregulators. If you have a question about a product you already bought, email ${SUPPORT_EMAIL} with the lot number and we'll help you check it.`,
+    links: [{ href: "/batch-passport", label: "Batch Passport" }, { href: "/authenticity", label: "Authenticity" }],
   },
   // Products
   {
@@ -249,7 +279,7 @@ export default function FAQ() {
                 </button>
                 {openIndex === index && (
                   <CardContent className="pt-0 pb-4 px-4">
-                    <p className="text-gray-600 leading-relaxed">{linkEmails(faq.answer)}</p>
+                    <p className="text-gray-600 leading-relaxed">{linkAnswer(faq.answer, [...(faq.link ? [faq.link] : []), ...(faq.links ?? [])])}</p>
                     {[...(faq.link ? [faq.link] : []), ...(faq.links ?? [])].length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
                         {[...(faq.link ? [faq.link] : []), ...(faq.links ?? [])].map((l) => (

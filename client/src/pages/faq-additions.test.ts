@@ -28,7 +28,7 @@ describe("FAQ additions (Oct 2026)", () => {
   it("drafted answers are 2–4 sentences, no dosing figures or disease words", () => {
     for (const q of DRAFTED) {
       const a = faqs.find((f) => f.question === q)!.answer;
-      const n = a.split(/(?<=[.!?])\s+/).length;
+      const n = a.replace(/U\.S\./g, "US").split(/(?<=[.!?])\s+/).length;
       expect(n, q).toBeGreaterThanOrEqual(2);
       expect(n, q).toBeLessThanOrEqual(4);
       expect(a, q).not.toMatch(/\bmg\b|capsules? (daily|a day)|times (a|per) day|\bcure|disease|treat/i);
@@ -38,12 +38,22 @@ describe("FAQ additions (Oct 2026)", () => {
       expect(APPROVED[q].replace(FDA_SENTENCE, "")).not.toMatch(/\bcure|disease|\bmg\b/i);
     }
   });
-  it("links: genuine → /authenticity, start → guide anchor + Ask Pepita, shipping/returns → policies", () => {
+  it("links: genuine → /batch-passport + /authenticity, start → guide anchor + Ask Pepita, shipping/returns → policies", () => {
     const links = (q: string) => (faqs.find((f) => f.question === q)!.links ?? []).map((l) => l.href);
-    expect(links("How do I know a product is genuine?")).toEqual(["/authenticity"]);
+    expect(links("How do I know a product is genuine?")).toEqual(["/batch-passport", "/authenticity"]);
     expect(links("Which one should I start with?")[0]).toBe("/learn/what-are-khavinson-peptide-bioregulators#cytomaxes-vs-cytogens");
     expect(links("Which one should I start with?")[1]).toMatch(/^\/ai-assistant\?q=/);
     expect(links("How much does shipping cost, and how long does it take?")).toEqual(["/shipping"]);
     expect(links("What is your return policy?")).toEqual(["/returns"]);
+  });
+
+  it("genuine answer points lot lookup to Batch Passport, not product pages", () => {
+    const faq = faqs.find((f) => f.question === "How do I know a product is genuine?")!;
+    expect(faq.answer).toContain(
+      "Every genuine package carries a lot number and expiry date. Enter your bottle's lot number in Batch Passport.",
+    );
+    expect(faq.answer).not.toMatch(/listed on (each|every) product page/i);
+    expect(faq.answer).toContain("Pure Fire Nutritional is an authorized U.S. retailer of Khavinson peptide bioregulators.");
+    expect(faq.answer).toContain("email");
   });
 });

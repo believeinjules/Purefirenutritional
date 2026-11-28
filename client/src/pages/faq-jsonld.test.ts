@@ -29,6 +29,11 @@ describe("/faq FAQPage JSON-LD", () => {
       expect(q.acceptedAnswer.text).not.toMatch(/<[a-z/][^>]*>/i);
     });
     expect(new Set(qs.map((q) => q.name)).size).toBe(qs.length);
+    const genuine = qs.find((q) => q.name === "How do I know a product is genuine?");
+    expect(genuine?.acceptedAnswer.text).toContain(
+      "Every genuine package carries a lot number and expiry date. Enter your bottle's lot number in Batch Passport.",
+    );
+    expect(genuine?.acceptedAnswer.text).not.toMatch(/listed on (each|every) product page/i);
   });
 
   it("is in the server-rendered <head> of /faq (what prerender.mjs writes)", () => {
