@@ -1,6 +1,6 @@
 import { useState, useId, type MouseEvent } from "react";
 import { ShoppingCart } from "lucide-react";
-import { toast } from "sonner";
+import { toastAddedToCart } from "@/lib/cartToast";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -82,7 +82,7 @@ export default function QuickAddToCart({
     } else {
       addToCart(product as any, 1, size);
     }
-    toast.success(`${product.name} added to cart`);
+    toastAddedToCart(`${product.name} added to cart`, options.find((o) => o.size === size)?.label);
     setOpen(false);
   };
 

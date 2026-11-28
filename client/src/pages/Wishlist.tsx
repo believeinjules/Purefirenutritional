@@ -9,6 +9,7 @@ import { useCart } from '@/contexts/CartContext';
 import { products } from '@/data/products';
 import { getDefaultCartSize } from '@/lib/productSize';
 import { toast } from 'sonner';
+import { toastAddedToCart } from '@/lib/cartToast';
 import { formatUSD } from "@shared/format-price";
 
 export default function Wishlist() {
@@ -30,7 +31,7 @@ export default function Wishlist() {
     if (product) {
       // Cart refreshes the product to live (Firestore) prices; checkout charges those.
       addToCart(product, 1, getDefaultCartSize(product));
-      toast.success('Added to cart');
+      toastAddedToCart(`${product.name} added to cart`);
     } else {
       toast.error("This product is no longer available");
     }

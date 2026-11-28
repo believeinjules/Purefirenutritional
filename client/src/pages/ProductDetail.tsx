@@ -13,6 +13,7 @@ import AskPeppyButton from "@/components/guidance/AskPeppyButton";
 import ProtocolTabs, { type ProtocolSelection } from "@/components/guidance/ProtocolTabs";
 import DoctorQuestionsCard from "@/components/guidance/DoctorQuestionsCard";
 import { toast } from 'sonner';
+import { toastAddedToCart } from '@/lib/cartToast';
 import { fetchProductById, Product } from "@/lib/productsStorage";
 import ProductImageGallery from "@/components/ProductImageGallery";
 import VariantSelector from "@/components/VariantSelector";
@@ -417,7 +418,10 @@ export default function ProductDetail() {
                       return;
                     }
                     addToCart(product, quantity, selectedSize, activeBundle !== 1 ? activeBundle : undefined);
-                    toast.success(activeBundle !== 1 ? `${bundleLabel(activeBundle)} added to cart!` : 'Added to cart!');
+                    toastAddedToCart(
+                      activeBundle !== 1 ? `${bundleLabel(activeBundle)} added to cart!` : `${product.name} added to cart`,
+                      activeBundle !== 1 ? product.name : [packageLabel, quantity > 1 ? `Qty ${quantity}` : undefined].filter(Boolean).join(' · ') || undefined
+                    );
                   }}
                   className="basis-full w-full order-last sm:order-none sm:basis-0 sm:w-auto sm:flex-1 min-w-0 bg-gray-900 hover:bg-orange-600 transition-colors text-sm sm:text-base"
                 >

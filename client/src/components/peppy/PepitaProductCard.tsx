@@ -5,6 +5,7 @@ import type { PeppyProductSuggestion, ResearchSource } from "@shared/peppy/types
 import { isHiddenProduct } from "@shared/hidden-products";
 import PreorderBadge from "@/components/PreorderBadge";
 import { useCart } from "@/contexts/CartContext";
+import { toastAddedToCart } from "@/lib/cartToast";
 import { useStoreProduct } from "./ProductPreview";
 import { firstSentence } from "@/lib/pepitaPreview";
 import { cardPrice, cardSizeOptions, createCardAdder, purchaseState } from "@/lib/pepitaCart";
@@ -114,6 +115,7 @@ export default function PepitaProductCard({
     setStatus("adding");
     const r = await adder(store, chosen);
     setStatus(r === "added" ? "added" : "idle");
+    if (r === "added") toastAddedToCart(`${name} added to cart`);
   };
 
   return (

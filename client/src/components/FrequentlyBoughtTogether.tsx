@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, ShoppingCart } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
-import { toast } from "sonner";
+import { toastAddedToCart } from "@/lib/cartToast";
 import { formatUSD } from "@shared/format-price";
 import { recommendationCardCopy } from "@/lib/recommendationCopy";
 
@@ -75,7 +75,7 @@ export default function FrequentlyBoughtTogether({
       addToCart(product, 1, "20");
     });
 
-    toast.success(
+    toastAddedToCart(
       `Added ${productsToAdd.length} ${productsToAdd.length === 1 ? 'product' : 'products'} to cart`
     );
   };

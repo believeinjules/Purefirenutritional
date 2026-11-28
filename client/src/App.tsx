@@ -171,7 +171,8 @@ function App() {
           <CartProvider>
             <WishlistProvider>
               <TooltipProvider>
-                <Toaster />
+                {/* Top offset keeps the add-to-cart toast (top-center) under the 80px sticky header. */}
+                <Toaster offset={{ top: 92 }} mobileOffset={{ top: 92 }} />
                 <SiteSeo />
                 <Router />
                 {/* Overlay only; renders nothing until mounted in the browser. */}
