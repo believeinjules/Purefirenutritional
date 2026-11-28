@@ -11,7 +11,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatVerificationSendFailureMessage } from "@/lib/emailVerification";
 import { toast } from "sonner";
-import { SUPPORT_EMAIL, mailto } from "@shared/contact-emails";
+import { CONTACT_EMAIL, mailto } from "@shared/contact-emails";
 import { removeAppliedCode } from "@/lib/dailyFire";
 import { formatUSD } from "@shared/format-price";
 
@@ -190,8 +190,8 @@ export default function CheckoutSuccess() {
                     <p className="text-sm text-blue-800">
                       If a confirmation email doesn't arrive at{" "}
                       <strong>{checkoutEmail}</strong>, check your spam folder or write to{" "}
-                      <a href={mailto(SUPPORT_EMAIL)} className="underline">
-                        {SUPPORT_EMAIL}
+                      <a href={mailto(CONTACT_EMAIL)} className="underline">
+                        {CONTACT_EMAIL}
                       </a>{" "}
                       with this page still open.
                     </p>
@@ -329,8 +329,8 @@ export default function CheckoutSuccess() {
           <div className="text-center mt-8">
             <p className="text-sm text-gray-600">
               Need help? Contact our support team at{" "}
-              <a href={mailto(SUPPORT_EMAIL)} className="text-orange-600 font-medium">
-                {SUPPORT_EMAIL}
+              <a href={mailto(CONTACT_EMAIL)} className="text-orange-600 font-medium">
+                {CONTACT_EMAIL}
               </a>
             </p>
             {!user && (

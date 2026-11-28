@@ -48,7 +48,7 @@ export const PUBLIC_PAGE_HEADS: Record<string, PageHead> = {
   "/contact": {
     title: "Contact | Pure Fire Nutritional",
     description:
-      "Email support@purefirenutritional.com with questions about orders or products, or browse the FAQ. Pure Fire Nutritional is based in Brooklyn, NY.",
+      "Email contact@purefirenutritional.com with questions about orders or products, or browse the FAQ. Pure Fire Nutritional is based in Brooklyn, NY.",
   },
   "/batch-passport": {
     title: "Batch Passport: Look Up Your Lot | Pure Fire Nutritional",

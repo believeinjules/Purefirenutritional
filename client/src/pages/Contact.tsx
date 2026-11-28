@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import PageSeo from "@/components/seo/PageSeo";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
-import { SUPPORT_EMAIL, mailto } from "@shared/contact-emails";
+import { CONTACT_EMAIL, mailto } from "@shared/contact-emails";
 import { BUSINESS_PHONE_DISPLAY, BUSINESS_PHONE_HREF } from "@shared/contact-phone";
 import { requirePageHead } from "@/lib/seo/publicHeads";
 
@@ -21,15 +21,16 @@ export default function Contact() {
           <p className="text-[11px] uppercase tracking-[0.28em] text-stone-500">Contact</p>
           <h1 className="mt-4 font-serif text-5xl font-normal tracking-tight text-stone-900">Get in touch</h1>
           <p className="mt-6 text-base md:text-lg leading-relaxed text-stone-600">
-            Questions about an order, a product, or the store? Email us, or check the FAQ. There is no contact form on this page.
+            Questions about an order, a product, or the store? Email us at{" "}
+            <a href={mailto(CONTACT_EMAIL)} className={a}>{CONTACT_EMAIL}</a>, or check the FAQ.
           </p>
 
           <section className="mt-14" aria-labelledby="contact-email">
             <h2 id="contact-email" className={h2}>Email</h2>
             <p className={p}>
               The best way to reach us is{" "}
-              <a href={mailto(SUPPORT_EMAIL)} className={a} data-testid="contact-support-email">
-                {SUPPORT_EMAIL}
+              <a href={mailto(CONTACT_EMAIL)} className={a} data-testid="contact-support-email">
+                {CONTACT_EMAIL}
               </a>
               .
             </p>

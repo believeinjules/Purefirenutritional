@@ -13,7 +13,7 @@ import { getCartLineUnitUSD } from "@shared/product-prices";
 import { bundleLabel } from "@shared/bundle-pricing";
 import { SHIPPING_RULE_SENTENCE } from "@/lib/shippingCopy";
 import { shippingCentsForMerchandiseUSD } from "@shared/shipping-rate";
-import { SUPPORT_EMAIL, mailto } from "@shared/contact-emails";
+import { CONTACT_EMAIL, mailto } from "@shared/contact-emails";
 import { AppliedCodeNotice, useAppliedDiscount } from "@/components/promo/AppliedDiscount";
 import { dailyFireEmail, removeAppliedCode } from "@/lib/dailyFire";
 import { formatUSD } from "@shared/format-price";
@@ -214,8 +214,8 @@ export default function Checkout() {
                   </p>
                   <p className="text-sm text-gray-500 mt-3">
                     Questions about your order? Email{" "}
-                    <a href={mailto(SUPPORT_EMAIL)} className="text-orange-600 hover:underline">
-                      {SUPPORT_EMAIL}
+                    <a href={mailto(CONTACT_EMAIL)} className="text-orange-600 hover:underline">
+                      {CONTACT_EMAIL}
                     </a>
                     .
                   </p>
