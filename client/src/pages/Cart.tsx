@@ -41,6 +41,7 @@ export default function Cart() {
   const shippingLabel = shippingCents === 0 ? "Free" : formatCartUSD(shippingCents / 100);
   const { applied, discountUSD } = useAppliedDiscount(subtotal);
   const orderTotal = subtotal - discountUSD + shippingCents / 100;
+  const bottleCount = items.reduce((acc, item) => acc + item.quantity * bottlesInBundle(item.bundle ?? 1), 0);
 
   if (!items || items.length === 0) {
     return (
@@ -202,7 +203,7 @@ export default function Cart() {
                   
                   <div className="space-y-2 mb-4">
                     <div className="flex justify-between text-gray-600">
-                      <span>Subtotal ({items.reduce((acc, item) => acc + item.quantity * bottlesInBundle(item.bundle ?? 1), 0)} bottles)</span>
+                      <span>Subtotal ({bottleCount} {bottleCount === 1 ? "bottle" : "bottles"})</span>
                       <span>{formatCartUSD(getTotal())}</span>
                     </div>
                     {applied && discountUSD > 0 && (
