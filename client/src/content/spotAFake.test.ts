@@ -21,6 +21,7 @@ describe("/how-to-spot-a-fake content", () => {
       sentence: undefined,
       tail: "Be careful with relabeled or plain bottles.",
       link: undefined,
+      afterLink: undefined,
     });
     expect(renderableItem({ ...packaging, detail: "a printed box with a blister pack" })?.sentence).toBe(
       "Genuine product comes in a printed box with a blister pack."
@@ -34,5 +35,18 @@ describe("/how-to-spot-a-fake content", () => {
       label: "Ours is here.",
       href: "/docs/auth.pdf",
     });
+  });
+
+  it("points lot and expiry lookup to Batch Passport, not product pages", () => {
+    const lot = SPOT_A_FAKE.items.find((i) => i.title === "Lot and expiry.")!;
+    const r = renderableItem(lot)!;
+    expect(r.tail).toBe("Every genuine package carries a lot number and expiry date. Enter your bottle's lot number in");
+    expect(r.link).toEqual({ label: "Batch Passport", href: "/batch-passport" });
+    expect(r.afterLink).toBe(".");
+    const rendered = `${r.tail} ${r.link?.label}${r.afterLink}`;
+    expect(rendered).toBe(
+      "Every genuine package carries a lot number and expiry date. Enter your bottle's lot number in Batch Passport."
+    );
+    expect(rendered).not.toMatch(/listed on (each|every) product page/i);
   });
 });

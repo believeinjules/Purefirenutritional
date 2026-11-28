@@ -43,12 +43,12 @@ export default function HowToSpotAFake() {
                         {" "}
                         <a
                           href={parts.link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          {...(parts.link.href.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                           className="text-orange-700 hover:underline"
                         >
                           {parts.link.label}
                         </a>
+                        {parts.afterLink}
                       </>
                     )}
                   </p>

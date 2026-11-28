@@ -23,6 +23,8 @@ export type FakeCheckItem = {
   tail?: string;
   /** Optional link shown only when `href` is set. */
   link?: { label: string; href: string };
+  /** Text shown right after the link (e.g. the closing period). */
+  afterLink?: string;
 };
 
 export const SPOT_A_FAKE = {
@@ -53,7 +55,10 @@ export const SPOT_A_FAKE = {
     {
       title: "Lot and expiry.",
       tail:
-        "Every genuine package carries a lot number and expiry date. Ours are listed on each product page so you can match them.",
+        "Every genuine package carries a lot number and expiry date. Enter your bottle's lot number in",
+      // Internal link: lots vary by batch, so they are looked up in Batch Passport, not listed on product pages.
+      link: { label: "Batch Passport", href: "/batch-passport" },
+      afterLink: ".",
     },
     {
       title: "The price.",
@@ -81,6 +86,7 @@ export function renderableItem(item: FakeCheckItem): {
   sentence?: string;
   tail?: string;
   link?: { label: string; href: string };
+  afterLink?: string;
 } | null {
   const hasDetailSlot = item.detail !== undefined;
   const detail = item.detail?.trim();
@@ -94,7 +100,7 @@ export function renderableItem(item: FakeCheckItem): {
   const link = item.link && href && (/^https:\/\//i.test(href) || href.startsWith("/")) ? { label: item.link.label, href } : undefined;
   const tail = item.tail?.trim() || undefined;
   if (!sentence && !tail && !link) return null;
-  return { sentence, tail, link };
+  return { sentence, tail, link, afterLink: link ? item.afterLink : undefined };
 }
 
 /** Bracket text must never reach customers. */
