@@ -1,5 +1,7 @@
 import React from 'react';
 import PageSeo from "@/components/seo/PageSeo";
+import Navigation from "@/components/Navigation";
+import Footer from "@/components/Footer";
 import { requirePageHead } from "@/lib/seo/publicHeads";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,7 +15,7 @@ import SupplierRelationship, { SUPPLIER_SECTION_ID, SUPPLIER_LINK_TEXT } from '@
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen flex flex-col bg-white">
       <PageSeo
         title={requirePageHead("/about").title}
         description={requirePageHead("/about").description}
@@ -21,6 +23,7 @@ export default function About() {
         type="website"
         jsonLd={[aboutOrganizationJsonLd()]}
       />
+      <Navigation />
       {/* Hero Section */}
       <section className="relative py-24 bg-brand-gradient text-white">
         <div className="absolute inset-0 bg-white/10"></div>
@@ -422,6 +425,7 @@ export default function About() {
           </div>
         </div>
       </section>
+      <Footer />
     </div>
   );
 }
