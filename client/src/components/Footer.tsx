@@ -179,22 +179,22 @@ export default function Footer() {
             <h3 className="font-semibold text-lg mb-4">Our Products</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/products?category=PEPTIDE+BIOREGULATORS" className="inline-block py-1.5 text-gray-400 hover:text-orange-500 transition-colors">
+                <Link href="/products?system=brain" className="inline-block py-1.5 text-gray-400 hover:text-orange-500 transition-colors">
                   Brain & Cognitive Vitality
                 </Link>
               </li>
               <li>
-                <Link href="/products" className="inline-block py-1.5 text-gray-400 hover:text-orange-500 transition-colors">
+                <Link href="/products?system=recovery" className="inline-block py-1.5 text-gray-400 hover:text-orange-500 transition-colors">
                   Recovery & Resilience
                 </Link>
               </li>
               <li>
-                <Link href="/products?category=ANTI+AGING-LONGEVITY" className="inline-block py-1.5 text-gray-400 hover:text-orange-500 transition-colors">
+                <Link href="/products?system=longevity" className="inline-block py-1.5 text-gray-400 hover:text-orange-500 transition-colors">
                   Longevity & Healthy Aging
                 </Link>
               </li>
               <li>
-                <Link href="/products?category=PEPTIDE+BIOREGULATORS" className="inline-block py-1.5 text-gray-400 hover:text-orange-500 transition-colors">
+                <Link href="/products?system=organ" className="inline-block py-1.5 text-gray-400 hover:text-orange-500 transition-colors">
                   Organ & Foundational Support
                 </Link>
               </li>

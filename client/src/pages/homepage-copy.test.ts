@@ -77,3 +77,26 @@ describe("shared footer (Julia, 2026-11-12)", () => {
     expect(footer).not.toContain("Authorized US retailer of Khavinson peptide bioregulators.");
   });
 });
+
+describe("homepage and footer system destinations (Julia, 2026-11-28)", () => {
+  it("Our Products footer links Brain, Recovery and Organ to shop-by-system filters", () => {
+    const footer = read("../components/Footer.tsx");
+    expect(footer).toMatch(/href="\/products\?system=brain"[\s\S]*?Brain & Cognitive Vitality/);
+    expect(footer).toMatch(/href="\/products\?system=recovery"[\s\S]*?Recovery & Resilience/);
+    expect(footer).toMatch(/href="\/products\?system=organ"[\s\S]*?Organ & Foundational Support/);
+    expect(footer).toMatch(/href="\/products\?system=longevity"[\s\S]*?Longevity & Healthy Aging/);
+    expect(footer).toMatch(/href="\/products\?category=NUTRITIONAL\+SUPPLEMENTS"[\s\S]*?Nutritional Supplements/);
+  });
+
+  it("homepage system-card CTAs for Brain, Recovery and Organ use the shop-by-system filters", () => {
+    expect(index).toContain('href: "/products?system=brain"');
+    expect(index).toContain('cta: "Explore Cognitive Support"');
+    expect(index).toContain('href: "/products?system=recovery"');
+    expect(index).toContain('cta: "Explore Recovery Tools"');
+    expect(index).toContain('href: "/products?system=organ"');
+    expect(index).toContain('cta: "Explore Foundational Support"');
+    expect(index).toContain('href: "/products?category=ANTI+AGING-LONGEVITY"');
+    expect(index).toContain('cta: "Explore Longevity"');
+    expect(index).not.toContain('href: "/products?category=PEPTIDE+BIOREGULATORS"');
+  });
+});

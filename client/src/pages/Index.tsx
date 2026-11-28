@@ -33,7 +33,7 @@ const wellnessCategories = [
     description:
       "The brain is the body's most adaptive organ — constantly rewiring, responding, and recovering. These formulas support memory, focus, neuroplasticity, and mental clarity across every stage of life.",
     products: ["Prime Peptide Brain", "Cerluten", "Pinealon"],
-    href: "/products?category=PEPTIDE+BIOREGULATORS",
+    href: "/products?system=brain",
     cta: "Explore Cognitive Support",
   },
   {
@@ -44,7 +44,7 @@ const wellnessCategories = [
     description:
       "Resilience is not the absence of stress — it's the capacity to return to balance. These products support the body's natural recovery systems: muscle, cardiovascular, immune, and nervous system.",
     products: ["Gotratix", "Chelohart", "Revilab ML 04", "Revilab SL 07", "Chondromix"],
-    href: "/products",
+    href: "/products?system=recovery",
     cta: "Explore Recovery Tools",
   },
   {
@@ -66,7 +66,7 @@ const wellnessCategories = [
     description:
       "Every system in the body depends on the health of its underlying organs. Targeted peptide bioregulators work at the cellular level to support the liver, kidneys, thyroid, immune system, and more.",
     products: ["Vladonix", "Svetinorm", "Thyreogen", "Pielotax", "Revilab ML 06"],
-    href: "/products?category=PEPTIDE+BIOREGULATORS",
+    href: "/products?system=organ",
     cta: "Explore Foundational Support",
   },
 ];
