@@ -95,7 +95,7 @@ describe("homepage and footer system destinations (Julia, 2026-11-28)", () => {
     expect(index).toContain('cta: "Explore Recovery Tools"');
     expect(index).toContain('href: "/products?system=organ"');
     expect(index).toContain('cta: "Explore Foundational Support"');
-    expect(index).toContain('href: "/products?category=ANTI+AGING-LONGEVITY"');
+    expect(index).toContain('href: "/products?system=longevity"');
     expect(index).toContain('cta: "Explore Longevity"');
     expect(index).not.toContain('href: "/products?category=PEPTIDE+BIOREGULATORS"');
   });

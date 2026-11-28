@@ -55,7 +55,7 @@ const wellnessCategories = [
     description:
       "Aging is a process — not a destination. Evidence-informed approaches to cellular health, antioxidant defense, and metabolic balance can meaningfully support how we age from the inside out.",
     products: ["Endoluten", "Revilab Anti-A.G.E.", "Spermidine Longevity", "GPL Man", "GPL Femme"],
-    href: "/products?category=ANTI+AGING-LONGEVITY",
+    href: "/products?system=longevity",
     cta: "Explore Longevity",
   },
   {
