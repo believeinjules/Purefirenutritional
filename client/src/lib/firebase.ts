@@ -1,7 +1,5 @@
 import { initializeApp, getApps } from "firebase/app";
-import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -20,12 +18,15 @@ const app = hasConfig
     : getApps()[0]
   : null;
 
-export const auth = app ? getAuth(app) : (null as any);
+/** Firestore stays here so shop, PDP, and cart price refresh are unchanged. */
 export const db = app ? getFirestore(app) : (null as any);
-export const storage = app ? getStorage(app) : (null as any);
 
 export function isFirebaseConfigured(): boolean {
   return hasConfig && app !== null;
+}
+
+export function getFirebaseApp() {
+  return app;
 }
 
 export default app;

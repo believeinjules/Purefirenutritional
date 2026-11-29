@@ -1,4 +1,5 @@
-import { auth, isFirebaseConfigured } from "./firebase";
+import { isFirebaseConfigured } from "./firebase";
+import { initFirebaseAuth } from "./firebaseAuth";
 
 /**
  * Call a protected /api/admin/* route with the signed-in user's Firebase ID
@@ -9,6 +10,7 @@ export async function adminFetch<T>(path: string, init: RequestInit = {}): Promi
   if (!isFirebaseConfigured()) {
     throw new Error("Firebase is not configured");
   }
+  const auth = await initFirebaseAuth();
   const user = auth?.currentUser;
   if (!user) {
     throw new Error("You must be signed in as an admin");
@@ -34,6 +36,7 @@ export async function adminFetch<T>(path: string, init: RequestInit = {}): Promi
 /** Download a protected /api/admin/* file (e.g. CSV) with the admin's ID token. */
 export async function adminDownload(path: string, fallbackName: string): Promise<void> {
   if (!isFirebaseConfigured()) throw new Error("Firebase is not configured");
+  const auth = await initFirebaseAuth();
   const user = auth?.currentUser;
   if (!user) throw new Error("You must be signed in as an admin");
   const idToken = await user.getIdToken();

@@ -65,7 +65,7 @@ import {
   type ProductInput,
   type ProductVariant,
 } from "@/lib/productsStorage";
-import { storage } from "@/lib/firebase";
+import app from "@/lib/firebase";
 import {
   DEFAULT_FULFILLMENT,
   FULFILLMENT_ADMIN_LABEL,
@@ -73,7 +73,7 @@ import {
   resolveFulfillment,
   type Fulfillment,
 } from "@shared/fulfillment";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -381,6 +381,8 @@ export default function ProductManager() {
   async function handleImageUpload(file: File) {
     setUploading(true);
     try {
+      if (!app) throw new Error("Firebase is not configured");
+      const storage = getStorage(app);
       const ext = file.name.split(".").pop();
       const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
       const storageRef = ref(storage, `products/${filename}`);

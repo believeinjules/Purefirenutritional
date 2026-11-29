@@ -4,21 +4,20 @@ import {
   useState,
   useEffect,
   useCallback,
+  useRef,
   ReactNode,
 } from "react";
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut as firebaseSignOut,
-  onAuthStateChanged,
-  updateProfile,
-  sendEmailVerification,
-  applyActionCode,
-  sendPasswordResetEmail,
-  User,
-} from "firebase/auth";
+import type { User } from "firebase/auth";
+import { useLocation } from "wouter";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
+import { db } from "@/lib/firebase";
+import {
+  getAuthInstance,
+  hasIndexedDBAuthUser,
+  hasLocalStorageAuthUser,
+  initFirebaseAuth,
+  pathNeedsAuth,
+} from "@/lib/firebaseAuth";
 import {
   getEmailVerificationActionCodeSettings,
   isEmailVerificationConfirmed,
@@ -61,7 +60,14 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+async function authRequired() {
+  const auth = await initFirebaseAuth();
+  if (!auth) throw new Error("Sign-in is not available right now.");
+  return auth;
+}
+
 async function sendVerificationToUser(target: User) {
+  const { sendEmailVerification } = await import("firebase/auth");
   const actionCodeSettings = getEmailVerificationActionCodeSettings();
   await sendEmailVerification(target, actionCodeSettings);
 }
@@ -69,20 +75,71 @@ async function sendVerificationToUser(target: User) {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [location] = useLocation();
+  const unsubRef = useRef<(() => void) | undefined>(undefined);
+  const listenStarted = useRef(false);
 
-  useEffect(() => {
+  const startAuthListener = useCallback(async () => {
+    if (listenStarted.current) return;
+    listenStarted.current = true;
+    const auth = await initFirebaseAuth();
     if (!auth) {
+      listenStarted.current = false;
+      setUser(null);
       setLoading(false);
       return;
     }
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const { onAuthStateChanged } = await import("firebase/auth");
+    unsubRef.current = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);
     });
-    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function boot() {
+      if (typeof window === "undefined") {
+        setLoading(false);
+        return;
+      }
+      // Auth-needed routes, or a cheap localStorage session hint: start now.
+      if (pathNeedsAuth(window.location.pathname) || hasLocalStorageAuthUser()) {
+        await startAuthListener();
+        return;
+      }
+      // Logged-out marketing path: do not create the Auth iframe.
+      setLoading(false);
+      // If IndexedDB has a persisted session, restore it without blocking first paint.
+      const persisted = await hasIndexedDBAuthUser();
+      if (cancelled || !persisted) return;
+      setLoading(true);
+      await startAuthListener();
+    }
+
+    boot();
+    return () => {
+      cancelled = true;
+    };
+  }, [startAuthListener]);
+
+  // Client-side navigation onto checkout / login / account / admin.
+  useEffect(() => {
+    if (!pathNeedsAuth(location)) return;
+    if (getAuthInstance() || listenStarted.current) return;
+    setLoading(true);
+    startAuthListener();
+  }, [location, startAuthListener]);
+
+  useEffect(() => {
+    return () => {
+      unsubRef.current?.();
+    };
   }, []);
 
   const refreshUser = useCallback(async (): Promise<User | null> => {
+    const auth = await initFirebaseAuth();
     if (!auth?.currentUser) {
       setUser(null);
       return null;
@@ -101,6 +158,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       birthday?: string
     ): Promise<SignUpResult> => {
       try {
+        const auth = await authRequired();
+        await startAuthListener();
+        const { createUserWithEmailAndPassword, updateProfile } = await import("firebase/auth");
         const { user: newUser } = await createUserWithEmailAndPassword(
           auth,
           email,
@@ -133,22 +193,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: err };
       }
     },
-    []
+    [startAuthListener]
   );
 
   const signIn = useCallback(
     async (email: string, password: string): Promise<{ error: any }> => {
       try {
+        const auth = await authRequired();
+        await startAuthListener();
+        const { signInWithEmailAndPassword } = await import("firebase/auth");
         await signInWithEmailAndPassword(auth, email, password);
         return { error: null };
       } catch (err: any) {
         return { error: err };
       }
     },
-    []
+    [startAuthListener]
   );
 
   const signOut = useCallback(async () => {
+    const auth = await initFirebaseAuth();
+    if (!auth) return;
+    const { signOut: firebaseSignOut } = await import("firebase/auth");
     await firebaseSignOut(auth);
   }, []);
 
@@ -157,6 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     sent: boolean;
   }> => {
     try {
+      const auth = await initFirebaseAuth();
       const current = auth?.currentUser;
       if (!current) {
         return {
@@ -179,6 +246,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       oobCode: string
     ): Promise<{ error: any; verified: boolean }> => {
       try {
+        const auth = await authRequired();
+        const { applyActionCode } = await import("firebase/auth");
         await applyActionCode(auth, oobCode);
       } catch (err: any) {
         return { error: err, verified: false };
@@ -214,7 +283,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const sendPasswordReset = useCallback(
     async (email: string): Promise<{ error: any }> => {
+      const auth = await initFirebaseAuth();
       if (!auth) return { error: new Error("Sign-in is not available right now.") };
+      const { sendPasswordResetEmail } = await import("firebase/auth");
       try {
         await sendPasswordResetEmail(auth, email, getPasswordResetActionCodeSettings());
         return { error: null };
