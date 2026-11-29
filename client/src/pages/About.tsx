@@ -171,7 +171,7 @@ export default function About() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-gray-700 leading-relaxed">
-                  Industry veteran with over 20 years of combined experience in the fitness, nutrition, and business industries, bringing a unique blend of business acumen and wellness knowledge.
+                  Industry veteran with more than 20 years of experience in the fitness, nutrition, and business industries, bringing a unique blend of business acumen and wellness knowledge.
                 </p>
                 <div className="space-y-2">
                   <p className="text-sm font-semibold text-gray-800">Professional Experience:</p>
@@ -207,7 +207,7 @@ export default function About() {
                 For a combined two decades, we have dedicated our lives to exploring the frontiers of human potential, but from two very different, yet complementary, worlds. One of us (Benjamin) has been on the front lines of physical performance, building and managing fitness empires where the drive for peak physical condition is relentless. The other (Julia) has worked in the intricate world of the human mind, guiding individuals and families toward holistic wellness and mental resilience as a therapist and wellness coach.
               </p>
               <p className="text-lg">
-                We saw the same struggle from two different angles: people were either building an engine with no driver or training a driver with no engine. The market was saturated with supplements that promised to fuel the body but ignored the mind—the very source of our drive, focus, and resilience.
+                We saw the same struggle from two different angles: people were working on either the body or the mind, but rarely both. The market was saturated with supplements that promised to fuel the body but ignored the mind—the very source of our drive, focus, and resilience.
               </p>
               <blockquote className="border-l-4 border-amber-500 pl-6 py-2 italic text-xl text-gray-800">
                 "We realized that true strength isn't just about what your body can endure. It's about the fire in your mind. We wanted to create something that fuels both."
@@ -339,14 +339,10 @@ export default function About() {
                   <Microscope className="h-8 w-8 text-white" />
                 </div>
                 <CardTitle className="text-2xl font-bold text-gray-800">Scientific Integrity</CardTitle>
-                <CardDescription className="text-gray-600">
-                  Every product is backed by rigorous research and clinical evidence
-                </CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600">
-                  We never compromise on scientific accuracy. Our formulations are based on 
-                  peer-reviewed research and proven clinical outcomes.
+                  We never compromise on scientific accuracy. We explain our products using published peer-reviewed research.
                 </p>
               </CardContent>
             </Card>
@@ -358,13 +354,13 @@ export default function About() {
                 </div>
                 <CardTitle className="text-2xl font-bold text-gray-800">Quality Excellence</CardTitle>
                 <CardDescription className="text-gray-600">
-                  Lot number, expiry, and certificate of analysis listed on every product where available.
+                  Look up your bottle's lot number and expiry date in{" "}
+                  <a href="/batch-passport" className="underline hover:text-amber-600">Batch Passport</a>.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600">
-                  We maintain the highest quality standards through rigorous testing, 
-                  premium ingredients, and state-of-the-art manufacturing processes.
+                  We choose our products carefully and source them directly from the manufacturer.
                 </p>
               </CardContent>
             </Card>
