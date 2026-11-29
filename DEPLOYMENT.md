@@ -252,7 +252,7 @@ EMAIL_PASS=your-app-password
 ```env
 # These are automatically set by Manus and don't need to be added to Vercel
 VITE_APP_TITLE=Pure Fire Nutritional
-VITE_APP_LOGO=/logo.png
+VITE_APP_LOGO=/logo-flame.jpeg
 ```
 
 ---

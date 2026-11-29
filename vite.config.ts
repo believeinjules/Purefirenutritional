@@ -2,8 +2,30 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 
+function redirectRetiredLogoPng(req: { url?: string }, res: { statusCode: number; setHeader: (k: string, v: string) => void; end: () => void }, next: () => void) {
+  const pathname = (req.url || "").split("?")[0];
+  if (pathname === "/logo.png") {
+    res.statusCode = 301;
+    res.setHeader("Location", "/logo-flame.jpeg");
+    res.end();
+    return;
+  }
+  next();
+}
+
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "redirect-retired-logo-png",
+      configureServer(server) {
+        server.middlewares.use(redirectRetiredLogoPng);
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use(redirectRetiredLogoPng);
+      },
+    },
+  ],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./client/src"),

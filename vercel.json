@@ -173,6 +173,11 @@
       "source": "/reviews",
       "destination": "/review",
       "permanent": true
+    },
+    {
+      "source": "/logo.png",
+      "destination": "/logo-flame.jpeg",
+      "statusCode": 301
     }
   ],
   "rewrites": [

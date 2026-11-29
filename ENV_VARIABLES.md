@@ -41,7 +41,7 @@ These are automatically set and don't need manual configuration:
 
 ```
 VITE_APP_TITLE=Pure Fire Nutritional
-VITE_APP_LOGO=/logo.png
+VITE_APP_LOGO=/logo-flame.jpeg
 ```
 
 ## Setting Variables in Different Environments
