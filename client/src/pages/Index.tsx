@@ -179,15 +179,11 @@ export default function Index() {
 
           {/* CTA Buttons */}
           <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/products">
-              <a className="btn-primary">
+            <Link href="/products" className="btn-primary">
                 Explore Products
-              </a>
             </Link>
-            <Link href="/science">
-              <a className="btn-secondary">
+            <Link href="/science" className="btn-secondary">
                 See the research
-              </a>
             </Link>
           </div>
 
@@ -306,8 +302,7 @@ export default function Index() {
             <p style={{ marginBottom: "4px" }}>Short. Tissue-specific. Capsules in short cycles, not shots.</p>
             <p>Deeper action. So cells start regulating themselves.</p>
           </div>
-          <Link href="/faq">
-            <a style={{
+          <Link href="/faq" style={{
               fontFamily: "'Inter', 'Inter Fallback', sans-serif",
               fontSize: "12px",
               letterSpacing: "0.12em",
@@ -318,7 +313,6 @@ export default function Index() {
               paddingBottom: "2px",
             }}>
               See FAQ for full comparison →
-            </a>
           </Link>
         </div>
       </section>
@@ -393,10 +387,8 @@ export default function Index() {
           </div>
 
           <div className="text-center mt-10">
-            <Link href="/products">
-              <a className="btn-primary">
+            <Link href="/products" className="btn-primary">
                 View All Products →
-              </a>
             </Link>
           </div>
         </div>
@@ -416,10 +408,8 @@ export default function Index() {
             <p className="text-gray-600 leading-relaxed mb-6">
               Developed over 40+ years of research at the St. Petersburg Institute of Bioregulation and Gerontology under Prof. Vladimir Khavinson, peptide bioregulators are tissue-specific formulas that work at the cellular level — supporting the body's own regulatory systems rather than overriding them.
             </p>
-            <Link href="/science">
-              <a className="btn-secondary" style={{ color: "#E8793A", borderColor: "#E8793A40" }}>
+            <Link href="/science" className="btn-secondary" style={{ color: "#E8793A", borderColor: "#E8793A40" }}>
                 Explore the Research →
-              </a>
             </Link>
           </div>
         </div>
@@ -482,15 +472,11 @@ export default function Index() {
             Pepita AI Concierge can help you understand which products align with your health goals, lifestyle, and areas of focus — with no pressure, no upsell.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/ai-assistant">
-              <a className="btn-primary">
+            <Link href="/ai-assistant" className="btn-primary">
                 <span className="inline-flex items-center gap-2"><Sparkles className="w-4 h-4" /> Talk to Pepita AI Concierge</span>
-              </a>
             </Link>
-            <Link href="/products">
-              <a className="btn-secondary">
+            <Link href="/products" className="btn-secondary">
                 Browse All Products →
-              </a>
             </Link>
           </div>
         </div>
