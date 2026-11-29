@@ -161,6 +161,9 @@ function assertUniqueIndexableHeads() {
 
 async function prerender() {
   const ssr = await import(path.join(distDir, "server/entry-server.js"));
+  // Resolve lazy route modules so renderToString never suspends and every
+  // prerendered page still contains its full body.
+  await ssr.preloadAllLazyPages();
   const template = fs.readFileSync(path.join(distDir, "index.html"), "utf-8");
   const buildDate = new Date().toISOString().slice(0, 10);
 

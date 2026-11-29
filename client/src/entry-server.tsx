@@ -20,6 +20,7 @@ export { bundleLifestyleImage, getMixedBundle } from "@shared/mixed-bundles";
 import { BUSINESS_PHONE_DISPLAY, BUSINESS_PHONE_HREF, BUSINESS_PHONE_SCHEMA } from "@shared/contact-phone";
 export const BUSINESS_PHONE = { display: BUSINESS_PHONE_DISPLAY, href: BUSINESS_PHONE_HREF, schema: BUSINESS_PHONE_SCHEMA };
 export { bundleHead, liveBundleRoutes, llmsBundleSection } from "./lib/seo/bundle";
+export { preloadAllLazyPages, preloadForPath } from "./lib/lazyRoutes";
 export { isPublicReview, toPublicReview, summarize as summarizeReviews, visibleProductReviews } from "@shared/reviews";
 
 // Simple static location hook for SSR — no useSyncExternalStore needed

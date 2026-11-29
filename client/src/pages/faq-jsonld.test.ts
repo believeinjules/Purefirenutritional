@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render } from "../entry-server";
+import { render, preloadForPath } from "../entry-server";
 import { faqs } from "./FAQ";
 import { faqPageJsonLd } from "@/lib/seo";
 
@@ -36,7 +36,8 @@ describe("/faq FAQPage JSON-LD", () => {
     expect(genuine?.acceptedAnswer.text).not.toMatch(/listed on (each|every) product page/i);
   });
 
-  it("is in the server-rendered <head> of /faq (what prerender.mjs writes)", () => {
+  it("is in the server-rendered <head> of /faq (what prerender.mjs writes)", async () => {
+    await preloadForPath("/faq");
     const { helmet } = render("/faq");
     const blocks = ldBlocks(helmet.script.toString()).filter((b) => b["@type"] === "FAQPage");
     expect(blocks).toHaveLength(1);

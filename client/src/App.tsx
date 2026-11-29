@@ -8,7 +8,7 @@ import { CartProvider } from "./contexts/CartContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import { WishlistProvider } from "./contexts/WishlistContext";
 
-// Pages
+// Eager pages: home, shop (incl. category/list), PDP, cart, checkout.
 import Index from "./pages/Index";
 import Products from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
@@ -18,51 +18,50 @@ import KhavinsonPeptidesList from "./pages/KhavinsonPeptidesList";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
-import AIAssistant from "./pages/AIAssistant";
-import FAQ from "./pages/FAQ";
-import Science from "./pages/Science";
-import About from "./pages/About";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import Dashboard from "./pages/Dashboard";
-import AuthAction from "./pages/AuthAction";
 import Peptalk from "./pages/Peptalk";
-import Admin from "./pages/Admin";
-import ProductManager from "./pages/admin/ProductManager";
-import ReviewManager from "./pages/admin/ReviewManager";
 import RequireAdmin from "./components/RequireAdmin";
 import Wishlist from "./pages/Wishlist";
-import WriteReview from "./pages/review/WriteReview";
 import { lazy, Suspense } from "react";
 // DEV-only mock moderation preview (dropped from production builds).
 const DevReviewsAdminPreview = import.meta.env.DEV ? lazy(() => import("./pages/review/DevReviewsAdminPreview")) : null;
 import SiteSeo from "./components/seo/SiteSeo";
-import DailyFirePopup from "./components/promo/DailyFirePopup";
-
-// Learn articles
-import Journal from "./pages/Journal";
-import ArticleKhavinsonPeptides from "./pages/learn/WhatAreKhavinsonPeptides";
-import ArticleBuyKhavinsonUSA from "./pages/learn/BuyKhavinsonUSA";
-import ArticlePeptidesInContext from "./pages/learn/PeptidesInContext";
-import ArticlePerimenopauseOralEvidence from "./pages/learn/PerimenopauseOralEvidence";
-import ArticleWhyBuyFromPureFire from "./pages/learn/WhyBuyFromPureFire";
-import ArticleResearchVsFdaApproval from "./pages/learn/ResearchVsFdaApproval";
-import ArticleOralVsInjectableDelivery from "./pages/learn/OralVsInjectableDelivery";
-import ArticleBioregulatorOrganPairings from "./pages/learn/BioregulatorOrganPairings";
-import ArticleCytomaxesCytogensGlossary from "./pages/learn/CytomaxesCytogensGlossary";
-import ArticleRegistrationVsCoa from "./pages/learn/RegistrationVsCoa";
-import ArticleHowToChooseRetailer from "./pages/learn/HowToChooseRetailer";
-import ArticleVesugenResearchSafety from "./pages/learn/VesugenResearchSafety";
+import DailyFireLazy from "./components/promo/DailyFireLazy";
 import Documentation from "./pages/Documentation";
 import DocumentationDetail from "./pages/DocumentationDetail";
-// Store policies (copy in content/policies.ts)
-import PrivacyPolicy from "./pages/policies/Privacy";
-import TermsPolicy from "./pages/policies/Terms";
-import ShippingPolicy from "./pages/policies/Shipping";
-import ReturnsPolicy from "./pages/policies/Returns";
+import {
+  AIAssistant,
+  About,
+  Admin,
+  ArticleBioregulatorOrganPairings,
+  ArticleBuyKhavinsonUSA,
+  ArticleCytomaxesCytogensGlossary,
+  ArticleHowToChooseRetailer,
+  ArticleKhavinsonPeptides,
+  ArticleOralVsInjectableDelivery,
+  ArticlePeptidesInContext,
+  ArticlePerimenopauseOralEvidence,
+  ArticleRegistrationVsCoa,
+  ArticleResearchVsFdaApproval,
+  ArticleVesugenResearchSafety,
+  ArticleWhyBuyFromPureFire,
+  AuthAction,
+  AuthorizedRetailer,
+  Dashboard,
+  FAQ,
+  Journal,
+  Login,
+  PrivacyPolicy,
+  ProductManager,
+  ReturnsPolicy,
+  ReviewManager,
+  Science,
+  ShippingPolicy,
+  Signup,
+  TermsPolicy,
+  WriteReview,
+} from "./lib/lazyRoutes";
 // Draft page: noindex, not in nav/sitemap until its copy is confirmed.
 import HowToSpotAFake from "./pages/HowToSpotAFake";
-import AuthorizedRetailer from "./pages/AuthorizedRetailer";
 import Contact from "./pages/Contact";
 import { BatchPassportLookup, BatchPassportDetail } from "./pages/BatchPassport";
 // Prime Peptide mixed bundles: draft (live: false) pages render only in a VITE_BUNDLE_PREVIEW=1 build.
@@ -175,8 +174,8 @@ function App() {
                 <Toaster offset={{ top: 92 }} mobileOffset={{ top: 92 }} />
                 <SiteSeo />
                 <Router />
-                {/* Overlay only; renders nothing until mounted in the browser. */}
-                <DailyFirePopup />
+                {/* Overlay only; popup code loads after mount. */}
+                <DailyFireLazy />
               </TooltipProvider>
             </WishlistProvider>
           </CartProvider>
