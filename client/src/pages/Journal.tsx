@@ -7,6 +7,7 @@ import PageSeo from "@/components/seo/PageSeo";
 import { JOURNAL_TITLE, JOURNAL_DESCRIPTION } from "@/lib/seo/publicHeads";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import { responsiveImage, fetchPriority } from "@/lib/responsiveImage";
 import {
   JOURNAL_ARTICLES,
   JOURNAL_CATEGORIES,
@@ -35,17 +36,16 @@ const focusRing = "focus:outline-none focus-visible:ring-2 focus-visible:ring-or
 
 function Cover({ a, eager }: { a: LearnArticle; eager?: boolean }) {
   return a.cover ? (
-    <picture>
-      {a.cover.webp && <source srcSet={a.cover.webp} type="image/webp" />}
-      <img
-        src={a.cover.jpg}
-        alt={`Cover image for “${a.title}”`}
-        width={1280}
-        height={720}
-        loading={eager ? "eager" : "lazy"}
-        className="block w-full aspect-video object-cover max-md:aspect-square"
-      />
-    </picture>
+    <img
+      {...responsiveImage(a.cover.jpg, "(min-width: 1024px) 420px, (min-width: 768px) 45vw, 104px", 960)}
+      alt={`Cover image for “${a.title}”`}
+      width={1280}
+      height={720}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      {...fetchPriority(!!eager)}
+      className="block w-full aspect-video object-cover max-md:aspect-square"
+    />
   ) : (
     <div
       aria-hidden="true"
@@ -89,8 +89,10 @@ function ArticleCard({ a, activeTag, eager }: { a: LearnArticle; activeTag?: str
           {categoryLabel(a.category)} · <time dateTime={a.date}>{formatDate(a.date)}</time>
         </p>
         <h3 className="kt-card mt-1 text-lg font-semibold max-md:text-base max-md:line-clamp-3 text-gray-900 leading-snug">
-          <Link href={a.href} className={`hover:text-orange-600 group-hover:text-orange-600 transition-colors max-md:after:absolute max-md:after:inset-0 max-md:after:content-[''] ${focusRing}`}>
+          <Link href={a.href} className={`hover:text-orange-600 group-hover:text-orange-600 transition-colors ${focusRing}`}>
             {a.title}
+            {/* Mobile: whole card is tappable. A real element, not an ::after, so it does not count as a layout shift when the page mounts. */}
+            <span aria-hidden="true" className="absolute inset-0 md:hidden" />
           </Link>
         </h3>
         <p className={`mt-2 text-sm text-gray-600 leading-relaxed line-clamp-3 max-md:hidden`}>{a.description}</p>
