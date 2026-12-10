@@ -1465,7 +1465,7 @@ const catalogProducts: Product[] = [
     name: "Mesotel Ultra",
     description: "Mesotel Ultra is a choline-based liquid from the Mesotel line, made by KorolyovPharm LLC (Russia). It is an additional source of choline and alpha-lipoic acid, with a brain peptide complex (AA-5) and a vascular wall peptide complex (AA-7), plus dry extracts of gotu kola, goji berry fruit and grape skin. A 10 ml daily serving provides 150 mg of choline and 12.0 mg of alpha-lipoic acid. Choline contributes to normal brain and nervous-system function and to healthy cell membranes. 120 ml (4.05 fl. oz.) bottle.",
     category: "ANTI AGING-LONGEVITY",
-    priceUSD: 36, // Julia, 2026-11-19 (120 ml)
+    priceUSD: 44, // Julia, 2026-11-19 (120 ml)
     priceEUR: 0, // not set; EUR is informational only
     rating: 4.8,
     sizes: 1,
