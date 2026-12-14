@@ -9,7 +9,7 @@ import { getCartLineUnitUSD, getUnitPriceUSD } from "@shared/product-prices";
 import { shippingCentsForMerchandiseUSD } from "@shared/shipping-rate";
 import { bundleLabel, bundleLineTitle, bottlesInBundle, isStorefrontBundle, resolveBundleOffer, type StorefrontBundleOffer } from "@shared/bundle-pricing";
 import FreeShippingBanner from "@/components/shop/FreeShippingBanner";
-import { SHIPPING_RULE_SENTENCE } from "@/lib/shippingCopy";
+import { INTERNATIONAL_SHIPPING_SENTENCE, SHIPPING_RULE_SENTENCE } from "@/lib/shippingCopy";
 import PreorderBadge from "@/components/PreorderBadge";
 import { showsPreorderBadge, PREORDER_CART_NOTE } from "@shared/preorder";
 import { AppliedCodeNotice, useAppliedDiscount } from "@/components/promo/AppliedDiscount";
@@ -213,7 +213,7 @@ export default function Cart() {
                       </div>
                     )}
                     <div className="flex justify-between text-gray-600">
-                      <span>Shipping</span>
+                      <span>Shipping (U.S.)</span>
                       <span>{shippingLabel}</span>
                     </div>
                   </div>
@@ -232,6 +232,7 @@ export default function Cart() {
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 text-sm text-blue-800">
                     <p className="font-semibold mb-1">Shipping</p>
                     <p>Orders ship from the U.S. If an item is not in stock, please allow about two extra weeks, since some products are made in Germany, Italy, or Latvia. {SHIPPING_RULE_SENTENCE}</p>
+                    <p className="mt-2">{INTERNATIONAL_SHIPPING_SENTENCE} You choose your country at checkout.</p>
                   </div>
 
                   <Link href="/checkout">

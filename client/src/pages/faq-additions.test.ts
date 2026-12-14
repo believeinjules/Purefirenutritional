@@ -47,6 +47,15 @@ describe("FAQ additions (Oct 2026)", () => {
     expect(links("What is your return policy?")).toEqual(["/returns"]);
   });
 
+  it("international answer names only the U.S., Canada and the U.K., with their rates and duties on the buyer", () => {
+    const a = faqs.find((f) => f.question === "Do you ship internationally?")!.answer;
+    expect(a).toContain("We ship to the U.S., Canada and the United Kingdom.");
+    expect(a).toContain("Shipping to Canada is $28 and to the United Kingdom is $34.");
+    expect(a).toContain("7 to 21 business days");
+    expect(a).toContain("responsible for any customs duties or import taxes");
+    expect(a).not.toMatch(/worldwide|most countries|Australia|New Zealand|Ireland/);
+  });
+
   it("genuine answer points lot lookup to Batch Passport, not product pages", () => {
     const faq = faqs.find((f) => f.question === "How do I know a product is genuine?")!;
     expect(faq.answer).toContain(

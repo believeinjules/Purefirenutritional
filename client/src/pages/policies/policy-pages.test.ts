@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { COMMERCE_CONFIG } from "@shared/commerce-config";
+import { COMMERCE_CONFIG, INTERNATIONAL_SHIPPING_CENTS, SHIP_TO_COUNTRY_CODES } from "@shared/commerce-config";
 import {
   CONTACT_EMAIL,
   SUPPORT_EMAIL,
@@ -59,7 +59,7 @@ describe("policy pages: routing and SEO", () => {
 describe("policy pages: content", () => {
   it.each(POLICY_LIST.map((p) => [p.path, p] as const))("%s: complete copy, no placeholders", (_r, p) => {
     const t = allText(p);
-    expect(POLICY_LAST_UPDATED).toBe("October 8, 2026");
+    expect(POLICY_LAST_UPDATED).toBe("December 14, 2026");
     expect(t).not.toMatch(/\bTBD\b|\bTODO\b|lorem|ipsum|placeholder|\bXXX\b|\[insert|\{\{/i);
     expect(t).toContain(p.contactEmail);
     expect(p.sections.length).toBeGreaterThanOrEqual(5);
@@ -101,12 +101,29 @@ describe("policy pages: content", () => {
     expect(t).toContain(`$${COMMERCE_CONFIG.freeShippingThresholdUSD} or more`);
   });
 
-  it("ship-to countries match what Stripe checkout accepts", () => {
+  it("ship-to countries are the U.S., Canada and the U.K., the same list checkout sends Stripe", () => {
+    expect(SHIP_TO_COUNTRIES.map((c) => c.code)).toEqual(["US", "CA", "GB"]);
+    expect(SHIP_TO_COUNTRIES.map((c) => c.code)).toEqual([...SHIP_TO_COUNTRY_CODES]);
+    // Stripe's allowed_countries is the one country the shopper chose, which the server has
+    // already validated against SHIP_TO_COUNTRY_CODES; it is never a hard-coded list.
     const checkout = read("api/_lib/checkout-session.ts");
-    const m = checkout.match(/allowed_countries:\s*\[([^\]]+)\]/);
-    expect(m).not.toBeNull();
-    const codes = Array.from(m![1].matchAll(/"([A-Z]{2})"/g), (x) => x[1]);
-    expect(SHIP_TO_COUNTRIES.map((c) => c.code)).toEqual(codes);
+    expect(checkout).toMatch(/allowed_countries:\s*\[shipCountry\]/);
+    expect(checkout).not.toMatch(/"(AU|NZ|IE)"/);
+    const t = allText(POLICIES.shipping);
+    expect(t).toContain("Checkout currently accepts shipping addresses in the United States, Canada and the United Kingdom.");
+    expect(t).not.toMatch(/Australia|New Zealand|Ireland/);
+  });
+
+  it("shipping page states the flat Canada and U.K. rates and keeps the U.S. rule U.S.-only", () => {
+    const t = allText(POLICIES.shipping);
+    expect(t).toContain("U.S. shipping is $11.98, and it is free when the merchandise subtotal is $155 or more.");
+    expect(t).toContain(
+      `Shipping to Canada is $${INTERNATIONAL_SHIPPING_CENTS.CA / 100} and to the United Kingdom is $${INTERNATIONAL_SHIPPING_CENTS.GB / 100}`
+    );
+    expect(t).toContain("free shipping does not apply to them");
+    expect(t).not.toContain("The same shipping charge applies to every country");
+    // Duties stay the buyer's responsibility.
+    expect(t).toContain("Customs duties, import taxes and brokerage fees are not included in our prices or shipping charge. They are the recipient's responsibility.");
   });
 
   it("returns policy matches the FAQ: unopened products within 30 days", () => {

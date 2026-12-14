@@ -27,10 +27,10 @@ export default function FreeShippingBanner({ subtotalUSD, variant = "bar", class
   const progress = hasSubtotal ? Math.min(100, Math.max(0, (subtotalUSD! / threshold) * 100)) : 0;
 
   const message = !hasSubtotal
-    ? `Free shipping on orders of ${FREE_SHIPPING_THRESHOLD_LABEL} or more`
+    ? `Free U.S. shipping on orders of ${FREE_SHIPPING_THRESHOLD_LABEL} or more`
     : qualifies
-      ? "Your order ships free"
-      : `You're ${formatUSD(remaining)} away from free shipping`;
+      ? "Your U.S. order ships free"
+      : `You're ${formatUSD(remaining)} away from free U.S. shipping`;
 
   if (variant === "bar") {
     return (

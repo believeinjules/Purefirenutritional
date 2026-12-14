@@ -9,7 +9,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { Link } from "wouter";
 import PepitaAvatar from "@/components/peppy/PepitaAvatar";
-import { SHIPPING_RULE_SENTENCE } from "@/lib/shippingCopy";
+import { INTERNATIONAL_SHIPPING_SENTENCE, SHIPPING_RULE_SENTENCE } from "@/lib/shippingCopy";
 import { CONTACT_EMAIL, SUPPORT_EMAIL, mailto } from "@shared/contact-emails";
 import { BUSINESS_PHONE_DISPLAY, BUSINESS_PHONE_HREF } from "@shared/contact-phone";
 
@@ -187,7 +187,7 @@ export const faqs: FAQItem[] = [
   {
     category: "Shipping & Orders",
     question: "Do you ship internationally?",
-    answer: "Yes, we ship to most countries worldwide. International shipping times vary by location, typically 7-21 business days. Please note that customers are responsible for any customs duties or import taxes in their country."
+    answer: `We ship to the U.S., Canada and the United Kingdom. ${INTERNATIONAL_SHIPPING_SENTENCE} International delivery usually takes 7 to 21 business days after shipment. Customers are responsible for any customs duties or import taxes in their country.`
   },
   {
     category: "Shipping & Orders",

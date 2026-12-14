@@ -7,6 +7,7 @@ import {
 } from "../../shared/product-prices.js";
 import { loadFirestoreProducts } from "../_lib/catalog.js";
 import { buildCheckoutSessionParams } from "../_lib/checkout-session.js";
+import { SHIP_COUNTRY_ERROR, parseShipToCountry } from "../../shared/shipping-rate.js";
 import {
   DiscountUnavailableError,
   PROMO_REASON_MESSAGE,
@@ -121,7 +122,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       userId,
       postalCode,
       promoCode,
+      shipCountry: rawShipCountry,
     } = req.body || {};
+
+    // Missing means the U.S. (older clients). Anything not on the allowlist is rejected.
+    const shipCountry = parseShipToCountry(rawShipCountry);
+    if (!shipCountry) {
+      return res.status(400).json({ error: SHIP_COUNTRY_ERROR });
+    }
 
     const customerEmail =
       typeof rawEmail === "string" && rawEmail.trim() ? rawEmail.trim() : undefined;
@@ -166,6 +174,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       customerName,
       userId,
       postalCode: zip,
+      shipCountry,
       promotion,
     });
 

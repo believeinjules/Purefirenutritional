@@ -105,5 +105,43 @@ export function dealPriceCents(regularCents: number, percentOff: number): number
   return Math.floor((Math.round(regularCents) * keepTenthsOfPercent) / 100000) * 100;
 }
 
+/**
+ * Countries checkout ships to (Julia, 2026-12-14: U.S., Canada and the U.K. only).
+ * ONE list: Stripe's allowed_countries, the cart/checkout country select, the
+ * policy pages and the SEO shipping data all read it.
+ *
+ * - US keeps the standard rule above ($11.98, free at or above $155).
+ * - Every other country has a flat rate in whole cents and NO free-shipping
+ *   threshold: it costs more to send, so the $155 offer is U.S. only.
+ *   CA $28.00, GB $34.00 (USPS First-Class Package International Service
+ *   costs plus packaging; duties and import taxes are the buyer's).
+ */
+export const SHIP_TO_COUNTRY_CODES = ["US", "CA", "GB"] as const;
+export type ShipToCountryCode = (typeof SHIP_TO_COUNTRY_CODES)[number];
+export const DEFAULT_SHIP_TO_COUNTRY: ShipToCountryCode = "US";
+
+/** Display name as it reads in a sentence ("ships to the United Kingdom"). */
+export const SHIP_TO_COUNTRY_NAMES: Record<ShipToCountryCode, string> = {
+  US: "the United States",
+  CA: "Canada",
+  GB: "the United Kingdom",
+};
+
+/** Label for the country <select> on /checkout. */
+export const SHIP_TO_COUNTRY_OPTION_LABELS: Record<ShipToCountryCode, string> = {
+  US: "United States",
+  CA: "Canada",
+  GB: "United Kingdom",
+};
+
+/** Flat international shipping, integer cents. Not free at any subtotal. */
+export const INTERNATIONAL_SHIPPING_CENTS: Record<Exclude<ShipToCountryCode, "US">, number> = {
+  CA: 2800,
+  GB: 3400,
+};
+
+/** Estimated transit shown at checkout for international orders (business days after shipment). */
+export const INTERNATIONAL_DELIVERY_BUSINESS_DAYS = { min: 7, max: 21 } as const;
+
 export const STANDARD_SHIPPING_CENTS_CONFIG = toCents(COMMERCE_CONFIG.standardShippingUSD);
 export const FREE_SHIPPING_THRESHOLD_CENTS_CONFIG = toCents(COMMERCE_CONFIG.freeShippingThresholdUSD);

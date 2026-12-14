@@ -3,8 +3,8 @@
  *
  * Facts come from the code, not from memory:
  *   - shipping rate + free-shipping threshold: shared/commerce-config.ts (via lib/shippingCopy)
- *   - countries checkout accepts: api/_lib/checkout-session.ts (shipping_address_collection);
- *     policy-pages.test.ts fails if the two lists drift apart
+ *   - countries checkout accepts and the Canada / U.K. flat rates: shared/commerce-config.ts
+ *     (also what api/_lib/checkout-session.ts sends Stripe as allowed_countries)
  *   - data collected: Firebase Auth + `profiles` (Signup), Stripe Checkout + `orders` /
  *     `customers` (webhook), `mailing_list`, `customer_wishlist`, `reviews`, Google Analytics
  *   - "Orders ship from the U.S. … Germany, Italy, or Latvia": the approved cart/checkout/FAQ copy
@@ -16,14 +16,16 @@
  *
  * Inline links: write [label](/path), [label](https://…) or [label](mailto:…).
  */
+import { SHIP_TO_COUNTRY_CODES, SHIP_TO_COUNTRY_NAMES } from "@shared/commerce-config";
 import {
   FREE_SHIPPING_THRESHOLD_LABEL,
+  INTERNATIONAL_SHIPPING_SENTENCE,
   SHIPPING_RULE_SENTENCE,
   STANDARD_SHIPPING_LABEL,
 } from "@/lib/shippingCopy";
 import { CONTACT_EMAIL, SUPPORT_EMAIL } from "@shared/contact-emails";
 
-export const POLICY_LAST_UPDATED = "October 8, 2026";
+export const POLICY_LAST_UPDATED = "December 14, 2026";
 export { CONTACT_EMAIL, SUPPORT_EMAIL };
 const emailLink = (email: string) => `[${email}](mailto:${email})`;
 /** General inquiries: Privacy and Terms. */
@@ -31,15 +33,10 @@ const EMAIL_LINK = emailLink(CONTACT_EMAIL);
 /** Orders, shipping and returns. */
 const SUPPORT_LINK = emailLink(SUPPORT_EMAIL);
 
-/** Countries Stripe Checkout accepts as a ship-to address (must match checkout-session.ts). */
-export const SHIP_TO_COUNTRIES: Array<{ code: string; name: string }> = [
-  { code: "US", name: "the United States" },
-  { code: "CA", name: "Canada" },
-  { code: "GB", name: "the United Kingdom" },
-  { code: "AU", name: "Australia" },
-  { code: "NZ", name: "New Zealand" },
-  { code: "IE", name: "Ireland" },
-];
+/** Countries Stripe Checkout accepts as a ship-to address (shared/commerce-config.ts). */
+export const SHIP_TO_COUNTRIES: Array<{ code: string; name: string }> = SHIP_TO_COUNTRY_CODES.map(
+  (code) => ({ code, name: SHIP_TO_COUNTRY_NAMES[code] })
+);
 
 function joinList(items: string[]): string {
   if (items.length <= 1) return items.join("");
@@ -349,11 +346,12 @@ const shipping: Policy = {
   path: "/shipping",
   title: "Shipping Policy",
   metaTitle: "Shipping Policy | Pure Fire Nutritional",
-  description: `Shipping is ${STANDARD_SHIPPING_LABEL}, free on orders of ${FREE_SHIPPING_THRESHOLD_LABEL} or more. Processing times, tracking, international orders and lost packages.`,
+  description: `U.S. shipping is ${STANDARD_SHIPPING_LABEL}, free on orders of ${FREE_SHIPPING_THRESHOLD_LABEL} or more. Flat-rate shipping to Canada and the U.K. Tracking, customs and lost packages.`,
   intro: "Here is how shipping works when you order from Pure Fire Nutritional.",
   summary: [
-    `${STANDARD_SHIPPING_LABEL} flat-rate shipping.`,
-    `Free shipping on orders of ${FREE_SHIPPING_THRESHOLD_LABEL} or more.`,
+    `${STANDARD_SHIPPING_LABEL} flat-rate U.S. shipping.`,
+    `Free U.S. shipping on orders of ${FREE_SHIPPING_THRESHOLD_LABEL} or more.`,
+    "Flat-rate shipping to Canada and the U.K.",
     "Orders ship from the U.S.",
     "Tracking number by email when your order ships.",
   ],
@@ -362,7 +360,8 @@ const shipping: Policy = {
       heading: "Shipping cost",
       body: [
         SHIPPING_RULE_SENTENCE,
-        "The merchandise subtotal is the cost of the products in your cart after any bundle discounts, before promotion codes and sales tax. The same shipping charge applies to every country we ship to. You will see the shipping charge in your cart and at checkout before you pay.",
+        INTERNATIONAL_SHIPPING_SENTENCE,
+        "The merchandise subtotal is the cost of the products in your cart after any bundle discounts, before promotion codes and sales tax. You choose your country at checkout, and you will see the shipping charge there before you pay.",
       ],
     },
     {

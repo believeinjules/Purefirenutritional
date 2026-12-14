@@ -4,9 +4,10 @@
  * tested exactly as the API sends them.
  */
 import type { ResolvedCheckoutLine } from "../../shared/product-prices.js";
+import { DEFAULT_SHIP_TO_COUNTRY, type ShipToCountryCode } from "../../shared/commerce-config.js";
 import {
-  flatStripeShippingOption,
-  shippingCentsForMerchandiseCents,
+  shippingCentsForCountry,
+  stripeShippingOptionForCountry,
 } from "../../shared/shipping-rate.js";
 
 /** Stripe metadata values are capped at 500 characters. */
@@ -21,6 +22,11 @@ export type CheckoutSessionInput = {
   customerName?: string;
   userId?: string | number | null;
   postalCode?: string;
+  /**
+   * Ship-to country, already checked against the allowlist with parseShipToCountry
+   * (api/stripe/create-checkout-session.ts). Defaults to the U.S.
+   */
+  shipCountry?: ShipToCountryCode;
   /**
    * A promotion code already validated server-side (api/_lib/discount.ts).
    * Stripe rejects a session that sets both `discounts` and
@@ -45,7 +51,8 @@ export function bundleSummary(resolved: ResolvedCheckoutLine[]): string {
 export function buildCheckoutSessionParams(input: CheckoutSessionInput) {
   const { resolved, origin } = input;
   const merchandiseCents = merchandiseCentsFor(resolved);
-  const shippingCents = shippingCentsForMerchandiseCents(merchandiseCents);
+  const shipCountry = input.shipCountry ?? DEFAULT_SHIP_TO_COUNTRY;
+  const shippingCents = shippingCentsForCountry(shipCountry, merchandiseCents);
   const userId = input.userId ? String(input.userId) : "";
 
   const lineItems = resolved.map((item) => ({
@@ -97,6 +104,7 @@ export function buildCheckoutSessionParams(input: CheckoutSessionInput) {
       ship_to_zip: meta(input.postalCode || ""),
       merchandise_subtotal: (merchandiseCents / 100).toFixed(2),
       shipping_quote: (shippingCents / 100).toFixed(2),
+      ship_country: shipCountry,
       promo_code: meta(input.promotion?.code || ""),
       promo_percent_off:
         typeof input.promotion?.percentOff === "number" ? String(input.promotion.percentOff) : "",
@@ -105,15 +113,15 @@ export function buildCheckoutSessionParams(input: CheckoutSessionInput) {
     ...(input.promotion
       ? { discounts: [{ promotion_code: input.promotion.id }] }
       : { allow_promotion_codes: true as const }),
+    // The shopper picks the country on /checkout; Stripe's page is locked to it so
+    // the address can't be for a country other than the one the rate was set for.
     shipping_address_collection: {
-      allowed_countries: ["US", "CA", "GB", "AU", "NZ", "IE"] as Array<
-        "US" | "CA" | "GB" | "AU" | "NZ" | "IE"
-      >,
+      allowed_countries: [shipCountry],
     },
-    // Free shipping uses the merchandise subtotal BEFORE any promotion code,
+    // U.S.: free shipping uses the merchandise subtotal BEFORE any promotion code,
     // the same as before codes were pre-applied (Stripe discounts only reduce
-    // line items, never this fixed shipping rate).
-    shipping_options: flatStripeShippingOption(merchandiseCents),
+    // line items, never this fixed shipping rate). Canada / U.K.: flat rate, never free.
+    shipping_options: stripeShippingOptionForCountry(shipCountry, merchandiseCents),
   };
 
   return { params, merchandiseCents, shippingCents };

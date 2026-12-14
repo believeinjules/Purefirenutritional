@@ -73,3 +73,88 @@ describe("POST /api/stripe/create-checkout-session — storefront packs", () => 
     expect((create.mock.calls[0] as any)[0].line_items[0].price_data.unit_amount).toBe(30900);
   });
 });
+
+describe("POST /api/stripe/create-checkout-session — ship-to country", () => {
+  const twenty = { productId: "cerluten", size: "20", quantity: 1 }; // $72, under the U.S. free-shipping threshold
+  const sixty = { productId: "cerluten", size: "60", quantity: 1 }; // $180, over it
+
+  beforeEach(() => {
+    process.env.STRIPE_SECRET_KEY = "sk_test_dummy";
+    create.mockClear();
+    firestoreProducts.clear();
+  });
+
+  const sent = () => (create.mock.calls[0] as any)[0];
+
+  it("defaults to the U.S. when shipCountry is missing: $11.98 under $155, locked to US", async () => {
+    const res = await call({ items: [twenty] });
+    expect(res.statusCode).toBe(200);
+    const params = sent();
+    expect(params.shipping_address_collection.allowed_countries).toEqual(["US"]);
+    expect(params.shipping_options).toHaveLength(1);
+    expect(params.shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(1198);
+    expect(params.metadata.ship_country).toBe("US");
+    expect(res.body.shipping.amountCents).toBe(1198);
+  });
+
+  it("treats an empty shipCountry like a missing one (U.S.)", async () => {
+    const res = await call({ items: [twenty], shipCountry: "" });
+    expect(res.statusCode).toBe(200);
+    expect(sent().shipping_address_collection.allowed_countries).toEqual(["US"]);
+  });
+
+  it("U.S. over the threshold: free shipping, no international estimate", async () => {
+    const res = await call({ items: [sixty], shipCountry: "US" });
+    expect(res.statusCode).toBe(200);
+    const option = sent().shipping_options[0].shipping_rate_data;
+    expect(option.fixed_amount.amount).toBe(0);
+    expect(option.display_name).toBe("Free shipping");
+    expect(res.body.shipping.free).toBe(true);
+  });
+
+  it("Canada: flat $28.00, locked to CA, 7 to 21 business day estimate", async () => {
+    const res = await call({ items: [twenty], shipCountry: "CA" });
+    expect(res.statusCode).toBe(200);
+    const params = sent();
+    expect(params.shipping_address_collection.allowed_countries).toEqual(["CA"]);
+    expect(params.shipping_options).toHaveLength(1);
+    const option = params.shipping_options[0].shipping_rate_data;
+    expect(option.fixed_amount).toEqual({ amount: 2800, currency: "usd" });
+    expect(option.delivery_estimate).toEqual({
+      minimum: { unit: "business_day", value: 7 },
+      maximum: { unit: "business_day", value: 21 },
+    });
+    expect(params.metadata.ship_country).toBe("CA");
+    expect(params.metadata.shipping_quote).toBe("28.00");
+    expect(res.body.shipping.amountCents).toBe(2800);
+  });
+
+  it("United Kingdom: flat $34.00, locked to GB", async () => {
+    const res = await call({ items: [twenty], shipCountry: "GB" });
+    expect(res.statusCode).toBe(200);
+    const params = sent();
+    expect(params.shipping_address_collection.allowed_countries).toEqual(["GB"]);
+    expect(params.shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(3400);
+    expect(params.metadata.ship_country).toBe("GB");
+  });
+
+  it("international orders are never free, even far above the U.S. threshold", async () => {
+    for (const [country, cents] of [["CA", 2800], ["GB", 3400]] as const) {
+      create.mockClear();
+      const res = await call({ items: [sixty, sixty, sixty], shipCountry: country });
+      expect(res.statusCode).toBe(200);
+      expect(sent().shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(cents);
+      expect(res.body.shipping.free).toBe(false);
+    }
+  });
+
+  it.each(["AU", "NZ", "IE", "DE", "us", "US ", "XX", 5, false, {}, ["CA"]])(
+    "rejects %p with 400 and the usual error shape, and never calls Stripe",
+    async (bad) => {
+      const res = await call({ items: [twenty], shipCountry: bad });
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toEqual({ error: "We can only ship to the U.S., Canada and the United Kingdom." });
+      expect(create).not.toHaveBeenCalled();
+    }
+  );
+});

@@ -11,7 +11,7 @@ import { getPdpContent, getProductFacts } from "@shared/product-facts";
 import { isFormulaPreviewPdp } from "@/data/formulaType";
 import { FORMULA_PDP_CONTENT, isInjectableFaq, isPreviewRemovedFaq } from "@/data/formulaPreviewContent";
 import { tagsFor } from "@/data/productTags";
-import { COMMERCE_CONFIG } from "@shared/commerce-config";
+import { COMMERCE_CONFIG, INTERNATIONAL_SHIPPING_CENTS, SHIP_TO_COUNTRY_CODES } from "@shared/commerce-config";
 import { resolveFulfillment } from "@shared/fulfillment";
 import { CATEGORY_PAGES_LIVE, systemPath, systemsForProduct } from "@/data/bodySystems";
 import { RETAILER_NUMBER } from "@/data/retailerAuthorization";
@@ -313,28 +313,29 @@ export function productBrand(id: string): string | undefined {
   return undefined;
 }
 
-/** Countries checkout ships to (api/_lib/checkout-session.ts allowed_countries; Shipping policy page). */
-export const SHIP_TO_COUNTRIES = ["US", "CA", "GB", "AU", "NZ", "IE"] as const;
+/** Countries checkout ships to (shared/commerce-config.ts; also Stripe's allowed_countries and the Shipping policy page). */
+export const SHIP_TO_COUNTRIES = SHIP_TO_COUNTRY_CODES;
 
 /**
- * Offer shipping from the Shipping policy (shared/commerce-config.ts): flat
- * $11.98, free at a $155+ merchandise subtotal, same charge for every country.
+ * Offer shipping from the Shipping policy (shared/commerce-config.ts): U.S. flat
+ * $11.98, free at a $155+ merchandise subtotal; Canada and the U.K. each a flat
+ * rate (INTERNATIONAL_SHIPPING_CENTS) that is never free.
  * Delivery times only for in-stock items (ship in 1–3 business days; US transit
  * 3–7, international 7–21 business days); "ships in about 2 weeks" items get no
  * delivery time rather than a guessed one.
  */
 export function offerShippingDetails(priceUSD: number, inStockNow: boolean): Record<string, unknown>[] {
-  const rate = priceUSD >= COMMERCE_CONFIG.freeShippingThresholdUSD ? 0 : COMMERCE_CONFIG.standardShippingUSD;
+  const usRate = priceUSD >= COMMERCE_CONFIG.freeShippingThresholdUSD ? 0 : COMMERCE_CONFIG.standardShippingUSD;
   const days = (min: number, max: number) => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" });
   const businessDays = {
     "@type": "OpeningHoursSpecification",
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((d) => `https://schema.org/${d}`),
   };
-  const detail = (countries: readonly string[], transit: [number, number]) => {
+  const detail = (country: string, rate: number, transit: [number, number]) => {
     const d: Record<string, unknown> = {
       "@type": "OfferShippingDetails",
       shippingRate: { "@type": "MonetaryAmount", value: rate.toFixed(2), currency: "USD" },
-      shippingDestination: countries.map((c) => ({ "@type": "DefinedRegion", addressCountry: c })),
+      shippingDestination: [{ "@type": "DefinedRegion", addressCountry: country }],
     };
     if (inStockNow) {
       d.deliveryTime = {
@@ -346,7 +347,11 @@ export function offerShippingDetails(priceUSD: number, inStockNow: boolean): Rec
     }
     return d;
   };
-  return [detail(["US"], [3, 7]), detail(SHIP_TO_COUNTRIES.filter((c) => c !== "US"), [7, 21])];
+  return [
+    detail("US", usRate, [3, 7]),
+    detail("CA", INTERNATIONAL_SHIPPING_CENTS.CA / 100, [7, 21]),
+    detail("GB", INTERNATIONAL_SHIPPING_CENTS.GB / 100, [7, 21]),
+  ];
 }
 
 /** "20 Capsules" from a variant name, as the page shows it; otherwise the variant name. */

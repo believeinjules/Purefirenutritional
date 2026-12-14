@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { COMMERCE_CONFIG } from "./commerce-config";
+import {
+  COMMERCE_CONFIG,
+  DEFAULT_SHIP_TO_COUNTRY,
+  INTERNATIONAL_SHIPPING_CENTS,
+  SHIP_TO_COUNTRY_CODES,
+} from "./commerce-config";
 import {
   amountToFreeShippingUSD,
   FREE_SHIPPING_THRESHOLD_CENTS,
@@ -7,10 +12,14 @@ import {
   flatStripeShippingOption,
   missingFedExEnv,
   normalizeUsZip,
+  parseShipToCountry,
   pickFedExUsdQuote,
   quoteUsZipShipping,
+  shippingCentsForCountry,
+  shippingCentsForCountryUSD,
   shippingCentsForMerchandiseCents,
   shippingCentsForMerchandiseUSD,
+  stripeShippingOptionForCountry,
 } from "./shipping-rate";
 
 describe("FedEx zip quote", () => {
@@ -140,5 +149,71 @@ describe("flat customer shipping", () => {
     expect(free).toHaveLength(1);
     expect(free[0].shipping_rate_data.fixed_amount.amount).toBe(0);
     expect(free[0].shipping_rate_data.display_name).toBe("Free shipping");
+  });
+});
+
+describe("ship-to countries and international shipping", () => {
+  it("allows exactly the U.S., Canada and the U.K., defaulting to the U.S.", () => {
+    expect([...SHIP_TO_COUNTRY_CODES]).toEqual(["US", "CA", "GB"]);
+    expect(DEFAULT_SHIP_TO_COUNTRY).toBe("US");
+  });
+
+  it("keeps the international flat rates in whole cents: Canada $28.00, U.K. $34.00", () => {
+    expect(INTERNATIONAL_SHIPPING_CENTS).toEqual({ CA: 2800, GB: 3400 });
+    for (const cents of Object.values(INTERNATIONAL_SHIPPING_CENTS)) expect(Number.isInteger(cents)).toBe(true);
+  });
+
+  it("parseShipToCountry: missing means U.S., an allowed code passes, everything else is null", () => {
+    expect(parseShipToCountry(undefined)).toBe("US");
+    expect(parseShipToCountry(null)).toBe("US");
+    expect(parseShipToCountry("")).toBe("US");
+    expect(parseShipToCountry("US")).toBe("US");
+    expect(parseShipToCountry("CA")).toBe("CA");
+    expect(parseShipToCountry("GB")).toBe("GB");
+    for (const bad of ["AU", "NZ", "IE", "DE", "ca", "UK", " US", "USA", 1, true, {}, ["CA"]]) {
+      expect(parseShipToCountry(bad), String(bad)).toBeNull();
+    }
+  });
+
+  it("U.S. keeps the standard rule: $11.98 below $155, free at or above", () => {
+    expect(shippingCentsForCountry("US", 15499)).toBe(1198);
+    expect(shippingCentsForCountry("US", 15500)).toBe(0);
+    expect(shippingCentsForCountryUSD("US", 154.99)).toBe(1198);
+    expect(shippingCentsForCountryUSD("US", 155)).toBe(0);
+  });
+
+  it("Canada and the U.K. are flat at any subtotal, including far above $155", () => {
+    for (const subtotal of [0, 72, 15499, 15500, 99999]) {
+      expect(shippingCentsForCountry("CA", subtotal)).toBe(2800);
+      expect(shippingCentsForCountry("GB", subtotal)).toBe(3400);
+    }
+    expect(shippingCentsForCountryUSD("CA", 500)).toBe(2800);
+    expect(shippingCentsForCountryUSD("GB", 500)).toBe(3400);
+    // bad subtotals never make an international order free
+    expect(shippingCentsForCountry("CA", NaN)).toBe(2800);
+  });
+
+  it("U.S. Stripe option is unchanged (no delivery estimate)", () => {
+    expect(stripeShippingOptionForCountry("US", 15499)).toEqual(flatStripeShippingOption(15499));
+    expect(stripeShippingOptionForCountry("US", 15500)[0].shipping_rate_data.fixed_amount.amount).toBe(0);
+  });
+
+  it("international Stripe option: one fixed-amount rate with a 7 to 21 business day estimate", () => {
+    expect(stripeShippingOptionForCountry("CA", 99999)).toEqual([
+      {
+        shipping_rate_data: {
+          type: "fixed_amount",
+          fixed_amount: { amount: 2800, currency: "usd" },
+          display_name: "International shipping",
+          delivery_estimate: {
+            minimum: { unit: "business_day", value: 7 },
+            maximum: { unit: "business_day", value: 21 },
+          },
+        },
+      },
+    ]);
+    const gb = stripeShippingOptionForCountry("GB", 0);
+    expect(gb).toHaveLength(1);
+    expect(gb[0].shipping_rate_data.fixed_amount.amount).toBe(3400);
   });
 });

@@ -6,8 +6,13 @@
  */
 
 import {
+  DEFAULT_SHIP_TO_COUNTRY,
   FREE_SHIPPING_THRESHOLD_CENTS_CONFIG,
+  INTERNATIONAL_DELIVERY_BUSINESS_DAYS,
+  INTERNATIONAL_SHIPPING_CENTS,
+  SHIP_TO_COUNTRY_CODES,
   STANDARD_SHIPPING_CENTS_CONFIG,
+  type ShipToCountryCode,
 } from "./commerce-config.js";
 
 export const FEDEX_REQUIRED_ENV = [
@@ -236,6 +241,59 @@ export function flatStripeShippingOption(merchandiseCents: number) {
         type: "fixed_amount" as const,
         fixed_amount: { amount, currency: "usd" as const },
         display_name: amount === 0 ? "Free shipping" : "Shipping",
+      },
+    },
+  ];
+}
+
+/** Shown to the shopper (400 body) when the posted ship-to country is not on the list. */
+export const SHIP_COUNTRY_ERROR = "We can only ship to the U.S., Canada and the United Kingdom.";
+
+/**
+ * Runtime check for a ship-to country from a request body.
+ * Missing (undefined, null or "") means the U.S., so older clients keep working.
+ * Anything else must be exactly one of SHIP_TO_COUNTRY_CODES, or this returns null.
+ */
+export function parseShipToCountry(input: unknown): ShipToCountryCode | null {
+  if (input === undefined || input === null || input === "") return DEFAULT_SHIP_TO_COUNTRY;
+  if (typeof input !== "string") return null;
+  return (SHIP_TO_COUNTRY_CODES as readonly string[]).includes(input)
+    ? (input as ShipToCountryCode)
+    : null;
+}
+
+/**
+ * Customer shipping in cents for a destination. The U.S. uses the standard rule
+ * (flat, free at or above the threshold). Other countries are a flat rate with no
+ * free-shipping threshold, so a large order never ships internationally for free.
+ */
+export function shippingCentsForCountry(
+  country: ShipToCountryCode,
+  merchandiseCents: number
+): number {
+  if (country === "US") return shippingCentsForMerchandiseCents(merchandiseCents);
+  return INTERNATIONAL_SHIPPING_CENTS[country];
+}
+
+/** Same as shippingCentsForCountry, from a dollar subtotal (cart and checkout display). */
+export function shippingCentsForCountryUSD(country: ShipToCountryCode, subtotalUSD: number): number {
+  if (country === "US") return shippingCentsForMerchandiseUSD(subtotalUSD);
+  return INTERNATIONAL_SHIPPING_CENTS[country];
+}
+
+/** The single Stripe shipping option for a destination. International gets a 7–21 business day estimate. */
+export function stripeShippingOptionForCountry(country: ShipToCountryCode, merchandiseCents: number) {
+  if (country === "US") return flatStripeShippingOption(merchandiseCents);
+  return [
+    {
+      shipping_rate_data: {
+        type: "fixed_amount" as const,
+        fixed_amount: { amount: INTERNATIONAL_SHIPPING_CENTS[country], currency: "usd" as const },
+        display_name: "International shipping",
+        delivery_estimate: {
+          minimum: { unit: "business_day" as const, value: INTERNATIONAL_DELIVERY_BUSINESS_DAYS.min },
+          maximum: { unit: "business_day" as const, value: INTERNATIONAL_DELIVERY_BUSINESS_DAYS.max },
+        },
       },
     },
   ];

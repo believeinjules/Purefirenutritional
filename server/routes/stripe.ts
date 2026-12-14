@@ -5,6 +5,7 @@ import { logError, logAPICall } from '../logger.js';
 import { CheckoutValidationError, resolveCheckoutLinesWith } from '../../shared/product-prices.js';
 import { loadFirestoreProducts } from '../../api/_lib/catalog.js';
 import { buildCheckoutSessionParams } from '../../api/_lib/checkout-session.js';
+import { SHIP_COUNTRY_ERROR, parseShipToCountry } from '../../shared/shipping-rate.js';
 
 const router = Router();
 
@@ -28,7 +29,12 @@ router.post('/create-checkout-session', async (req, res) => {
   const startTime = Date.now();
   
   try {
-    const { items, customerEmail, customerName, userId, postalCode } = req.body;
+    const { items, customerEmail, customerName, userId, postalCode, shipCountry: rawShipCountry } = req.body;
+
+    const shipCountry = parseShipToCountry(rawShipCountry);
+    if (!shipCountry) {
+      return res.status(400).json({ error: SHIP_COUNTRY_ERROR });
+    }
 
     let resolved;
     try {
@@ -58,6 +64,7 @@ router.post('/create-checkout-session', async (req, res) => {
       customerName: typeof customerName === 'string' ? customerName.trim() : '',
       userId,
       postalCode: zip,
+      shipCountry,
     });
     const session = await stripe.checkout.sessions.create(params);
 
