@@ -33,7 +33,6 @@ describe("admin review validation", () => {
     expect(() => validateReviewInput({ ...base, lastInitial: "Doe" })).toThrow(/one letter/);
     expect(() => validateReviewInput({ ...base, date: "2026-02-30" })).toThrow(/real date/);
     expect(() => validateReviewInput({ ...base, date: "30/09/2026" })).toThrow(/YYYY-MM-DD/);
-    expect(() => validateReviewInput({ ...base, text: "  " })).toThrow(/required/);
     expect(() => validateReviewInput({ ...base, productId: "Bad Id" })).toThrow(/product id/);
     expect(() => validateReviewInput({ ...base, approved: "yes" })).toThrow(/true or false/);
     expect(() => validateReviewId("../x")).toThrow();
@@ -91,3 +90,72 @@ describe("admin review tag", async () => {
     expect(() => validateReviewPatch({ tag: "best-ever" })).toThrow();
   });
 });
+
+describe("admin review: stars-only and bulk import", async () => {
+  const { prepareReviewImport, importReviewId, validateReviewInput: validate } = await import("./admin-reviews.js");
+  const known = (id: string) => ["cerluten", "endoluten"].includes(id);
+  const row = { productId: "endoluten", firstName: "Jane", lastInitial: "D", date: "2026-12-14", rating: 5, text: "Easy to take." };
+
+  it("allows a review with no text (stars only)", () => {
+    expect(validate({ ...row, text: "" }).text).toBe("");
+    expect(validate({ ...row, text: undefined }).text).toBe("");
+    expect(() => validate({ ...row, rating: 0, text: "" })).toThrow(/1–5/);
+  });
+
+  it("stores the text as sent (trimmed only) and publishes only with permission", () => {
+    const text = "  It's amazing what a difference it makes.  ";
+    const out = prepareReviewImport({ reviews: [{ ...row, text }], permission: true, publish: true, verified: false }, known);
+    expect(out.rejected).toEqual([]);
+    expect(out.accepted[0]!.doc).toMatchObject({
+      text: "It's amazing what a difference it makes.",
+      approved: true,
+      status: "approved",
+      permission: true,
+      verified: false,
+      source: "admin-import",
+    });
+    expect(() => prepareReviewImport({ reviews: [row], publish: true }, known)).toThrow(/permission/);
+    const saved = prepareReviewImport({ reviews: [row] }, known).accepted[0]!.doc;
+    expect(saved).toMatchObject({ approved: false, status: "pending", permission: false });
+  });
+
+  it("does not block a review Julia chooses to publish when no health-claim word is in it", () => {
+    const text = "14 days helped with my skin issues and I loved it.";
+    const out = prepareReviewImport({ reviews: [{ ...row, text }], permission: true, publish: true }, known);
+    expect(out.rejected).toEqual([]);
+    expect(out.accepted[0]!.doc.approved).toBe(true);
+  });
+
+  it("leaves out health-claim wording, unknown products, bad rows and repeated rows", () => {
+    const out = prepareReviewImport(
+      {
+        reviews: [
+          { ...row, text: "It cured my insomnia" },
+          { ...row, productId: "nope" },
+          { ...row, rating: 9 },
+          row,
+          row,
+        ],
+        permission: true,
+        publish: true,
+      },
+      known,
+    );
+    expect(out.accepted).toHaveLength(1);
+    expect(out.rejected.map((r) => r.index)).toEqual([0, 1, 2, 4]);
+    expect(out.rejected[0]!.error).toMatch(/health-claim/);
+    expect(out.rejected[1]!.error).toMatch(/Unknown product/);
+  });
+
+  it("gives the same id to the same review so a re-paste is a duplicate", () => {
+    expect(importReviewId({ ...row, lastInitial: "D" })).toBe(importReviewId({ ...row }));
+    expect(importReviewId(row)).not.toBe(importReviewId({ ...row, text: "Different" }));
+    expect(importReviewId(row)).toMatch(/^imp-[0-9a-f]{32}$/);
+  });
+
+  it("rejects an empty or oversized batch", () => {
+    expect(() => prepareReviewImport({ reviews: [] }, known)).toThrow();
+    expect(() => prepareReviewImport({ reviews: Array(101).fill(row) }, known)).toThrow(/at most/);
+  });
+});
+

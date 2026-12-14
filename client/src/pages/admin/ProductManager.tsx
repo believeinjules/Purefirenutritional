@@ -105,7 +105,6 @@ interface ProductFormData {
   description: string;
   priceUSD: number;
   priceEUR: number;
-  rating: number;
   image: string;
   imageAlt: string;
   benefitsText: string; // one per line → array on save
@@ -152,7 +151,6 @@ function emptyForm(): ProductFormData {
     description: "",
     priceUSD: 0,
     priceEUR: 0,
-    rating: 4.8,
     image: "",
     imageAlt: "",
     benefitsText: "",
@@ -177,7 +175,6 @@ function productToForm(p: Product): ProductFormData {
     description: p.description,
     priceUSD: p.priceUSD,
     priceEUR: p.priceEUR,
-    rating: p.rating,
     image: p.image ?? "",
     imageAlt: p.imageAlt ?? "",
     benefitsText: (p.benefits ?? []).join("\n"),
@@ -228,7 +225,6 @@ function formToInput(form: ProductFormData): ProductInput {
     description: form.description,
     priceUSD: first ? first.priceUSD : form.priceUSD,
     priceEUR: first ? first.priceEUR : form.priceEUR,
-    rating: form.rating,
     sizes: Math.max(1, variants.length),
     image: form.image.trim() || null,
     imageAlt: form.imageAlt.trim() || null,
@@ -587,7 +583,6 @@ export default function ProductManager() {
                     <TableHead>Name</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>Price USD</TableHead>
-                    <TableHead>Rating</TableHead>
                     <TableHead>In Stock</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -621,10 +616,6 @@ export default function ProductManager() {
                         </Badge>
                       </TableCell>
                       <TableCell>{formatPrices(product)}</TableCell>
-                      <TableCell>
-                        <span className="text-yellow-500">★</span>{" "}
-                        {product.rating.toFixed(1)}
-                      </TableCell>
                       <TableCell>
                         <Badge
                           variant={product.in_stock !== false ? "default" : "secondary"}
@@ -883,25 +874,6 @@ export default function ProductManager() {
                   }
                 />
               </div>
-            </div>
-
-            {/* Rating */}
-            <div className="space-y-1.5">
-              <Label htmlFor="pm-rating">Rating (0–5)</Label>
-              <Input
-                id="pm-rating"
-                type="number"
-                step="0.1"
-                min="0"
-                max="5"
-                value={form.rating}
-                onChange={(e) =>
-                  setForm((p) => ({
-                    ...p,
-                    rating: parseFloat(e.target.value) || 0,
-                  }))
-                }
-              />
             </div>
 
             {/* Image */}

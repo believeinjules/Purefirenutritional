@@ -30,7 +30,6 @@ export default function ProductSearch({ onResultsChange, initialCategory }: Prod
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'all');
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 200]);
-  const [minRating, setMinRating] = useState<number>(0);
   const [selectedBenefits, setSelectedBenefits] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
@@ -89,11 +88,6 @@ export default function ProductSearch({ onResultsChange, initialCategory }: Prod
         return false;
       }
 
-      // Rating filter
-      if (product.rating < minRating) {
-        return false;
-      }
-
       // Benefits filter
       if (selectedBenefits.length > 0) {
         const hasMatchingBenefit = selectedBenefits.some(benefit =>
@@ -106,7 +100,7 @@ export default function ProductSearch({ onResultsChange, initialCategory }: Prod
 
       return true;
     });
-  }, [products, searchQuery, selectedCategory, priceRange, minRating, selectedBenefits]);
+  }, [products, searchQuery, selectedCategory, priceRange, selectedBenefits]);
 
   // Update parent component when results change
   useEffect(() => {
@@ -117,7 +111,6 @@ export default function ProductSearch({ onResultsChange, initialCategory }: Prod
     setSearchQuery('');
     setSelectedCategory('all');
     setPriceRange([0, 200]);
-    setMinRating(0);
     setSelectedBenefits([]);
   };
 
@@ -133,7 +126,6 @@ export default function ProductSearch({ onResultsChange, initialCategory }: Prod
     searchQuery !== '',
     selectedCategory !== 'all',
     priceRange[0] !== 0 || priceRange[1] !== 200,
-    minRating > 0,
     selectedBenefits.length > 0
   ].filter(Boolean).length;
 
@@ -217,21 +209,6 @@ export default function ProductSearch({ onResultsChange, initialCategory }: Prod
                 />
               </div>
 
-              {/* Rating Filter */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  Minimum Rating: {minRating > 0 ? `${minRating}+ stars` : 'Any'}
-                </label>
-                <Slider
-                  min={0}
-                  max={5}
-                  step={0.5}
-                  value={[minRating]}
-                  onValueChange={(value) => setMinRating(value[0])}
-                  className="mt-2"
-                />
-              </div>
-
               {/* Benefits Filter */}
               <div className="space-y-2">
                 <label className="text-sm font-medium">Health Benefits</label>
@@ -294,17 +271,6 @@ export default function ProductSearch({ onResultsChange, initialCategory }: Prod
               ${priceRange[0]}-${priceRange[1]}
               <button
                 onClick={() => setPriceRange([0, 200])}
-                className="ml-1 hover:text-destructive"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </Badge>
-          )}
-          {minRating > 0 && (
-            <Badge variant="secondary">
-              {minRating}+ stars
-              <button
-                onClick={() => setMinRating(0)}
                 className="ml-1 hover:text-destructive"
               >
                 <X className="h-3 w-3" />

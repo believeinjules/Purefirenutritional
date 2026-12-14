@@ -53,3 +53,27 @@ export const reviewAdminApi: ReviewAdminApi = {
   remove: deleteReview,
   checkOrders: checkReviewOrders,
 };
+
+export type ImportReviewRow = {
+  productId: string;
+  firstName: string;
+  lastInitial: string;
+  date: string;
+  rating: number;
+  text: string;
+};
+export type ImportRequest = { reviews: ImportReviewRow[]; permission: boolean; verified: boolean; publish: boolean };
+export type ImportResult = { created: number; duplicates: number; rejected: { index: number; error: string }[] };
+
+/** Bulk add from a pasted sheet. Server validates again, skips duplicates and health-claim rows. */
+export async function importReviews(req: ImportRequest): Promise<ImportResult> {
+  return adminFetch<ImportResult>("/api/admin/reviews?action=import", { method: "POST", body: JSON.stringify(req) });
+}
+
+/** What the add / import forms need; swapped for an in-memory mock in the DEV preview. */
+export type ReviewWriteApi = {
+  create: (input: ReviewInput) => Promise<void>;
+  importRows: (req: ImportRequest) => Promise<ImportResult>;
+};
+
+export const reviewWriteApi: ReviewWriteApi = { create: createReview, importRows: importReviews };

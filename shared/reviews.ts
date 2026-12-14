@@ -77,6 +77,12 @@ export function reviewStatus(r: Partial<ReviewDoc>): ReviewStatus {
   return r.approved === true ? "approved" : "pending";
 }
 
+/**
+ * Reviews shown (and marked up as schema.org Review) before "Show all". The
+ * AggregateRating always covers every published review; only these are in the HTML.
+ */
+export const INITIAL_VISIBLE_REVIEWS = 3;
+
 /** Limits shared by the public form, firestore.rules and tests. */
 export const PUBLIC_REVIEW_TEXT_MAX = 1000;
 export const PUBLIC_REVIEW_TEXT_MIN = 10;
@@ -155,7 +161,8 @@ export function isPublicReview(r: Partial<ReviewDoc> | null | undefined): boolea
     typeof r.firstName === "string" &&
     r.firstName.trim().length > 0 &&
     typeof r.text === "string" &&
-    r.text.trim().length > 0 &&
+    // A star-only review (empty text) is allowed for product / general reviews; service reviews are text-only.
+    (r.text.trim().length > 0 || (kind !== "service" && isValidRating(r.rating))) &&
     !hasHealthClaim(r.text)
   );
 }
@@ -177,7 +184,7 @@ export function toPublicReview(id: string, r: ReviewDoc): PublicReview {
     productId: kind === "product" ? r.productId : "",
     displayName: reviewDisplayName(r.firstName, r.lastInitial),
     date: typeof r.date === "string" ? r.date : "",
-    text: r.text.trim(),
+    text: (r.text ?? "").trim(),
     rating: kind === "service" ? 0 : r.rating,
     verified: r.verified === true || tag === "verified-buyer",
     kind,
@@ -221,11 +228,12 @@ export function parseReviewerName(raw: string): { firstName: string; lastInitial
 
 /**
  * Product reviews that may be shown and counted. General and service reviews
- * never qualify, and a rating is never emitted for a review with no text.
+ * never qualify. A star-only review (no text) counts and is shown as stars,
+ * name and date; its text is simply empty.
  */
 export function visibleProductReviews(productId: string, allReviews: PublicReview[]): PublicReview[] {
   return allReviews.filter(
-    (r) => r.kind === "product" && r.productId === productId && r.rating >= 1 && r.text.trim().length > 0
+    (r) => r.kind === "product" && r.productId === productId && r.rating >= 1
   );
 }
 
@@ -251,11 +259,11 @@ export function reviewsJsonLd(
       bestRating: 5,
       worstRating: 1,
     },
-    review: reviews.slice(0, 10).map((r) => ({
+    review: reviews.slice(0, INITIAL_VISIBLE_REVIEWS).map((r) => ({
       "@type": "Review",
       author: { "@type": "Person", name: r.displayName },
       ...(r.date ? { datePublished: r.date } : {}),
-      reviewBody: r.text,
+      ...(r.text ? { reviewBody: r.text } : {}),
       reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
     })),
   };

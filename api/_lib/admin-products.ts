@@ -30,7 +30,6 @@ export type ProductDoc = {
   category: ProductCategory;
   priceUSD: number;
   priceEUR: number;
-  rating: number;
   /** Optional cycle-bundle overrides (see shared/commerce-config.ts). */
   bundlesEnabled?: boolean;
   bundleDiscountsUSD?: Partial<Record<"2" | "3", number | null>> | null;
@@ -54,8 +53,11 @@ export type ProductDoc = {
   coaUrl?: string | null;
 };
 
-/** Legacy snake_case fields older admin builds wrote; removed on every save. */
-export const LEGACY_PRODUCT_FIELDS = ["price_usd", "price_eur", "image_alt", "series_info"] as const;
+/**
+ * Legacy fields older admin builds wrote; removed on every save. "rating" is here
+ * because stars come only from published reviews (shared/reviews.ts), never a product field.
+ */
+export const LEGACY_PRODUCT_FIELDS = ["price_usd", "price_eur", "image_alt", "series_info", "rating"] as const;
 
 export const PRODUCT_ID_RE = /^[a-z0-9][a-z0-9-]{0,99}$/;
 const VARIANT_ID_RE = /^[a-z0-9][a-z0-9-]{0,49}$/;
@@ -211,8 +213,6 @@ export function validateProductInput(body: unknown): ProductDoc {
   }
 
   const variantDocs = variants(b.variants);
-  const rating = b.rating === undefined || b.rating === null || b.rating === "" ? 0 : Number(b.rating);
-  if (!Number.isFinite(rating) || rating < 0 || rating > 5) fail("rating must be between 0 and 5");
 
   // Base price: required unless variants exist (then the first variant's price).
   const hasBase = b.priceUSD !== undefined && b.priceUSD !== null && b.priceUSD !== "" && Number(b.priceUSD) !== 0;
@@ -226,7 +226,6 @@ export function validateProductInput(body: unknown): ProductDoc {
     category,
     priceUSD,
     priceEUR: money(b.priceEUR ?? 0, "priceEUR", { allowZero: true }),
-    rating: Math.round(rating * 10) / 10,
     sizes: Math.max(1, variantDocs.length),
     image: imageUrl(b.image, "image"),
     imageAlt: nullableStr(b.imageAlt, "imageAlt", 500),
@@ -261,11 +260,6 @@ export function validateProductPatch(body: unknown): Partial<ProductDoc> {
   }
   if (has("priceUSD")) out.priceUSD = money(b.priceUSD, "priceUSD", { allowZero: false });
   if (has("priceEUR")) out.priceEUR = money(b.priceEUR, "priceEUR", { allowZero: true });
-  if (has("rating")) {
-    const r = Number(b.rating);
-    if (!Number.isFinite(r) || r < 0 || r > 5) fail("rating must be between 0 and 5");
-    out.rating = Math.round(r * 10) / 10;
-  }
   if (has("image")) out.image = imageUrl(b.image, "image");
   if (has("imageAlt")) out.imageAlt = nullableStr(b.imageAlt, "imageAlt", 500);
   if (has("benefits")) out.benefits = stringList(b.benefits, "benefits");

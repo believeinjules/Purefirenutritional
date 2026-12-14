@@ -32,7 +32,6 @@ export interface Product {
   category: "PEPTIDE BIOREGULATORS" | "ANTI AGING-LONGEVITY" | "NUTRITIONAL SUPPLEMENTS";
   priceUSD: number;
   priceEUR: number;
-  rating: number;
   /** Optional cycle-bundle overrides (shared/commerce-config.ts). */
   bundlesEnabled?: boolean;
   bundleDiscountsUSD?: Partial<Record<"2" | "3", number | null>> | null;
@@ -63,7 +62,7 @@ function stringList(value: unknown): string[] | undefined {
   return Array.isArray(value) ? value.filter((x): x is string => typeof x === "string") : undefined;
 }
 
-function docToProduct(id: string, data: any): Product {
+export function docToProduct(id: string, data: any): Product {
   return {
     id,
     name: data.name,
@@ -71,7 +70,6 @@ function docToProduct(id: string, data: any): Product {
     category: data.category,
     priceUSD: parseFloat(data.priceUSD ?? data.price_usd) || 0,
     priceEUR: parseFloat(data.priceEUR ?? (data.price_eur ?? 0)) || 0,
-    rating: parseFloat(data.rating) || 0,
     ...readBundleOverrides(data),
     sizes: data.sizes ?? 1,
     image: data.image ?? undefined,

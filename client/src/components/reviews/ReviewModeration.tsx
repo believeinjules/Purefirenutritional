@@ -175,7 +175,7 @@ export default function ReviewModeration({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-700 whitespace-pre-wrap">{r.text}</p>
+                  <p className="text-sm text-gray-700 whitespace-pre-wrap">{r.text || <em className="text-gray-400">Star rating only (no text)</em>}</p>
                 )}
 
                 {!isEditing && (

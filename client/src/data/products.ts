@@ -20,7 +20,6 @@ export interface Product {
   category: "PEPTIDE BIOREGULATORS" | "ANTI AGING-LONGEVITY" | "NUTRITIONAL SUPPLEMENTS";
   priceUSD: number;
   priceEUR: number;
-  rating: number;
   /** Optional cycle-bundle overrides (shared/commerce-config.ts). Omit = store defaults. */
   bundlesEnabled?: boolean;
   bundleDiscountsUSD?: Partial<Record<"2" | "3", number | null>> | null;
@@ -55,7 +54,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 81.99,
     priceEUR: 52,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Supports normal hematopoietic function", "Blood cell production (red cells, platelets, white cells)", "Low-quality nutrition effects recovery", "Immune system support"],
     seriesInfo: "Recommended combination: Vladonix + Svetinorm + Endoluten + Bonomarlot, often used together for general immune and detox support. Cytomaxes are natural peptide bioregulators extracted from specific animal organs and tissues, developed over 40+ years of research at the St. Petersburg Institute of Bioregulation and Gerontology under Prof. Vladimir Khavinson."
@@ -86,7 +84,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 32,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Supports healthy cartilage and connective tissue metabolism", "Supports the health of cartilage tissue", "Supports connective tissue health", "Supports the body's natural connective-tissue recovery processes", "Supports healthy cartilage cell function", "Vegan compatible (fully synthesized)"],
     seriesInfo: "Recommended combination: Cartalax + Vesugen + Crystagen for musculoskeletal wellness support. Cytogens are synthesized short peptide bioregulators — the lab-made counterparts to natural Cytomaxes — developed by the St. Petersburg Institute of Bioregulation and Gerontology. Because they are synthesized rather than extracted, Cytogens provide faster action (effects within 1.5–2 months) compared to natural Cytomaxes (4–6 months)."
@@ -117,7 +114,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Myocardial cell support", "Supports healthy metabolic processes within heart muscle cells", "Supports healthy cardiovascular function"],
     seriesInfo: "Recommended combination: Ventfort + Chelohart + Vladonix for cardiovascular wellness support. Cytomaxes are natural peptide bioregulators extracted from specific animal organs and tissues, developed over 40+ years of research at the St. Petersburg Institute of Bioregulation and Gerontology under Prof. Vladimir Khavinson. Effects last 4–6 months per course."
@@ -148,7 +144,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 32,
-    rating: 4.8,
     sizes: 2,
     benefits: ["T-cell, B-cell, and NK cell activation", "Macrophage stimulation", "Antioxidant and stress-protective effects", "Supports healthy immune system function", "Supports the body's natural detoxification processes", "Crystagen is believed to support normal immune function, and researchers have investigated short peptides for their role in immune balance."],
     seriesInfo: "Recommended combinations: Ovagen + Vesugen + Crystagen (digestive wellness); Crystagen + Pinealon + Vesugen (nervous system support). Cytogens are synthesized short peptide bioregulators — the lab-made counterparts to natural Cytomaxes — providing faster action (effects within 1.5–2 months) compared to natural Cytomaxes (4–6 months)."
@@ -179,7 +174,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 128,
     priceEUR: 85,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Most foundational Khavinson longevity peptide", "Studied for its role in melatonin secretion", "Cyclic processes regulation", "Healthy aging of the pineal gland — studied as a geroprotector", "Reproductive system regulation", "Immune system support", "Early laboratory research on pineal peptides has explored effects on telomeres, a marker scientists study in cellular aging.", "Researchers have investigated pineal peptides in the context of healthy aging, and the early findings are encouraging, though larger human studies would help."],
     seriesInfo: "Vladonix + Endoluten is the foundational pairing for every Khavinson protocol. Cytomaxes are natural peptide bioregulators extracted from specific animal organs and tissues, developed over 40+ years of research under Prof. Vladimir Khavinson."
@@ -210,7 +204,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Supports muscle strength", "Supports endurance during physical activity", "Supports recovery from muscle fatigue", "Supports muscle reserve capacity", "Supports the maintenance of healthy muscle tissue", "Non-hormonal muscle mass support", "Not classified as doping"],
     seriesInfo: "Recommended combination: Sigumir + Ventfort + Vladonix + Gotratix + Cerluten for physical activity protocol. Cytomaxes are natural peptide bioregulators extracted from specific animal organs and tissues, developed over 40+ years of research under Prof. Vladimir Khavinson."
@@ -241,7 +234,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Supports healthy kidney function", "Studied for its role in kidney cell metabolism"],
     seriesInfo: "Recommended combination: Vladonix + Chitomur + Pielotax for urinary system wellness support. Cytomaxes are natural peptide bioregulators extracted from specific animal organs and tissues, developed over 40+ years of research under Prof. Vladimir Khavinson. Effects last 4–6 months per course."
@@ -272,7 +264,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 162,
     priceEUR: 90,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Crosses blood-brain barrier", "Neuroplasticity activation", "Serotonin increase", "Neuroprotective antioxidant", "Myelin support", "Memory formation enhancement"],
   },
@@ -284,7 +275,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 144,
     priceEUR: 80,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Formulated to support normal collagen and hyaluronic acid synthesis, drawing on peptide research the manufacturer has reported on.", "Formulated to support normal cellular repair, drawing on peptide research the manufacturer has reported on.", "Supports skin firmness", "Hair growth support", "Nail strength", "Formulated to support normal aging of skin and connective tissue, drawing on peptide research the manufacturer has reported on."],
   },
@@ -296,7 +286,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 189,
     priceEUR: 110,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Formulated to support normal cartilage health, drawing on peptide research the manufacturer has reported on.", "Formulated to support normal type II collagen synthesis, drawing on peptide research the manufacturer has reported on.", "Formulated to support normal hyaluronic acid synthesis, drawing on peptide research the manufacturer has reported on.", "Supports joint comfort, mobility, and eases everyday stiffness", "Deep cartilage penetration", "COL2A1 gene activation"],
   },
@@ -308,7 +297,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 144,
     priceEUR: 80,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Vitamins C, D3 and zinc to support normal immune function", "Includes IPH T, a thymus-focused peptide ingredient", "Vitamin E to help protect cells from oxidative stress", "Omega 3-6-9 fatty acids, including plant-based omega-3 ALA, an essential fatty acid the body can't make on its own"],
   },
@@ -320,7 +308,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 189,
     priceEUR: 110,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Formulated to support normal antioxidant protection, drawing on peptide research the manufacturer has reported on.", "Formulated to support normal melatonin levels, drawing on peptide research the manufacturer has reported on.", "Formulated to support a normal, calm mood, drawing on peptide research the manufacturer has reported on."],
   },
@@ -333,7 +320,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 144,
     priceEUR: 80,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Antioxidant protection", "Cerebral circulation", "CNS function", "Immune balance", "Cardiovascular health", "Liver support", "Healthy aging — epiphysis peptide studied as a geroprotector"],
     seriesInfo: "The Revilab ML series features multifunctional peptide capsules that take an all-in-one approach to healthy aging. Each capsule combines targeted short peptides (2–10 amino acids) with antioxidants, essential fatty acids, vitamins, and botanical extracts — all working together to support natural organ function, maintain metabolic balance, and assist the body's recovery processes. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, these formulas are designed to support various internal systems including the nervous, immune, cardiovascular, respiratory, gastrointestinal, reproductive, and musculoskeletal systems."
@@ -347,7 +333,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 144,
     priceEUR: 80,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Hematopoietic support", "Immune function", "Metabolic balance", "Toxin resistance", "Blood cell production"],
     seriesInfo: "The Revilab ML series features multifunctional peptide capsules that take an all-in-one approach to healthy aging. Each capsule combines targeted short peptides (2–10 amino acids) with antioxidants, essential fatty acids, vitamins, and botanical extracts — all working together to support natural organ function, maintain metabolic balance, and assist the body's recovery processes. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, these formulas are designed to support various internal systems including the nervous, immune, cardiovascular, respiratory, gastrointestinal, reproductive, and musculoskeletal systems."
@@ -361,7 +346,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 144,
     priceEUR: 80,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Nervous system support", "Eye and retinal health", "Brain recovery", "Visual function", "Antioxidant protection", "Nerve metabolism"],
     seriesInfo: "The Revilab ML series features multifunctional peptide capsules that take an all-in-one approach to healthy aging. Each capsule combines targeted short peptides (2–10 amino acids) with antioxidants, essential fatty acids, vitamins, and botanical extracts — all working together to support natural organ function, maintain metabolic balance, and assist the body's recovery processes. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, these formulas are designed to support various internal systems including the nervous, immune, cardiovascular, respiratory, gastrointestinal, reproductive, and musculoskeletal systems."
@@ -375,7 +359,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 144,
     priceEUR: 80,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Cardiovascular health", "Vascular integrity", "Heart muscle support", "Circulation", "Cholesterol metabolism", "Antioxidant protection"],
     seriesInfo: "The Revilab ML series features multifunctional peptide capsules that take an all-in-one approach to healthy aging. Each capsule combines targeted short peptides (2–10 amino acids) with antioxidants, essential fatty acids, vitamins, and botanical extracts — all working together to support natural organ function, maintain metabolic balance, and assist the body's recovery processes. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, these formulas are designed to support various internal systems including the nervous, immune, cardiovascular, respiratory, gastrointestinal, reproductive, and musculoskeletal systems."
@@ -389,7 +372,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 144,
     priceEUR: 80,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Respiratory health", "Bronchial support", "Immune defense", "Lung tissue integrity", "Anti-inflammatory", "Antioxidant protection"],
     seriesInfo: "The Revilab ML series features multifunctional peptide capsules that take an all-in-one approach to healthy aging. Each capsule combines targeted short peptides (2–10 amino acids) with antioxidants, essential fatty acids, vitamins, and botanical extracts — all working together to support natural organ function, maintain metabolic balance, and assist the body's recovery processes. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, these formulas are designed to support various internal systems including the nervous, immune, cardiovascular, respiratory, gastrointestinal, reproductive, and musculoskeletal systems."
@@ -403,7 +385,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 144,
     priceEUR: 80,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Liver health", "Digestive support", "Pancreatic function", "Metabolic balance", "Detoxification", "Gastric mucosa protection"],
     seriesInfo: "The Revilab ML series features multifunctional peptide capsules that take an all-in-one approach to healthy aging. Each capsule combines targeted short peptides (2–10 amino acids) with antioxidants, essential fatty acids, vitamins, and botanical extracts — all working together to support natural organ function, maintain metabolic balance, and assist the body's recovery processes. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, these formulas are designed to support various internal systems including the nervous, immune, cardiovascular, respiratory, gastrointestinal, reproductive, and musculoskeletal systems."
@@ -417,7 +398,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 144,
     priceEUR: 80,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Male reproductive health", "Hormonal balance", "Sperm motility", "Urinary health", "Testosterone support", "Vascular health"],
     seriesInfo: "The Revilab ML series features multifunctional peptide capsules that take an all-in-one approach to healthy aging. Each capsule combines targeted short peptides (2–10 amino acids) with antioxidants, essential fatty acids, vitamins, and botanical extracts — all working together to support natural organ function, maintain metabolic balance, and assist the body's recovery processes. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, these formulas are designed to support various internal systems including the nervous, immune, cardiovascular, respiratory, gastrointestinal, reproductive, and musculoskeletal systems."
@@ -431,7 +411,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 144,
     priceEUR: 80,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Female reproductive health", "Hormonal balance", "Bone and cartilage health", "Urinary function", "Neuroendocrine support", "Antioxidant protection"],
     seriesInfo: "The Revilab ML series features multifunctional peptide capsules that take an all-in-one approach to healthy aging. Each capsule combines targeted short peptides (2–10 amino acids) with antioxidants, essential fatty acids, vitamins, and botanical extracts — all working together to support natural organ function, maintain metabolic balance, and assist the body's recovery processes. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, these formulas are designed to support various internal systems including the nervous, immune, cardiovascular, respiratory, gastrointestinal, reproductive, and musculoskeletal systems."
@@ -445,7 +424,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 144,
     priceEUR: 80,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Joint health", "Cartilage integrity", "Connective tissue support", "Anti-inflammatory", "Antioxidant defense", "Immune balance"],
     seriesInfo: "The Revilab ML series features multifunctional peptide capsules that take an all-in-one approach to healthy aging. Each capsule combines targeted short peptides (2–10 amino acids) with antioxidants, essential fatty acids, vitamins, and botanical extracts — all working together to support natural organ function, maintain metabolic balance, and assist the body's recovery processes. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, these formulas are designed to support various internal systems including the nervous, immune, cardiovascular, respiratory, gastrointestinal, reproductive, and musculoskeletal systems."
@@ -457,7 +435,6 @@ const catalogProducts: Product[] = [
     category: "ANTI AGING-LONGEVITY",
     priceUSD: 108,
     priceEUR: 70,
-    rating: 4.8,
     sizes: 1,
     image: "/products/revilab-pro-elements.jpg",
     imageAlt: "Revilab Pro Elements vitamin-mineral complex with micro-elements premix",
@@ -478,7 +455,6 @@ const catalogProducts: Product[] = [
     category: "ANTI AGING-LONGEVITY",
     priceUSD: 36,
     priceEUR: 23,
-    rating: 4.8,
     sizes: 1,
     image: "/products/mesotel-neo.png",
     imageAlt: "Mesotel Neo anti-aging liquid supplement with gotu kola, wolfberry, and resveratrol",
@@ -500,7 +476,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 54,
     priceEUR: 30,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Cardiovascular support", "Heart muscle health", "Vascular integrity", "Rapid sublingual absorption", "Antioxidant protection", "Circulation support"],
     seriesInfo: "The Revilab SL series is a pioneering line of sublingual peptide complexes that deliver active peptides and plant extracts directly into the bloodstream through the mucous membrane under the tongue. This method bypasses digestion and liver metabolism, allowing for faster and more efficient absorption — with effects typically within 2–5 minutes. Each 10 ml bottle combines targeted peptide complexes with licorice extract, propolis extract, mint extract, essential oils of chamomile and clove, and dihydroquercetin. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, each formula targets a specific body system for focused support."
@@ -514,7 +489,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 54,
     priceEUR: 30,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Nervous system support", "Eye and retinal health", "Cerebral circulation", "Visual comfort", "Rapid absorption", "Neuroprotection"],
     seriesInfo: "The Revilab SL series is a pioneering line of sublingual peptide complexes that deliver active peptides and plant extracts directly into the bloodstream through the mucous membrane under the tongue. This method bypasses digestion and liver metabolism, allowing for faster and more efficient absorption — with effects typically within 2–5 minutes. Each 10 ml bottle combines targeted peptide complexes with licorice extract, propolis extract, mint extract, essential oils of chamomile and clove, and dihydroquercetin. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, each formula targets a specific body system for focused support."
@@ -528,7 +502,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 54,
     priceEUR: 30,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Immune regulation", "Neuroendocrine balance", "Biological rhythm support", "T-cell and B-cell function", "Rapid absorption", "Antioxidant defense"],
     seriesInfo: "The Revilab SL series is a pioneering line of sublingual peptide complexes that deliver active peptides and plant extracts directly into the bloodstream through the mucous membrane under the tongue. This method bypasses digestion and liver metabolism, allowing for faster and more efficient absorption — with effects typically within 2–5 minutes. Each 10 ml bottle combines targeted peptide complexes with licorice extract, propolis extract, mint extract, essential oils of chamomile and clove, and dihydroquercetin. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, each formula targets a specific body system for focused support."
@@ -542,7 +515,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 54,
     priceEUR: 30,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Joint health", "Muscle support", "Cartilage maintenance", "Bone health", "Rapid absorption", "Anti-inflammatory"],
     seriesInfo: "The Revilab SL series is a pioneering line of sublingual peptide complexes that deliver active peptides and plant extracts directly into the bloodstream through the mucous membrane under the tongue. This method bypasses digestion and liver metabolism, allowing for faster and more efficient absorption — with effects typically within 2–5 minutes. Each 10 ml bottle combines targeted peptide complexes with licorice extract, propolis extract, mint extract, essential oils of chamomile and clove, and dihydroquercetin. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, each formula targets a specific body system for focused support."
@@ -556,7 +528,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 54,
     priceEUR: 30,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Liver health", "Pancreatic support", "Digestive function", "Detoxification", "Gastric mucosa protection", "Rapid absorption"],
     seriesInfo: "The Revilab SL series is a pioneering line of sublingual peptide complexes that deliver active peptides and plant extracts directly into the bloodstream through the mucous membrane under the tongue. This method bypasses digestion and liver metabolism, allowing for faster and more efficient absorption — with effects typically within 2–5 minutes. Each 10 ml bottle combines targeted peptide complexes with licorice extract, propolis extract, mint extract, essential oils of chamomile and clove, and dihydroquercetin. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, each formula targets a specific body system for focused support."
@@ -570,7 +541,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 54,
     priceEUR: 30,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Respiratory health", "Bronchial support", "Lung tissue integrity", "Immune defense", "Rapid absorption", "Anti-inflammatory"],
     seriesInfo: "The Revilab SL series is a pioneering line of sublingual peptide complexes that deliver active peptides and plant extracts directly into the bloodstream through the mucous membrane under the tongue. This method bypasses digestion and liver metabolism, allowing for faster and more efficient absorption — with effects typically within 2–5 minutes. Each 10 ml bottle combines targeted peptide complexes with licorice extract, propolis extract, mint extract, essential oils of chamomile and clove, and dihydroquercetin. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, each formula targets a specific body system for focused support."
@@ -584,7 +554,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 54,
     priceEUR: 30,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Hematopoietic support", "Blood cell production", "Immune function", "Energy metabolism", "Nerve health", "Rapid absorption"],
     seriesInfo: "The Revilab SL series is a pioneering line of sublingual peptide complexes that deliver active peptides and plant extracts directly into the bloodstream through the mucous membrane under the tongue. This method bypasses digestion and liver metabolism, allowing for faster and more efficient absorption — with effects typically within 2–5 minutes. Each 10 ml bottle combines targeted peptide complexes with licorice extract, propolis extract, mint extract, essential oils of chamomile and clove, and dihydroquercetin. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, each formula targets a specific body system for focused support."
@@ -598,7 +567,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 54,
     priceEUR: 30,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Urinary tract health", "Bladder support", "Immune defense", "Vascular health", "Rapid absorption", "Tissue comfort"],
     seriesInfo: "The Revilab SL series is a pioneering line of sublingual peptide complexes that deliver active peptides and plant extracts directly into the bloodstream through the mucous membrane under the tongue. This method bypasses digestion and liver metabolism, allowing for faster and more efficient absorption — with effects typically within 2–5 minutes. Each 10 ml bottle combines targeted peptide complexes with licorice extract, propolis extract, mint extract, essential oils of chamomile and clove, and dihydroquercetin. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, each formula targets a specific body system for focused support."
@@ -612,7 +580,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 54,
     priceEUR: 30,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Male reproductive health", "Prostate support", "Hormonal balance", "Testicular function", "Urinary health", "Rapid absorption"],
     seriesInfo: "The Revilab SL series is a pioneering line of sublingual peptide complexes that deliver active peptides and plant extracts directly into the bloodstream through the mucous membrane under the tongue. This method bypasses digestion and liver metabolism, allowing for faster and more efficient absorption — with effects typically within 2–5 minutes. Each 10 ml bottle combines targeted peptide complexes with licorice extract, propolis extract, mint extract, essential oils of chamomile and clove, and dihydroquercetin. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, each formula targets a specific body system for focused support."
@@ -626,7 +593,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Male reproductive health", "Sperm motility", "Testosterone support", "Testicular function", "Hormonal balance", "Vitality"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific animal organs and tissues, developed over 40+ years of research at the St. Petersburg Institute of Bioregulation and Gerontology under Prof. Vladimir Khavinson. Each Cytomax contains a tissue-specific peptide complex that acts as a biological messenger, studied for its role in signaling the corresponding organ's cells to support normal metabolism and functional activity. Effects last 4–6 months per course."
@@ -658,7 +624,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal parathyroid gland function", "Supports the body's normal calcium balance", "Natural parathyroid peptide complex (A-21)"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific organs and tissues, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -689,7 +654,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal brain cell metabolism", "Supports normal nervous-system function", "Natural brain peptide complex (A-5)"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific organs and tissues, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -720,7 +684,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal bladder function", "Supports normal urinary function", "Natural bladder peptide complex (A-12)"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific organs and tissues, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -751,7 +714,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal bronchial function", "Supports normal lung function", "Khavinson Cytogen"],
     seriesInfo: "Cytogens are synthesized copies of key short peptides, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -782,7 +744,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal adrenal function", "Supports the body's normal stress response", "Khavinson Cytomax"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific organs and tissues, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -813,7 +774,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal prostate function", "Supports normal male reproductive function", "Khavinson Cytomax"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific organs and tissues, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -844,7 +804,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal liver function", "Supports normal digestive function", "Khavinson Cytogen"],
     seriesInfo: "Cytogens are synthesized copies of key short peptides, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -875,7 +834,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal brain cell metabolism", "Supports normal cognitive function", "Khavinson Cytogen"],
     seriesInfo: "Cytogens are synthesized copies of key short peptides, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -906,7 +864,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal cartilage and bone tissue function", "Supports normal joint and spine function", "Natural cartilage and bone peptide complex (A-4)", "Natural-extract counterpart to Cartalax"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific organs and tissues, developed under Prof. Vladimir Khavinson. Sigumir (natural cartilage and bone extract) and Cartalax (the synthesized AED cartilage tripeptide) both focus on cartilage; they differ in source and formulation.",
@@ -941,7 +898,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal stomach function", "Supports normal digestion", "Natural stomach peptide complex"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific organs and tissues, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -972,7 +928,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal pancreatic function", "Supports normal digestion", "Natural pancreas peptide complex (A-1)"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific organs and tissues, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -1003,7 +958,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal liver cell metabolism", "Supports normal liver function", "Natural liver peptide complex (A-7)"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific organs and tissues, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -1034,7 +988,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal bronchial function", "Supports normal lung function", "Khavinson Cytomax"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific organs and tissues, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -1065,7 +1018,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Is believed to support normal ovarian function", "Supports female reproductive health", "Natural ovarian peptide complex (A-15)"],
     seriesInfo: "Cytomaxes are natural peptide bioregulators extracted from specific organs and tissues, developed under Prof. Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology.",
@@ -1094,7 +1046,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Most universally recommended peptide bioregulator", "Supports healthy cardiovascular function", "Supports healthy blood vessels", "Supports healthy vein function", "Include in every peptide protocol"],
     seriesInfo: "Include Ventfort in every peptide protocol. Recommended combination: Ventfort + Chelohart + Vladonix for cardiovascular system. Cytomaxes are natural peptide bioregulators extracted from specific animal organs and tissues, developed over 40+ years of research under Prof. Vladimir Khavinson."
@@ -1125,7 +1076,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 32,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Supports healthy blood vessels", "Microcirculation improvement", "Supports healthy vein function", "Supports healthy cardiovascular function", "Supports healthy lymphatic vessels"],
     seriesInfo: "Universal cytogen — appears in all major protocol stacks. Cytogens are synthesized short peptide bioregulators — the lab-made counterparts to natural Cytomaxes — providing faster action (effects within 1.5–2 months) compared to natural Cytomaxes (4–6 months)."
@@ -1155,7 +1105,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Supports structural integrity of the retina, ciliary muscle, and conjunctiva", "Retina, ciliary muscle, and conjunctiva support"],
     seriesInfo: "Recommended combination: Visoluten + Cerluten + Ventfort for eye health support. Cytomaxes are natural peptide bioregulators extracted from specific animal organs and tissues, developed over 40+ years of research under Prof. Vladimir Khavinson."
@@ -1185,7 +1134,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Most foundational immune peptide", "Based on the same thymus peptide research as Thymalin", "Supports healthy immune system function", "Supports the body's natural detoxification processes", "Commonly paired with Endoluten in healthy-aging protocols"],
     seriesInfo: "Endoluten + Vladonix is the foundational pairing for every Khavinson protocol. Cytomaxes are natural peptide bioregulators extracted from specific animal organs and tissues, developed over 40+ years of research under Prof. Vladimir Khavinson."
@@ -1214,7 +1162,6 @@ const catalogProducts: Product[] = [
     category: "ANTI AGING-LONGEVITY",
     priceUSD: 144,
     priceEUR: 106.36,
-    rating: 4.9,
     sizes: 1,
     image: "/products/anti-wrinkle-serum-7-a.jpg",
     benefits: [
@@ -1235,7 +1182,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 54,
     priceEUR: 30,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Female reproductive health", "Hormonal cycle regulation", "Support during the menopausal transition", "Neuroendocrine balance", "Urinary health", "Rapid absorption"],
     seriesInfo: "The Revilab SL series is a pioneering line of sublingual peptide complexes that deliver active peptides and plant extracts directly into the bloodstream through the mucous membrane under the tongue. This method bypasses digestion and liver metabolism, allowing for faster and more efficient absorption — with effects typically within 2–5 minutes. Each 10 ml bottle combines targeted peptide complexes with licorice extract, propolis extract, mint extract, essential oils of chamomile and clove, and dihydroquercetin. Developed by the St. Petersburg Institute of Bioregulation and Gerontology, each formula targets a specific body system for focused support."
@@ -1247,7 +1193,6 @@ const catalogProducts: Product[] = [
     category: "ANTI AGING-LONGEVITY",
     priceUSD: 198,
     priceEUR: 115,
-    rating: 4.9,
     sizes: 1,
     image: "/products/revilab-anti-age.png",
     benefits: [
@@ -1268,7 +1213,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 54,
     priceEUR: 33,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Formulated for the lungs and bronchi", "Supports normal breathing", "Iceland moss, thyme and liquorice root", "Herbal liquid in a red grape juice base"],
   },
@@ -1281,7 +1225,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 45,
     priceEUR: 25,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Adsorbent detoxification", "Weight management support", "Gastric mucosa protection", "Supports normal digestion", "Gut microbiome balance", "Dietary fiber supplementation"]
   },
@@ -1293,7 +1236,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 45,
     priceEUR: 22,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Gut microbiome support", "Immune activation"],
   },
@@ -1305,7 +1247,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 25.99,
     priceEUR: 16,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Choleretic action", "Anti-inflammatory", "Digestive protection", "Detoxification"]
   },
@@ -1317,7 +1258,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 27,
     priceEUR: 16,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Digestive enzyme support", "Nutrient absorption", "Gut comfort", "Gastrointestinal health"]
   },
@@ -1329,7 +1269,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 27,
     priceEUR: 16,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Immune modulation", "Skin health support", "Cellular immunity", "Skin barrier function", "Stress adaptation", "Natural defense support"]
   },
@@ -1341,7 +1280,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 64.99,
     priceEUR: 37,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Immune regulation", "Cell proliferation control", "Antioxidant protection", "Hormone balance"],
   },
@@ -1353,7 +1291,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 21.99,
     priceEUR: 13,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Bone and teeth strength", "Muscle function", "Nervous system support", "Energy metabolism", "Calcium-magnesium balance"]
   },
@@ -1365,7 +1302,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 72,
     priceEUR: 43,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Cellular detoxification", "Oxidative stress reduction", "Anti-glycation", "Hepatoprotective action", "Immunoprotection", "Anti-inflammatory", "DNA protection"],
   },
@@ -1377,7 +1313,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 45,
     priceEUR: 25,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Antioxidant defense", "Cardiovascular protection", "Supports normal immune function", "Anti-inflammatory", "Cholesterol regulation", "Geroprotective action"],
   },
@@ -1389,7 +1324,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 45,
     priceEUR: 25,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Adaptogenic immune support", "Lymphatic circulation", "Anti-inflammatory", "Supports a balanced mood", "Muscle performance", "Lipid metabolism", "Supports healthy circulation", "Stress resilience"]
   },
@@ -1401,7 +1335,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 45,
     priceEUR: 25,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Liver health", "Bile duct support", "Studied for its role in liver cell renewal", "Bile flow optimization", "Supports normal metabolism"]
   },
@@ -1420,7 +1353,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 54,
     priceEUR: 27,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Hormonal balance", "Estrogen regulation", "Supports comfort during the menopausal transition", "PMS prevention", "Antioxidant protection", "Skin, hair and nail health", "Bone health"],
   },
@@ -1432,7 +1364,6 @@ const catalogProducts: Product[] = [
     category: "ANTI AGING-LONGEVITY",
     priceUSD: 36,
     priceEUR: 19,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Brain health", "Liver support", "Cardiovascular protection", "Antioxidant action", "Cellular renewal"]
   },
@@ -1444,7 +1375,6 @@ const catalogProducts: Product[] = [
     category: "ANTI AGING-LONGEVITY",
     priceUSD: 36,
     priceEUR: 21,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Antioxidant protection", "Skin beauty support", "Immune enhancement", "Studied for its role in cellular renewal"]
   },
@@ -1467,7 +1397,6 @@ const catalogProducts: Product[] = [
     category: "ANTI AGING-LONGEVITY",
     priceUSD: 44, // Julia, 2026-11-19 (120 ml)
     priceEUR: 0, // not set; EUR is informational only
-    rating: 4.8,
     sizes: 1,
     benefits: [
       "Additional source of choline and alpha-lipoic acid",
@@ -1484,7 +1413,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 34.99,
     priceEUR: 22,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Omega-3 angiorestoration", "Cardiovascular protection", "Cholesterol support", "Anti-inflammatory vascular action", "Arterial flexibility", "Salmon and flaxseed oil formula"]
   },
@@ -1496,7 +1424,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 64.99,
     priceEUR: 37,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Ginseng adaptogenic support", "Physical and mental performance", "Immune resilience", "Healthy stress response", "Anti-fatigue action", "Sustained energy"]
   },
@@ -1508,7 +1435,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 72,
     priceEUR: 34,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Supports normal visual function", "Helps the eyes cope with intensive visual work", "Lutein, astaxanthin and blueberry with the AA-6 peptide complex", "Supports eye tissues during age-related changes"],
   },
@@ -1520,7 +1446,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 27,
     priceEUR: 16,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Pancreatic function support", "Insulin sensitivity improvement", "Blood sugar balance", "Glucose metabolism optimization"]
   },
@@ -1532,7 +1457,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 28.99,
     priceEUR: 17,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Supports healthy circulation", "Endothelium protection", "Cholesterol reduction", "Antioxidant defense", "Cognitive protection"],
   },
@@ -1544,7 +1468,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 27,
     priceEUR: 17,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Iron and B-vitamin replenishment", "Hematopoietic support", "Antioxidant protection", "Stress resilience", "Immune modulation", "Brain and nervous system support", "Supports everyday energy"],
   },
@@ -1557,7 +1480,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 90,
     priceEUR: 53,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Phytonutrient liver support", "Immune system enhancement", "Studied for its role in cellular renewal", "Hepatic detoxification", "Anti-inflammatory protection", "Broad-spectrum antioxidant"]
   },
@@ -1570,7 +1492,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 45,
     priceEUR: 25,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Anti-aging nutritional support", "Protein/vitamin/mineral complex", "Body composition optimization", "Lean muscle maintenance", "Active lifestyle nutrition", "Cellular renewal"]
   },
@@ -1583,7 +1504,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 162,
     priceEUR: 88,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Immune fortification", "Liver recovery", "Hematopoiesis support", "Detoxification"],
   },
@@ -1595,7 +1515,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 25.99,
     priceEUR: 16,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Joint regeneration", "Cartilage tissue repair", "Collagen synthesis in joints", "Anti-inflammatory protection", "Supports the body's natural connective-tissue recovery processes", "Joint mobility"]
   },
@@ -1607,7 +1526,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 27,
     priceEUR: 16,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Nephroprotective action", "Kidney tissue support", "Renal filtration health", "Urinary system balance", "Oxidative stress defense"]
   },
@@ -1619,7 +1537,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 27,
     priceEUR: 16,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Retinal protection (lutein/zeaxanthin)", "Blue light defense", "Macular integrity", "Visual acuity support", "Age-related vision protection"]
   },
@@ -1631,7 +1548,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 72,
     priceEUR: 37,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Upper respiratory/ENT support", "Supports comfortable nasal breathing", "Sinus health", "Respiratory mucosa protection", "Upper airway immune defense"]
   },
@@ -1643,7 +1559,6 @@ const catalogProducts: Product[] = [
     category: "ANTI AGING-LONGEVITY",
     priceUSD: 56.99,
     priceEUR: 33,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Daily anti-aging", "Cellular renewal", "Hormonal balance", "Active longevity", "Systemic rejuvenation"]
   },
@@ -1655,7 +1570,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 10.99,
     priceEUR: 6,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Alcohol metabolism acceleration", "Liver protection", "Acetaldehyde reduction", "Detoxification pathway support", "Rapid recovery"]
   },
@@ -1667,7 +1581,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 45,
     priceEUR: 25,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Serotonin/dopamine balance", "Mood enhancement", "Emotional stability", "Stress resilience", "Anxiolytic support", "Mental clarity"]
   },
@@ -1679,7 +1592,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 28.99,
     priceEUR: 17,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Female hormonal balance", "Menstrual cycle support", "Immune support", "Metabolic health", "Women's wellness"]
   },
@@ -1691,7 +1603,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 18,
     priceEUR: 14,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Immune defense", "Hormonal balance", "Mood and sleep improvement", "Blood sugar regulation", "Cholesterol reduction", "Skin health", "Supports healthy antioxidant status", "Longevity support"],
   },
@@ -1703,7 +1614,6 @@ const catalogProducts: Product[] = [
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 54,
     priceEUR: 33,
-    rating: 4.8,
     sizes: 1,
     benefits: ["Tissue respiration enhancement", "Cellular energy metabolism", "Immune fortification", "Hematopoietic support", "Antioxidant defense", "Hepatoprotective action", "Nervous system support"],
   },
@@ -1715,7 +1625,6 @@ const catalogProducts: Product[] = [
     category: "ANTI AGING-LONGEVITY",
     priceUSD: 126,
     priceEUR: 70,
-    rating: 4.9,
     sizes: 1,
     benefits: ["Collagen activation", "Cellular energy boost", "Anti-aging", "Skin vitality", "Connective tissue support"]
   },
@@ -1727,7 +1636,6 @@ const catalogProducts: Product[] = [
     category: "ANTI AGING-LONGEVITY",
     priceUSD: 234,
     priceEUR: 130,
-    rating: 4.9,
     sizes: 1,
     benefits: ["AGE protection", "Anti-glycation", "Protein structure integrity", "Oxidative damage reduction", "Cellular rejuvenation"]
   },
@@ -1740,7 +1648,6 @@ const catalogProducts: Product[] = [
     imageAlt: "Thyreogen thyroid peptide bioregulator",
     priceUSD: 72,
     priceEUR: 40,
-    rating: 4.8,
     sizes: 2,
     benefits: ["Supports normal thyroid metabolism", "Female hormonal health", "Supports normal metabolism"],
     seriesInfo: "Recommended combination: Zhenoluten + Thyreogen + Ventfort for female health. Cytomaxes are natural peptide bioregulators extracted from specific animal organs and tissues, developed over 40+ years of research under Prof. Vladimir Khavinson.",
@@ -1769,7 +1676,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 486,
     priceEUR: 280,
-    rating: 4.9,
     sizes: 1,
     benefits: ["65mg multi-peptide complex per capsule", "Formulated to support the natural balance of the reproductive system", "Thyroid and ovarian peptide support", "Cardiovascular and nervous system health", "Hormonal balance", "Active longevity", "Healthy aging — epiphysis peptide studied as a geroprotector"],
     seriesInfo: "GPL Femme contains six targeted peptide complexes (Epiphysis, Cerebrum, Vascular, Liver, Thyroid, Ovarian) plus alpha-lipoic acid for comprehensive female wellness support."
@@ -1782,7 +1688,6 @@ const catalogProducts: Product[] = [
     category: "PEPTIDE BIOREGULATORS",
     priceUSD: 486,
     priceEUR: 280,
-    rating: 4.9,
     sizes: 1,
     benefits: ["65mg multi-peptide complex per capsule", "Formulated to support the natural balance of the reproductive system", "Pancreatic and testicular peptide support", "Cardiovascular and nervous system health", "Endocrine balance", "Active longevity", "Healthy aging — epiphysis peptide studied as a geroprotector"],
     seriesInfo: "GPL Man contains six targeted peptide complexes (Epiphysis, Cerebrum, Vascular, Liver, Pancreatic, Testicular) plus alpha-lipoic acid for comprehensive male wellness support."

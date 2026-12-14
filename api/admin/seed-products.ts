@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "../_lib/firebase.js";
 import { assertAdmin } from "../_lib/admin-auth.js";
 import { products } from "../../client/src/data/products.js";
@@ -19,7 +20,8 @@ function productToFirestoreDoc(product: (typeof products)[number]) {
     category: product.category,
     priceUSD: product.priceUSD,
     priceEUR: product.priceEUR,
-    rating: product.rating,
+    // Stars come only from published reviews. Clear any rating an older import wrote.
+    rating: FieldValue.delete(),
     sizes: product.sizes ?? 1,
     image: product.image ?? null,
     imageAlt: product.imageAlt ?? null,

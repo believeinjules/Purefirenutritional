@@ -1,14 +1,12 @@
 /**
- * DEV ONLY (`vite dev`): Admin → Reviews moderation UI on in-memory MOCK
+ * DEV ONLY (`vite dev`): Admin → Reviews page (add, import, moderation) on in-memory MOCK
  * data, for local screenshots without Firebase/admin auth. Not routed in
  * production builds (App.tsx checks import.meta.env.DEV).
  */
 import { useMemo } from "react";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
-import ReviewModeration from "@/components/reviews/ReviewModeration";
+import ReviewManager from "@/pages/admin/ReviewManager";
 import { hasHealthClaim } from "@shared/reviews";
-import type { AdminReview, ReviewAdminApi } from "@/lib/reviewsAdmin";
+import type { AdminReview, ReviewAdminApi, ReviewWriteApi } from "@/lib/reviewsAdmin";
 
 const MOCK: AdminReview[] = [
   { id: "m1", productId: "endoluten", firstName: "Maria", lastInitial: "K", date: "2026-10-14", rating: 5, text: "Easy to take and arrived quickly. I've been using it for six weeks as part of my evening routine.", verified: false, approved: false, permission: true, status: "pending", email: "maria@example.com", source: "customer-form", usedProduct: true, healthClaim: false },
@@ -38,21 +36,20 @@ function mockApi(): ReviewAdminApi {
   };
 }
 
+/** Nothing is saved anywhere: the add and import forms only report what they would have sent. */
+const mockWriteApi: ReviewWriteApi = {
+  create: async () => {},
+  importRows: async (req) => ({ created: req.reviews.length, duplicates: 0, rejected: [] }),
+};
+
 export default function DevReviewsAdminPreview() {
   const api = useMemo(mockApi, []);
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navigation />
-      <main className="flex-1 bg-gray-50 py-8">
-        <div className="max-w-5xl mx-auto px-4 space-y-4">
-          <p className="rounded-md bg-yellow-300 px-3 py-2 text-sm font-bold text-black">
-            LOCAL DEV PREVIEW — MOCK DATA (not in production builds)
-          </p>
-          <h1 className="text-3xl font-bold">Admin → Reviews</h1>
-          <ReviewModeration api={api} />
-        </div>
-      </main>
-      <Footer />
-    </div>
+    <>
+      <p className="rounded-md bg-yellow-300 px-3 py-2 text-sm font-bold text-black">
+        LOCAL DEV PREVIEW — MOCK DATA, nothing is saved (not in production builds)
+      </p>
+      <ReviewManager moderationApi={api} writeApi={mockWriteApi} />
+    </>
   );
 }

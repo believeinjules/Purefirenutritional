@@ -16,7 +16,7 @@ export default function HomeReviewStrip() {
   useEffect(() => {
     let cancelled = false;
     fetchLatestReviews().then((r) => {
-      if (!cancelled) setReviews(r.slice(0, 3));
+      if (!cancelled) setReviews(r.filter((x) => x.text).slice(0, 3));
     });
     return () => {
       cancelled = true;

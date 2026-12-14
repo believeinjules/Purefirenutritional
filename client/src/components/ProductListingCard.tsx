@@ -22,7 +22,6 @@ export type ListingProduct = {
   category: string;
   priceUSD: number;
   priceEUR: number;
-  rating?: number;
   sizes?: number;
   image?: string;
   imageAlt?: string;

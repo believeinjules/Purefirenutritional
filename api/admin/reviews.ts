@@ -6,11 +6,13 @@ import { serializeDoc } from "../_lib/serialize.js";
 import {
   ReviewValidationError,
   assertApprovable,
+  prepareReviewImport,
   orderConfirmsPurchase,
   validateReviewId,
   validateReviewInput,
   validateReviewPatch,
 } from "../_lib/admin-reviews.js";
+import { isReviewableProduct } from "../../shared/reviewable-products.js";
 import { hasHealthClaim, reviewStatus, type ReviewDoc } from "../../shared/reviews.js";
 
 /**
@@ -21,6 +23,9 @@ import { hasHealthClaim, reviewStatus, type ReviewDoc } from "../../shared/revie
  *   POST   /api/admin/reviews            → create (approved/permission/verified default false)
  *   PATCH  /api/admin/reviews?id=<id>    → partial update incl. status pending|approved|rejected (approval re-checked on the merged doc)
  *   DELETE /api/admin/reviews?id=<id>    → delete
+ *   POST   /api/admin/reviews?action=import → bulk add from a pasted sheet: body { reviews: [{ productId, firstName,
+ *          lastInitial, date, rating, text }], permission, verified, publish } → { created, duplicates, rejected }.
+ *          Idempotent (same row twice = one review); health-claim rows are left out; text is stored verbatim.
  *   POST   /api/admin/reviews?action=check-orders → re-check every unverified review
  *          with an email against paid `orders`; marks matches verified.
  *
@@ -43,6 +48,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const reviews = db.collection("reviews");
 
   try {
+    if (method === "POST" && firstQueryValue(req.query.action) === "import") {
+      const prepared = prepareReviewImport(req.body, isReviewableProduct);
+      let created = 0;
+      let duplicates = 0;
+      for (const { id, doc } of prepared.accepted) {
+        try {
+          // create() fails if the same review was already imported
+          await reviews.doc(id).create({
+            ...doc,
+            created_at: FieldValue.serverTimestamp(),
+            updated_at: FieldValue.serverTimestamp(),
+            updated_by: admin.email,
+          });
+          created += 1;
+        } catch (err) {
+          const code = (err as { code?: number | string })?.code;
+          if (code !== 6 && code !== "already-exists") throw err;
+          duplicates += 1;
+        }
+      }
+      return res.status(200).json({ created, duplicates, rejected: prepared.rejected });
+    }
+
     if (method === "GET" || (method === "POST" && firstQueryValue(req.query.action) === "check-orders")) {
       const force = method === "POST";
       const pre = await reviews.get();

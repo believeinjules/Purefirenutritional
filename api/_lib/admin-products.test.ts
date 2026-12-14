@@ -133,3 +133,17 @@ describe("bundle override fields", () => {
     expect(() => validateProductPatch({ bundleDiscountsUSD: [5] })).toThrow(/must be an object/);
   });
 });
+
+describe("rating is no longer a product field", () => {
+  it("is not part of a new or updated product doc, even when the client still sends one", () => {
+    expect(validateProductInput({ ...base, rating: 4.9 })).not.toHaveProperty("rating");
+    expect(() => validateProductPatch({ rating: 4.9 })).toThrow(/No product fields/);
+    expect(validateProductPatch({ rating: 4.9, name: "X" })).toEqual({ name: "X" });
+  });
+
+  it("is deleted from the Firestore doc on every admin save", async () => {
+    const { LEGACY_PRODUCT_FIELDS } = await import("./admin-products");
+    expect(LEGACY_PRODUCT_FIELDS).toContain("rating");
+  });
+});
+

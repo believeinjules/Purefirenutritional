@@ -2,14 +2,14 @@ import { useContext, useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { BadgeCheck, PenLine } from "lucide-react";
-import { reviewsJsonLd, summarize, visibleProductReviews, type PublicReview, type ReviewSummary } from "@shared/reviews";
+import { INITIAL_VISIBLE_REVIEWS, reviewsJsonLd, summarize, visibleProductReviews, type PublicReview, type ReviewSummary } from "@shared/reviews";
 import { fetchProductReviews } from "@/lib/reviewsApi";
 import { canonicalUrl, productPath } from "@/lib/seo";
 import RatingStars from "@/components/shop/RatingStars";
 import ReviewCard from "./ReviewCard";
 import { ReviewSeedContext } from "./ReviewSeedContext";
 
-export const INITIAL_VISIBLE = 3;
+export const INITIAL_VISIBLE = INITIAL_VISIBLE_REVIEWS;
 
 /**
  * Compact review section for a product page (id="reviews").

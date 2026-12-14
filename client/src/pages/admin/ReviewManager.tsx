@@ -11,9 +11,10 @@ import { Switch } from "@/components/ui/switch";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ReviewModeration from "@/components/reviews/ReviewModeration";
+import ReviewImportPanel from "@/components/reviews/ReviewImportPanel";
 import { products as catalog } from "@/data/products";
 import { hasHealthClaim } from "@shared/reviews";
-import { createReview, type ReviewInput } from "@/lib/reviewsAdmin";
+import { reviewAdminApi, reviewWriteApi, type ReviewAdminApi, type ReviewInput, type ReviewWriteApi } from "@/lib/reviewsAdmin";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -34,7 +35,13 @@ const emptyForm = (): ReviewInput => ({
  * The server refuses approval without permission or when the text makes a
  * health claim (cured / treated / fixed …). Only approved reviews show on the site.
  */
-export default function ReviewManager() {
+export default function ReviewManager({
+  moderationApi = reviewAdminApi,
+  writeApi = reviewWriteApi,
+}: {
+  moderationApi?: ReviewAdminApi;
+  writeApi?: ReviewWriteApi;
+} = {}) {
   const [, setLocation] = useLocation();
   const [form, setForm] = useState<ReviewInput>(emptyForm());
   const [saving, setSaving] = useState(false);
@@ -45,7 +52,7 @@ export default function ReviewManager() {
   const submit = async () => {
     setSaving(true);
     try {
-      await createReview(form);
+      await writeApi.create(form);
       toast.success("Review saved");
       setForm(emptyForm());
       setListKey((k) => k + 1);
@@ -123,7 +130,7 @@ export default function ReviewManager() {
                 </div>
               </div>
               <div>
-                <Label htmlFor="rv-text">Review text (exactly as the customer wrote it)</Label>
+                <Label htmlFor="rv-text">Review text (exactly as the customer wrote it; leave empty for a stars-only review)</Label>
                 <Textarea id="rv-text" rows={4} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} />
                 {formClaim && (
                   <p className="mt-1 text-xs text-red-700 flex items-center gap-1">
@@ -153,7 +160,9 @@ export default function ReviewManager() {
             </CardContent>
           </Card>
 
-          <ReviewModeration key={listKey} />
+          <ReviewImportPanel writeApi={writeApi} onDone={() => setListKey((k) => k + 1)} />
+
+          <ReviewModeration key={listKey} api={moderationApi} />
         </div>
       </main>
       <Footer />

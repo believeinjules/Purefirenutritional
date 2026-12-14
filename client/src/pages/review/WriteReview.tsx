@@ -219,7 +219,8 @@ export default function WriteReview() {
                     maxLength={2}
                     value={lastInitial}
                     onChange={(e) => setLastInitial(e.target.value)}
-                    placeholder="D"
+                    placeholder="Initial"
+                    autoComplete="off"
                     className="mt-1 text-base sm:text-sm"
                     aria-invalid={!!errors.lastInitial}
                   />

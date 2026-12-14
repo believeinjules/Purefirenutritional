@@ -129,11 +129,7 @@ describe('Product Sorting', () => {
     }
   });
 
-  it('should sort products by rating descending', () => {
-    const sorted = [...products].sort((a, b) => b.rating - a.rating);
-    
-    for (let i = 0; i < sorted.length - 1; i++) {
-      expect(sorted[i].rating).toBeGreaterThanOrEqual(sorted[i + 1].rating);
-    }
+  it('has no hardcoded product rating to sort or filter by (stars come only from reviews)', () => {
+    expect(products.some((p) => 'rating' in p)).toBe(false);
   });
 });

@@ -242,7 +242,11 @@ async function prerender() {
     const route = ssr.productPath(product.id);
     const productReviews = ssr.visibleProductReviews(product.id, reviews.byProduct.get(product.id) ?? []);
     let page = renderRoute(route, { product, reviews: productReviews });
-    const visible = productReviews.length > 0 && productReviews.every((r) => htmlHasText(page, r.text));
+    // Only the reviews the page renders up front (the rest sit behind "Show all") must be visible.
+    // A star-only review has no text, so its reviewer name is the visible marker.
+    const visible =
+      productReviews.length > 0 &&
+      productReviews.slice(0, ssr.INITIAL_VISIBLE_REVIEWS).every((r) => htmlHasText(page, r.text || r.displayName));
     if (!visible) page = stripUnsupportedRating(page);
     else rated.push(product.id);
     if (!page.includes('"@type":"Product"')) missingLd.push(product.id);

@@ -6,6 +6,7 @@
  * not given permission, or when its text makes a health claim
  * (cured / treated / fixed … — see shared/reviews.ts hasHealthClaim).
  */
+import { createHash } from "node:crypto";
 import { REVIEW_TAGS, hasHealthClaim, type ReviewDoc, type ReviewStatus, type ReviewTag } from "../../shared/reviews.js";
 
 export class ReviewValidationError extends Error {
@@ -59,9 +60,9 @@ function date(v: unknown): string {
   return s;
 }
 
+/** Optional: an empty string is a star-only review (rating, name and date, no words). */
 function text(v: unknown): string {
   const s = typeof v === "string" ? v.trim() : "";
-  if (!s) fail("Review text is required");
   if (s.length > REVIEW_TEXT_MAX) fail(`Review text is too long (max ${REVIEW_TEXT_MAX})`);
   return s;
 }
@@ -172,3 +173,76 @@ export function orderConfirmsPurchase(order: OrderLike, email: string, productId
   if (!Array.isArray(order.items)) return false;
   return order.items.some((it) => itemMatchesProduct((it as { product_id?: unknown })?.product_id, productId));
 }
+
+// ─── Bulk import (Admin → Reviews → Import) ──────────────────────────────────
+
+export const IMPORT_MAX_ROWS = 100;
+
+export type ImportRejection = { index: number; error: string };
+export type PreparedImport = {
+  accepted: Array<{ index: number; id: string; doc: ReviewDoc }>;
+  rejected: ImportRejection[];
+};
+
+/**
+ * Stable id from the review's own content, so importing the same row twice
+ * (a re-pasted spreadsheet) is detected as a duplicate instead of doubling the stars.
+ */
+export function importReviewId(doc: Pick<ReviewDoc, "productId" | "firstName" | "lastInitial" | "date" | "rating" | "text">): string {
+  const key = [doc.productId, doc.firstName, doc.lastInitial, doc.date, doc.rating, doc.text].join("\u0001");
+  return "imp-" + createHash("sha256").update(key).digest("hex").slice(0, 32);
+}
+
+/**
+ * Validate a pasted batch. The text is stored exactly as given (trimmed only).
+ * Rows with health-claim wording are left out entirely (never stored), and
+ * unknown products are rejected. Nothing is published unless publish === true
+ * AND permission === true.
+ */
+export function prepareReviewImport(body: unknown, isKnownProduct: (id: string) => boolean): PreparedImport {
+  if (!body || typeof body !== "object") fail("Body must be an object");
+  const b = body as Record<string, unknown>;
+  if (!Array.isArray(b.reviews) || b.reviews.length === 0) fail("reviews must be a non-empty list");
+  if (b.reviews.length > IMPORT_MAX_ROWS) fail("Import at most " + IMPORT_MAX_ROWS + " reviews at a time");
+  const flag = (v: unknown, name: string) => (v === undefined ? false : bool(v, name));
+  const permission = flag(b.permission, "permission");
+  const verified = flag(b.verified, "verified");
+  const publish = flag(b.publish, "publish");
+  if (publish && !permission) fail("Cannot publish: confirm the customers gave permission to publish");
+
+  const out: PreparedImport = { accepted: [], rejected: [] };
+  const seen = new Set<string>();
+  b.reviews.forEach((row, index) => {
+    try {
+      if (!row || typeof row !== "object") fail("Row must be an object");
+      const r = row as Record<string, unknown>;
+      const doc = validateReviewInput({
+        productId: r.productId,
+        firstName: r.firstName,
+        lastInitial: r.lastInitial,
+        date: r.date,
+        text: r.text,
+        rating: r.rating,
+        verified,
+        permission,
+        approved: false,
+      });
+      if (!isKnownProduct(doc.productId)) fail('Unknown product "' + doc.productId + '"');
+      if (hasHealthClaim(doc.text)) fail("Left out: the text has health-claim wording");
+      if (publish) {
+        doc.approved = true;
+        doc.status = "approved";
+      }
+      doc.source = "admin-import";
+      const id = importReviewId(doc);
+      if (seen.has(id)) fail("Duplicate of another row in this paste");
+      seen.add(id);
+      out.accepted.push({ index, id, doc });
+    } catch (err) {
+      if (!(err instanceof ReviewValidationError)) throw err;
+      out.rejected.push({ index, error: err.message });
+    }
+  });
+  return out;
+}
+

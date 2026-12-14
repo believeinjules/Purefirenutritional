@@ -26,8 +26,10 @@ export default function ReviewCard({
           ))}
         </div>
       )}
-      <p className={`text-gray-700 leading-relaxed ${compact ? "text-sm line-clamp-4" : "text-sm"}`}>{review.text}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
+      {review.text && (
+        <p className={`text-gray-700 leading-relaxed ${compact ? "text-sm line-clamp-4" : "text-sm"}`}>{review.text}</p>
+      )}
+      <div className={`${review.text ? "mt-3 " : ""}flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500`}>
         <span className="font-medium text-gray-900">{review.displayName}</span>
         {(review.tagLabel || review.verified) && (
           <span
