@@ -132,14 +132,14 @@ const DRAFTS: Record<string, Draft> = {
     focus: "Zinc contributes to normal skin, and the body relies on antioxidant nutrients to manage everyday oxidative stress.",
     contains: "choline, gotu kola, wolfberry (goji), zinc and vitamins",
   },
-  "anti-wrinkle-serum-7": {
-    form: "cosmetic", subline: "Cosmetic · Face Serum", noDosage: true,
-    snapshot: "A professional cosmetic peptide serum for the face, neck and décolleté with Matrixyl® synthe'6™, Progeline™, Liftessense™ and low-molecular-weight hyaluronic acid.",
-    ingredients: ["Key ingredients: Matrixyl® synthe'6™ (palmitoyl tripeptide-38); Progeline™ (acetyl tripeptide-2); Liftessense™ (Cyathea cumingii extract); low molecular weight hyaluronic acid."],
-    labelLines: ["Matrixyl® synthe'6™ (palmitoyl tripeptide-38)", "Progeline™ (acetyl tripeptide-2)", "Liftessense™ (Cyathea cumingii extract)", "Low molecular weight hyaluronic acid", "CO2 pomegranate extract", "Evening primrose oil"],
+  "revilab-anti-age-serum-5": {
+    form: "cosmetic", subline: "Cosmetic · Face Serum · 15 ml", noDosage: true,
+    snapshot: "A professional cosmetic peptide serum for the face, neck and décolleté with the AA-1 peptide complex (pineal gland peptides), Prodizia, Leuphasyl®, SYN®-COLL, Neodermyl® and low-molecular-weight hyaluronic acid.",
+    ingredients: ["Key ingredients: AA-1 peptide complex (pineal gland peptides); Prodizia; Leuphasyl®; SYN®-COLL; Moist 24™; Neodermyl®; argan, sweet almond and jojoba oils; liposomal vitamin C; red algae and Caesalpinia extracts (Filmexel); rosemary CO2 extract; Jerusalem artichoke extract; vitamins A and E; low-molecular-weight hyaluronic acid."],
+    labelLines: ["AA-1 peptide complex (pineal gland peptides)", "Prodizia", "Leuphasyl®", "SYN®-COLL", "Moist 24™", "Neodermyl®", "Argan oil", "Sweet almond oil", "Jojoba oil", "Liposomal vitamin C", "Red algae and Caesalpinia extracts (Filmexel)", "Rosemary CO2 extract", "Jerusalem artichoke extract", "Vitamin A (retinyl palmitate)", "Vitamin E", "Low-molecular-weight hyaluronic acid"],
     focusHeading: "Skin",
     focus: "Skin's firmness depends on collagen and other structural proteins, and hyaluronic acid helps the skin hold water.",
-    contains: "cosmetic peptides, a fern extract, hyaluronic acid, pomegranate extract and evening primrose oil",
+    contains: "cosmetic peptides, plant extracts and oils, vitamins A, C and E and hyaluronic acid",
   },
   "alvenorm-forte": {
     form: "liquid", subline: `${NS} · Herbal Liquid`,
@@ -393,6 +393,10 @@ function build(id: string, d: Draft): FormulaPdpContent {
     size: d.size,
     form: d.form,
   };
+  // A.G.E. has periods, so this product's association line does not repeat the product name.
+  if (id === "revilab-anti-age-serum-5") {
+    copy.biologicalFocus.body = `${d.focus} This is the biological area associated with the listed ingredients of this serum, not an established effect of the finished product.`;
+  }
   const out = streamline(name, copy, f?.pdp?.safety);
   if (d.form === "cosmetic") {
     const lead = COSMETIC_LEAD(name);

@@ -268,10 +268,10 @@ export const CATEGORY_COPY: Record<string, PageCopy> = {
   "/products/goal/skin-hair-beauty": {
     "name": "Skin, Hair & Beauty",
     "title": "Skin, Hair & Beauty | Pure Fire Nutritional",
-    "meta": "Products whose own descriptions name skin, hair or nails, including Prime Peptide Collagen, Mesotel Beauty, Revilab Anti-A.G.E. and Serum №7.",
+    "meta": "Products whose own descriptions name skin, hair or nails, including Prime Peptide Collagen, Mesotel Beauty, Revilab Anti-A.G.E. and Serum №5.",
     "h1": "Skin, Hair & Beauty",
     "intro": [
-      "Each product here names skin, hair or nails in its own description.* Most are taken by mouth; Anti-Wrinkle Serum №7 is a cosmetic serum applied to the skin."
+      "Each product here names skin, hair or nails in its own description.* Most are taken by mouth; Revilab Evolution Anti-A.G.E. Serum №5 is a cosmetic serum applied to the skin."
     ],
     "review": true,
     "source": "NEW short intro: Julia to review"

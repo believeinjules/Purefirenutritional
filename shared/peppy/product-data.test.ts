@@ -80,7 +80,8 @@ describe("product data layer (single JSON file)", () => {
     }
   });
   it("the products RD couldn't verify say so", () => {
-    for (const id of ["anti-wrinkle-serum-7", "reviform-cocktail", "rinolax"])
+    // Serum No5 now has manufacturer use recommendations; the retired No7 had none.
+    for (const id of ["reviform-cocktail", "rinolax"])
       expect(dosingAnswer(id, id).verified, id).toBe(false);
   });
 });

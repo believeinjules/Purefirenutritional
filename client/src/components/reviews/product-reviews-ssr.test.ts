@@ -9,7 +9,7 @@ import type { PublicReview } from "@shared/reviews";
 
 const review: PublicReview = {
   id: "r-visible",
-  productId: "anti-wrinkle-serum-7",
+  productId: "revilab-anti-age-serum-5",
   displayName: "A. B.",
   date: "2026-10-20",
   text: "Visible serum review used to support the rating.",
@@ -35,7 +35,7 @@ function visibleText(html: string): string {
 
 describe("product review markup", () => {
   it("emits aggregateRating only with the same visible review", () => {
-    const { html, helmet } = render("/products/anti-wrinkle-serum-7", { reviews: [review] });
+    const { html, helmet } = render("/products/revilab-anti-age-serum-5", { reviews: [review] });
     expect(html).toContain(review.text);
     expect(html).toContain(review.displayName);
     expect(html).not.toContain("No reviews yet");
@@ -46,7 +46,7 @@ describe("product review markup", () => {
   });
 
   it("does not emit aggregateRating when the page shows no reviews", () => {
-    const { html, helmet } = render("/products/anti-wrinkle-serum-7");
+    const { html, helmet } = render("/products/revilab-anti-age-serum-5");
     expect(html).toContain("No reviews yet");
     expect(html).not.toContain(review.text);
     expect(ratingBlocks(helmet.script.toString())).toEqual([]);
@@ -54,7 +54,7 @@ describe("product review markup", () => {
 
   it("does not show or rate a review for a different product", () => {
     const other: PublicReview = { ...review, productId: "endoluten", text: "Not this serum." };
-    const { html, helmet } = render("/products/anti-wrinkle-serum-7", { reviews: [other] });
+    const { html, helmet } = render("/products/revilab-anti-age-serum-5", { reviews: [other] });
     expect(html).toContain("No reviews yet");
     expect(html).not.toContain(other.text);
     expect(ratingBlocks(helmet.script.toString())).toEqual([]);
@@ -73,7 +73,7 @@ describe("recommendation cards on the product page", () => {
     const cases = [
       ["prime-peptide-brain", "penetrates the blood-brain barrier"],
       ["prime-peptide-joints", "targeted cellular repair"],
-      ["anti-wrinkle-serum-7", "deep wrinkle reduction"],
+      ["revilab-anti-age-serum-5", "deep wrinkle reduction"],
     ] as const;
     for (const [id, stale] of cases) {
       const html = visibleText(render(`/products/${id}`).html);

@@ -55,6 +55,26 @@
       "statusCode": 301
     },
     {
+      "source": "/products/anti-wrinkle-serum-7",
+      "destination": "/products/revilab-anti-age-serum-5",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/anti-wrinkle-serum-7/",
+      "destination": "/products/revilab-anti-age-serum-5",
+      "statusCode": 301
+    },
+    {
+      "source": "/review/anti-wrinkle-serum-7",
+      "destination": "/review/revilab-anti-age-serum-5",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/anti-wrinkle-serum-7",
+      "destination": "/products/revilab-anti-age-serum-5",
+      "statusCode": 301
+    },
+    {
       "source": "/products/:id(femalin|temero-genero|trezvon|olecap|panaxod|previn|regenart|gelmigon|calsil-t|indosine)",
       "destination": "/products",
       "permanent": false

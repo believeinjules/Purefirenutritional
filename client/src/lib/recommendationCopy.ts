@@ -6,7 +6,7 @@ import { getPdpContent } from "@shared/product-facts";
  * formulatedFor lines in shared/product-facts.json. Cards use those same
  * lines. Prices, variants, and other catalog fields are not read or written.
  */
-const CARD_COPY_IDS = new Set(["prime-peptide-brain", "prime-peptide-joints", "anti-wrinkle-serum-7"]);
+const CARD_COPY_IDS = new Set(["prime-peptide-brain", "prime-peptide-joints", "revilab-anti-age-serum-5"]);
 
 export function recommendationCardCopy(product: {
   id: string;

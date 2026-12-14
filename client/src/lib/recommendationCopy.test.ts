@@ -3,7 +3,7 @@ import { getProductById } from "@/data/products";
 import { getPdpContent } from "@shared/product-facts";
 import { recommendationCardCopy } from "./recommendationCopy";
 
-const IDS = ["prime-peptide-brain", "prime-peptide-joints", "anti-wrinkle-serum-7"] as const;
+const IDS = ["prime-peptide-brain", "prime-peptide-joints", "revilab-anti-age-serum-5"] as const;
 
 describe("recommendation card copy", () => {
   it("uses the same overview and key benefits as the product page", () => {
@@ -22,12 +22,12 @@ describe("recommendation card copy", () => {
     const prices = {
       "prime-peptide-brain": getProductById("prime-peptide-brain")!.priceUSD,
       "prime-peptide-joints": getProductById("prime-peptide-joints")!.priceUSD,
-      "anti-wrinkle-serum-7": getProductById("anti-wrinkle-serum-7")!.priceUSD,
+      "revilab-anti-age-serum-5": getProductById("revilab-anti-age-serum-5")!.priceUSD,
     };
     expect(prices).toEqual({
       "prime-peptide-brain": 162,
       "prime-peptide-joints": 189,
-      "anti-wrinkle-serum-7": 144,
+      "revilab-anti-age-serum-5": 144,
     });
     for (const id of IDS) {
       const product = getProductById(id)!;
@@ -36,7 +36,7 @@ describe("recommendation card copy", () => {
     }
     expect(getProductById("prime-peptide-brain")!.description).toMatch(/blood-brain barrier/);
     expect(getProductById("prime-peptide-joints")!.description).toMatch(/targeted cellular repair/);
-    expect(getProductById("anti-wrinkle-serum-7")!.description).toMatch(/lifting effect/);
+    expect(getProductById("revilab-anti-age-serum-5")!.description).toMatch(/look smoother/);
   });
 
   it("leaves other products on their own catalog description", () => {

@@ -177,6 +177,15 @@ export function StreamlinedPdpBody({
         </section>
       )}
 
+      {/* Cosmetics have no Dosage & Course section, so verified manufacturer directions get their own small section. */}
+      {cosmetic && st.labeledDirections && (
+        <section data-testid="pdp-cosmetic-directions">
+          <h2 className={h2}>{st.labeledDirections.heading}</h2>
+          {st.labeledDirections.attribution && <p className={note}>{st.labeledDirections.attribution}</p>}
+          <p className={body}>{st.labeledDirections.text}</p>
+        </section>
+      )}
+
       <CompareRelatedFormulas productId={productId} compact />
 
       {/* "Recommended combination" line from the catalog's product-line text, kept word for

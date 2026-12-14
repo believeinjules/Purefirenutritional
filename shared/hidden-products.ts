@@ -15,6 +15,8 @@ export const HIDDEN_PRODUCT_IDS: ReadonlySet<string> = new Set([
   "gelmigon",
   // On hold (Julia, 2026-10-19): Calsil-T identity unconfirmed; Indosine formulation version unknown.
   "calsil-t",
+  // Replaced by Revilab Evolution Anti-A.G.E. Serum №5 (revilab-anti-age-serum-5); old URL 301s to the new one.
+  "anti-wrinkle-serum-7",
   "indosine",
 ]);
 

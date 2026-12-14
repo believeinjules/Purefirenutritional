@@ -117,7 +117,7 @@ export const PRODUCT_TAGS: Record<string, { tags: string[]; code?: string }> = {
   mamiton: { tags: ["system:hormonal-reproductive-health"] },
   "pinalex-tab": { code: "AA-6", tags: ["list:eyes-vision"] },
   retisil: { tags: ["list:eyes-vision"] },
-  "anti-wrinkle-serum-7": { tags: ["goal:skin-hair-beauty"] },
+  "revilab-anti-age-serum-5": { tags: ["collection:revilab", "goal:skin-hair-beauty"] },
 
   // ── Hidden (never shown; tags kept for when they return) ─────────────────
   indosine: { tags: [] },

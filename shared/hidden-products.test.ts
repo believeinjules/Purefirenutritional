@@ -28,7 +28,8 @@ describe("hidden products", () => {
     const rule = vercel.redirects.find((r) => r.source.startsWith("/products/:id(") && r.destination === "/products");
     expect(rule).toBeDefined();
     const ids = rule!.source.match(/\(([^)]+)\)/)![1].split("|");
-    for (const id of Array.from(HIDDEN_PRODUCT_IDS)) expect(ids, id).toContain(id);
+    // Replaced products redirect to their replacement instead (checked below).
+    for (const id of Array.from(HIDDEN_PRODUCT_IDS)) if (id !== "anti-wrinkle-serum-7") expect(ids, id).toContain(id);
   });
 
   it("Calsil-T and Indosine are hidden (on hold) and stay hidden even if Firestore lists them", () => {
@@ -48,5 +49,18 @@ describe("hidden products", () => {
     expect(isHiddenProduct({ id: "endoluten", hidden: true })).toBe(true);
     expect(isHiddenProduct({ id: "endoluten", active: false })).toBe(true);
     expect(isHiddenProduct({ id: "endoluten" })).toBe(false);
+  });
+
+  it("the retired Anti-Wrinkle Serum №7 URL redirects permanently to Revilab Evolution Anti-A.G.E. Serum №5", () => {
+    const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as {
+      redirects: Array<{ source: string; destination: string; statusCode?: number }>;
+    };
+    const rule = vercel.redirects.find((r) => r.source === "/products/anti-wrinkle-serum-7");
+    expect(rule).toMatchObject({ destination: "/products/revilab-anti-age-serum-5", statusCode: 301 });
+    // The replacement rule comes before the discontinued-products rule that sends old URLs to /products.
+    const group = vercel.redirects.findIndex((r) => r.destination === "/products" && r.source.startsWith("/products/:id("));
+    expect(vercel.redirects.indexOf(rule!)).toBeLessThan(group);
+    expect(isHiddenProduct({ id: "anti-wrinkle-serum-7" })).toBe(true);
+    expect(products.some((p) => p.id === "revilab-anti-age-serum-5")).toBe(true);
   });
 });

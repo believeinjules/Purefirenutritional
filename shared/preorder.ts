@@ -15,7 +15,7 @@ export const PREORDER_PRODUCT_IDS: ReadonlySet<string> = new Set([
   "mesotel", "mesotel-neo", "mesotel-beauty", "reviplant", "alvenorm-forte", "pangluin",
   "digemax", "retisil",
   // Drops concentrate (50 ml), nasal spray + balm, topical serum
-  "anti-age-nb-activity", "rinolax", "anti-wrinkle-serum-7",
+  "anti-age-nb-activity", "rinolax", "revilab-anti-age-serum-5",
 ]);
 
 export const PREORDER_BADGE = "Pre-order";

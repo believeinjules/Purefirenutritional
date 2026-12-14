@@ -13,12 +13,12 @@ export interface ProductRecommendation {
 
 export const productRecommendations: Record<string, ProductRecommendation[]> = {
   // Anti-Aging Cosmetics - pair with supplements
-  "anti-wrinkle-serum-7": [
+  "revilab-anti-age-serum-5": [
     { productId: "revilab-anti-age", reason: "Internal anti-aging support" },
     { productId: "prime-peptide-collagen", reason: "Collagen for skin structure" }
   ],
   "revilab-anti-age": [
-    { productId: "anti-wrinkle-serum-7", reason: "Topical wrinkle reduction" },
+    { productId: "revilab-anti-age-serum-5", reason: "Cosmetic peptide face serum" },
     { productId: "endoluten", reason: "Pineal longevity support" }
   ],
 

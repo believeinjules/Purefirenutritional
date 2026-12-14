@@ -8,8 +8,8 @@ import { biologicalGroups, getSimilarProducts } from "@/lib/similarProducts";
  * own descriptions (e.g. Vladonix: "commonly paired with Endoluten").
  */
 const CROSS_SYSTEM_OK = new Set([
-  "anti-wrinkle-serum-7>revilab-anti-age",
-  "revilab-anti-age>anti-wrinkle-serum-7",
+  "revilab-anti-age-serum-5>revilab-anti-age",
+  "revilab-anti-age>revilab-anti-age-serum-5",
   "revilab-anti-age>endoluten",
   "endoluten>vladonix",
   "endoluten>revilab-anti-age",

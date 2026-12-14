@@ -1156,6 +1156,24 @@ const catalogProducts: Product[] = [
     ]
   },
   {
+    id: "revilab-anti-age-serum-5",
+    name: "Revilab Evolution Anti-A.G.E. Serum №5",
+    description: "Professional cosmetic peptide serum with the AA-1 peptide complex (pineal gland peptides), Prodizia, Leuphasyl®, SYN®-COLL and Neodermyl®. Formulated to help skin look smoother, firmer and more hydrated.",
+    category: "ANTI AGING-LONGEVITY",
+    priceUSD: 144,
+    priceEUR: 106.36,
+    sizes: 1,
+    image: "/products/serum5.jpg",
+    imageAlt: "Revilab Evolution Anti-A.G.E. Serum №5",
+    benefits: [
+      "Helps skin look smoother",
+      "Helps skin look firmer",
+      "Helps skin appear more hydrated",
+      "Helps even out the look of skin tone",
+      "Helps skin look radiant",
+    ],
+  },
+  {
     id: "anti-wrinkle-serum-7",
     name: "Anti-Wrinkle Serum №7",
     description: "Professional peptide serum with fast visible lifting effect. Contains Matrixyl® synthe'6™, Progeline™, and Liftessense™ for deep wrinkle reduction.",

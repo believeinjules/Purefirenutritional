@@ -4392,10 +4392,10 @@
       }
     },
     {
-      "id": "anti-wrinkle-serum-7",
-      "name": "Anti-Wrinkle Serum №7",
+      "id": "revilab-anti-age-serum-5",
+      "name": "Revilab Evolution Anti-A.G.E. Serum №5",
       "sourceDocs": [
-        "https://www.purefirenutritional.com/products/anti-wrinkle-serum-7",
+        "https://www.purefirenutritional.com/products/revilab-anti-age-serum-5",
         "/workspace/Purefirenutritional/client/src/data/products.ts"
       ],
       "verifiedOn": "2026-10-13",
@@ -4404,7 +4404,7 @@
       "schedules": [],
       "ingredients": {
         "status": "verified",
-        "value": "Matrixyl® synthe'6™ (palmitoyl tripeptide-38); Progeline™ (acetyl tripeptide-2); Liftessense™ (Cyathea cumingii extract); Low molecular weight hyaluronic acid; CO2 pomegranate extract; Evening primrose oil",
+        "value": "AA-1 peptide complex (pineal gland peptides); Prodizia; Leuphasyl®; SYN®-COLL; Moist 24™; Neodermyl®; Argan oil; Sweet almond oil; Jojoba oil; Liposomal vitamin C; Red algae and Caesalpinia extracts (Filmexel); Rosemary CO2 extract; Jerusalem artichoke extract; Vitamin A (retinyl palmitate); Vitamin E; Low-molecular-weight hyaluronic acid",
         "source": "shared/product-facts.json (unaudited):"
       },
       "quantities": {
@@ -4412,13 +4412,14 @@
         "value": null
       },
       "formulation": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "topical serum",
+        "source": "catalog"
       },
       "labelDirections": {
-        "status": "unverified",
-        "value": null,
-        "source": "shared/product-facts.json (unverified)"
+        "status": "verified",
+        "value": "Apply a few drops of the serum to previously cleansed skin of the face, neck and décolleté, and spread evenly along the massage lines with light patting movements.",
+        "source": "shared/product-facts.json (verified): manufacturer use recommendations"
       },
       "food": {
         "status": "unverified",
@@ -4429,8 +4430,9 @@
         "value": null
       },
       "sizes": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "15 ml",
+        "source": "product image / Julia"
       },
       "sizeDifferences": {
         "status": "unverified",

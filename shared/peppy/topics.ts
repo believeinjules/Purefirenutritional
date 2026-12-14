@@ -1300,7 +1300,7 @@ export const TOPICS: Topic[] = [
           "Gotu kola and zinc have small studies for skin; this formula itself hasn't been tested in published trials.",
       },
       {
-        id: "anti-wrinkle-serum-7",
+        id: "revilab-anti-age-serum-5",
         why: "A topical peptide serum for skin firmness and hydration.",
         evidenceNote: "No published trials of this serum.",
       },
