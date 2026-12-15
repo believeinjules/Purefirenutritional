@@ -108,7 +108,7 @@ code the session keeps `allow_promotion_codes: true` so any code can be typed
 on Stripe's page. Stripe rejects sessions that set both (verified in the sandbox:
 "You may only specify one of these parameters: allow_promotion_codes, discounts").
 
-Free shipping is unchanged: it uses the merchandise subtotal **before** the
+Free shipping (domestic U.S. orders only) is unchanged: it uses the merchandise subtotal **before** the
 code (the same rule that already applied to codes typed on Stripe's page).
 Stripe's coupon only reduces line items, never the fixed shipping rate.
 

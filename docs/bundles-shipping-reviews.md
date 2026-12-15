@@ -1,4 +1,4 @@
-# Cycle bundles, free shipping, product facts, review stars
+# Cycle bundles, free shipping (domestic U.S. only), product facts, review stars
 
 ## One config file
 `shared/commerce-config.ts` — read by the browser AND by
@@ -7,7 +7,7 @@
 | Setting | Value | Notes |
 |---|---|---|
 | `standardShippingUSD` | 11.98 | flat rate |
-| `freeShippingThresholdUSD` | 155 | free when merchandise subtotal (after bundle discounts) is **at or above** this |
+| `freeShippingThresholdUSD` | 155 | free **for U.S. orders only** when merchandise subtotal (after bundle discounts) is **at or above** this |
 | 2-bottle deal (Prime Peptide only) | 4.4% off, rounded down to a whole dollar | Julia 2026-11-20 |
 | 3-bottle deal (Prime Peptide only) | 8% off, rounded down to a whole dollar | Julia 2026-11-20 |
 | `minDiscountedShareOfPrice` | 0.8 | a bundle is not offered if it would take more than 20% off a bottle (protects very low-priced items, e.g. $8.99 / $19.99 products) |
@@ -52,7 +52,8 @@ A per-product `bundleDiscountsUSD` override uses (single − override) × bottle
 
 Bad `bundle` values (anything except missing/1/2/3) or a bundle the product does not
 offer → HTTP 400. Shipping is computed from the resolved merchandise total and sent as
-the only Stripe `shipping_options` entry ($11.98 or $0 "Free shipping").
+the only Stripe `shipping_options` entry. U.S.: $11.98 or $0 "Free shipping". United Kingdom: $34 flat, never $0
+(the U.K. also needs at least $190 in products and no animal-tissue products; see `shared/commerce-config.ts`).
 
 The Stripe line item carries `product_data.metadata` (`product_id`, `size`,
 `bundle_bottles`, `single_bottle_cents`, `discount_per_bottle_cents`); the session

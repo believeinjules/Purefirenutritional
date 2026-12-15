@@ -106,38 +106,89 @@ export function dealPriceCents(regularCents: number, percentOff: number): number
 }
 
 /**
- * Countries checkout ships to (Julia, 2026-12-14: U.S., Canada and the U.K. only).
+ * Countries checkout ships to (Julia, 2026-12-15: U.S. and the U.K. only; Canada is off).
  * ONE list: Stripe's allowed_countries, the cart/checkout country select, the
  * policy pages and the SEO shipping data all read it.
  *
  * - US keeps the standard rule above ($11.98, free at or above $155).
  * - Every other country has a flat rate in whole cents and NO free-shipping
- *   threshold: it costs more to send, so the $155 offer is U.S. only.
- *   CA $28.00, GB $34.00 (USPS First-Class Package International Service
- *   costs plus packaging; duties and import taxes are the buyer's).
+ *   threshold: it costs more to send, so the $155 offer is domestic U.S. only.
+ *   GB $34.00 (USPS First-Class Package International Service cost plus
+ *   packaging; import VAT and duties are the buyer's, paid on delivery).
  */
-export const SHIP_TO_COUNTRY_CODES = ["US", "CA", "GB"] as const;
+export const SHIP_TO_COUNTRY_CODES = ["US", "GB"] as const;
 export type ShipToCountryCode = (typeof SHIP_TO_COUNTRY_CODES)[number];
 export const DEFAULT_SHIP_TO_COUNTRY: ShipToCountryCode = "US";
 
 /** Display name as it reads in a sentence ("ships to the United Kingdom"). */
 export const SHIP_TO_COUNTRY_NAMES: Record<ShipToCountryCode, string> = {
   US: "the United States",
-  CA: "Canada",
   GB: "the United Kingdom",
 };
 
 /** Label for the country <select> on /checkout. */
 export const SHIP_TO_COUNTRY_OPTION_LABELS: Record<ShipToCountryCode, string> = {
   US: "United States",
-  CA: "Canada",
   GB: "United Kingdom",
 };
 
 /** Flat international shipping, integer cents. Not free at any subtotal. */
 export const INTERNATIONAL_SHIPPING_CENTS: Record<Exclude<ShipToCountryCode, "US">, number> = {
-  CA: 2800,
   GB: 3400,
+};
+
+/**
+ * U.K. orders are accepted only when the PRODUCT subtotal (after any discount,
+ * shipping excluded) is at least this many cents. Julia, 2026-12-15: the buyer
+ * pays import VAT on delivery and Pure Fire does not register for U.K. VAT,
+ * which only works for consignments over GBP 135 (gov.uk).
+ *
+ * The store prices in USD, so this is USD with headroom for exchange swings:
+ *   GBP 135 x 1.40 USD/GBP = $189.00, rounded up to $190.
+ *   At today's 1.2848 (x-rates.com, 2026-12-15) $190 is GBP 147.89, about 9.6%
+ *   over GBP 135. 1.40 is above every 2026 monthly average (high 1.3586, Feb).
+ * Raise this if GBP/USD moves above about 1.40. ONE constant; the server check,
+ * cart/checkout messages, policy page and FAQ all read it.
+ */
+export const UK_MIN_PRODUCT_SUBTOTAL_CENTS = 19000;
+
+/**
+ * Natural animal-tissue products: the Cytomax (A-series) natural peptide
+ * complexes. The catalog text for each says it is "extracted from" animal
+ * organs/tissues (or "from young calves"). Julia, 2026-12-15: these are not
+ * shipped to the U.K. Explicit ids on purpose: never inferred at runtime.
+ * client/src/data/products.test guards this list against the catalog text.
+ * NOT included (flagged for Julia): Revilab, Prime Peptide, GPL, Mesotel
+ * Ultra, Pinalex and other multi-ingredient lines whose text does not state
+ * an animal-tissue source.
+ */
+export const ANIMAL_TISSUE_PRODUCT_IDS = [
+  "bonomarlot", // bone marrow peptide complex A-20, young calves
+  "bonothyrk", // parathyroid gland A-21
+  "cerluten", // brain A-5, tissue of young animals
+  "chelohart", // heart muscle A-14, young calves
+  "chitomur", // bladder A-12, tissue of young animals
+  "endoluten", // pineal gland A-8
+  "glandokort", // adrenal gland A-17
+  "gotratix", // muscle A-18
+  "libidon", // prostate A-16, tissue of young animals
+  "pielotax", // kidney A-9
+  "sigumir", // cartilage and bone A-4, young animals
+  "stamakort", // stomach A-10, tissue of young animals
+  "suprefort", // pancreas A-1, tissue of young animals
+  "svetinorm", // liver A-7, tissue of young animals
+  "taxorest", // bronchial A-19, tissue of young animals
+  "testoluten", // testicular A-13
+  "thyreogen", // thyroid gland A-2, young calves
+  "ventfort", // vascular A-3
+  "visoluten", // eye tissue A-11
+  "vladonix", // thymus A-6
+  "zhenoluten", // ovarian A-15, tissue of young animals
+] as const;
+
+/** Product ids that cannot ship to a given country. */
+export const SHIP_TO_RESTRICTED_PRODUCT_IDS: Partial<Record<ShipToCountryCode, readonly string[]>> = {
+  GB: ANIMAL_TISSUE_PRODUCT_IDS,
 };
 
 /** Estimated transit shown at checkout for international orders (business days after shipment). */

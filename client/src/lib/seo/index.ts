@@ -318,7 +318,7 @@ export const SHIP_TO_COUNTRIES = SHIP_TO_COUNTRY_CODES;
 
 /**
  * Offer shipping from the Shipping policy (shared/commerce-config.ts): U.S. flat
- * $11.98, free at a $155+ merchandise subtotal; Canada and the U.K. each a flat
+ * $11.98, free at a $155+ merchandise subtotal (domestic U.S. only); the U.K. a flat
  * rate (INTERNATIONAL_SHIPPING_CENTS) that is never free.
  * Delivery times only for in-stock items (ship in 1–3 business days; US transit
  * 3–7, international 7–21 business days); "ships in about 2 weeks" items get no
@@ -349,7 +349,6 @@ export function offerShippingDetails(priceUSD: number, inStockNow: boolean): Rec
   };
   return [
     detail("US", usRate, [3, 7]),
-    detail("CA", INTERNATIONAL_SHIPPING_CENTS.CA / 100, [7, 21]),
     detail("GB", INTERNATIONAL_SHIPPING_CENTS.GB / 100, [7, 21]),
   ];
 }

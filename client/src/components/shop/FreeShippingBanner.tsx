@@ -1,7 +1,8 @@
 import { Truck } from "lucide-react";
 import { COMMERCE_CONFIG } from "@shared/commerce-config";
 import { amountToFreeShippingUSD } from "@shared/shipping-rate";
-import { FREE_SHIPPING_THRESHOLD_LABEL } from "@/lib/shippingCopy";
+import type { ShipToCountryCode } from "@shared/commerce-config";
+import { FREE_SHIPPING_OFFER_TEXT } from "@/lib/shippingCopy";
 import { formatUSD } from "@shared/format-price";
 
 type Props = {
@@ -12,6 +13,8 @@ type Props = {
   subtotalUSD?: number;
   /** "bar" = slim full-width strip; "card" = inline box (cart). */
   variant?: "bar" | "card";
+  /** Cart only: when a non-U.S. country is picked, free shipping does not apply. */
+  shipCountry?: ShipToCountryCode;
   className?: string;
 };
 
@@ -19,18 +22,21 @@ type Props = {
  * Free-shipping message. The threshold comes from shared/commerce-config.ts —
  * the same number the server uses to set $0 shipping in the Stripe session.
  */
-export default function FreeShippingBanner({ subtotalUSD, variant = "bar", className = "" }: Props) {
+export default function FreeShippingBanner({ subtotalUSD, variant = "bar", shipCountry = "US", className = "" }: Props) {
+  const usOnly = shipCountry !== "US";
   const threshold = COMMERCE_CONFIG.freeShippingThresholdUSD;
   const hasSubtotal = typeof subtotalUSD === "number" && Number.isFinite(subtotalUSD);
   const remaining = hasSubtotal ? amountToFreeShippingUSD(subtotalUSD!) : threshold;
-  const qualifies = hasSubtotal && remaining === 0;
+  const qualifies = hasSubtotal && remaining === 0 && !usOnly;
   const progress = hasSubtotal ? Math.min(100, Math.max(0, (subtotalUSD! / threshold) * 100)) : 0;
 
-  const message = !hasSubtotal
-    ? `Free U.S. shipping on orders of ${FREE_SHIPPING_THRESHOLD_LABEL} or more`
-    : qualifies
-      ? "Your U.S. order ships free"
-      : `You're ${formatUSD(remaining)} away from free U.S. shipping`;
+  const message = usOnly
+    ? "Free shipping is for domestic U.S. orders only"
+    : !hasSubtotal
+      ? FREE_SHIPPING_OFFER_TEXT
+      : qualifies
+        ? "Your U.S. order ships free"
+        : `You're ${formatUSD(remaining)} away from free shipping (U.S. orders only)`;
 
   if (variant === "bar") {
     return (
@@ -55,7 +61,7 @@ export default function FreeShippingBanner({ subtotalUSD, variant = "bar", class
         <Truck className="w-4 h-4 text-orange-600" aria-hidden />
         <span className={qualifies ? "font-medium text-green-700" : ""}>{message}</span>
       </div>
-      {hasSubtotal && (
+      {hasSubtotal && !usOnly && (
         <div
           className="h-1.5 w-full rounded-full bg-gray-100 overflow-hidden"
           role="progressbar"

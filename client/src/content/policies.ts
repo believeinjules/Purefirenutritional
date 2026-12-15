@@ -3,7 +3,7 @@
  *
  * Facts come from the code, not from memory:
  *   - shipping rate + free-shipping threshold: shared/commerce-config.ts (via lib/shippingCopy)
- *   - countries checkout accepts and the Canada / U.K. flat rates: shared/commerce-config.ts
+ *   - countries checkout accepts and the U.K. flat rate, minimum and restricted products: shared/commerce-config.ts
  *     (also what api/_lib/checkout-session.ts sends Stripe as allowed_countries)
  *   - data collected: Firebase Auth + `profiles` (Signup), Stripe Checkout + `orders` /
  *     `customers` (webhook), `mailing_list`, `customer_wishlist`, `reviews`, Google Analytics
@@ -18,14 +18,17 @@
  */
 import { SHIP_TO_COUNTRY_CODES, SHIP_TO_COUNTRY_NAMES } from "@shared/commerce-config";
 import {
-  FREE_SHIPPING_THRESHOLD_LABEL,
+  FREE_SHIPPING_OFFER_TEXT,
   INTERNATIONAL_SHIPPING_SENTENCE,
   SHIPPING_RULE_SENTENCE,
   STANDARD_SHIPPING_LABEL,
+  UK_IMPORT_VAT_SENTENCE,
+  UK_MINIMUM_LABEL,
+  UK_SHIPPING_LABEL,
 } from "@/lib/shippingCopy";
 import { CONTACT_EMAIL, SUPPORT_EMAIL } from "@shared/contact-emails";
 
-export const POLICY_LAST_UPDATED = "December 14, 2026";
+export const POLICY_LAST_UPDATED = "December 15, 2026";
 export { CONTACT_EMAIL, SUPPORT_EMAIL };
 const emailLink = (email: string) => `[${email}](mailto:${email})`;
 /** General inquiries: Privacy and Terms. */
@@ -346,12 +349,12 @@ const shipping: Policy = {
   path: "/shipping",
   title: "Shipping Policy",
   metaTitle: "Shipping Policy | Pure Fire Nutritional",
-  description: `U.S. shipping is ${STANDARD_SHIPPING_LABEL}, free on orders of ${FREE_SHIPPING_THRESHOLD_LABEL} or more. Flat-rate shipping to Canada and the U.K. Tracking, customs and lost packages.`,
+  description: `${FREE_SHIPPING_OFFER_TEXT}. UK orders are ${UK_SHIPPING_LABEL} flat with a ${UK_MINIMUM_LABEL} minimum. Tracking, customs, lost packages.`,
   intro: "Here is how shipping works when you order from Pure Fire Nutritional.",
   summary: [
     `${STANDARD_SHIPPING_LABEL} flat-rate U.S. shipping.`,
-    `Free U.S. shipping on orders of ${FREE_SHIPPING_THRESHOLD_LABEL} or more.`,
-    "Flat-rate shipping to Canada and the U.K.",
+    `${FREE_SHIPPING_OFFER_TEXT}.`,
+    `UK orders: ${UK_SHIPPING_LABEL} flat rate, ${UK_MINIMUM_LABEL} minimum, no animal-tissue products.`,
     "Orders ship from the U.S.",
     "Tracking number by email when your order ships.",
   ],
@@ -393,6 +396,8 @@ const shipping: Policy = {
         `For orders to ${internationalCountries}, delivery usually takes 7 to 21 business days after shipment, depending on the destination and customs.`,
         {
           list: [
+            `Orders to the United Kingdom need at least ${UK_MINIMUM_LABEL} in products, after any discount. ${UK_IMPORT_VAT_SENTENCE}`,
+            "Natural animal-tissue products (the Cytomax line, such as Zhenoluten) cannot be shipped to the United Kingdom. Checkout tells you which items to remove.",
             "Customs duties, import taxes and brokerage fees are not included in our prices or shipping charge. They are the recipient's responsibility.",
             "Customs may hold or inspect packages, which can add time to delivery.",
             "Rules for importing dietary supplements vary by country. Please check that the products you order may be imported where you live.",

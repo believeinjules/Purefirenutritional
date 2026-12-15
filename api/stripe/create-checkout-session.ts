@@ -6,7 +6,7 @@ import {
   type PriceableProduct,
 } from "../../shared/product-prices.js";
 import { loadFirestoreProducts } from "../_lib/catalog.js";
-import { buildCheckoutSessionParams } from "../_lib/checkout-session.js";
+import { buildCheckoutSessionParams, ShipToRuleError } from "../_lib/checkout-session.js";
 import { SHIP_COUNTRY_ERROR, parseShipToCountry } from "../../shared/shipping-rate.js";
 import {
   DiscountUnavailableError,
@@ -93,8 +93,8 @@ async function handleDiscountSpin(req: VercelRequest, res: VercelResponse) {
 /**
  * POST /api/stripe/create-checkout-session
  * Guest checkout supported (no auth required).
- * Prices are resolved server-side — client price is ignored. Bundles (items[].bundle = "2x60" | "3x60" | 2 | 3) and free shipping
- * are also computed here.
+ * Prices are resolved server-side — client price is ignored. Bundles (items[].bundle = "2x60" | "3x60" | 2 | 3) and shipping
+ * (free on U.S. orders over the threshold only) are also computed here.
  * Source of truth: Firestore `products/{id}` (Admin SDK), falling back to the
  * code catalog (client/src/data/products.ts) when Firestore is unavailable or
  * the doc is missing / malformed.
@@ -167,19 +167,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const zip = typeof postalCode === "string" ? postalCode : "";
-    const { params, shippingCents } = buildCheckoutSessionParams({
-      resolved,
-      origin,
-      customerEmail,
-      customerName,
-      userId,
-      postalCode: zip,
-      shipCountry,
-      promotion,
-    });
+    let built;
+    try {
+      built = buildCheckoutSessionParams({
+        resolved,
+        origin,
+        customerEmail,
+        customerName,
+        userId,
+        postalCode: zip,
+        shipCountry,
+        promotion,
+      });
+    } catch (err) {
+      // U.K. minimum / restricted products: a clear 400, before any Stripe call.
+      if (err instanceof ShipToRuleError) return res.status(400).json({ error: err.message });
+      throw err;
+    }
+    const { params, shippingCents } = built;
 
-    // Bundle prices and free shipping are computed above from the live
-    // catalog + shared/commerce-config.ts; nothing price-related comes from the client.
+    // Bundle prices and shipping (free is domestic U.S. only) are computed above from the
+    // live catalog + shared/commerce-config.ts; nothing price-related comes from the client.
     const session = await stripe.checkout.sessions.create(params);
 
     return res.status(200).json({

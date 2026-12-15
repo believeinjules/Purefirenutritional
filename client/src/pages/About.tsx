@@ -301,7 +301,7 @@ export default function About() {
                   <div className="bg-gradient-to-r from-rose-500 to-pink-500 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2">
                     <Globe className="h-6 w-6 text-white" />
                   </div>
-                  <CardTitle className="text-xl">Global</CardTitle>
+                  <CardTitle className="text-xl">U.S. &amp; UK</CardTitle>
                   <CardDescription>Shipping Available</CardDescription>
                 </CardHeader>
               </Card>

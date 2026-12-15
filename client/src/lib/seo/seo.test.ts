@@ -104,27 +104,26 @@ describe("product structured data", () => {
     for (const p of products) expect(productBrand(p.id)).not.toBe("Pure Fire Nutritional");
   });
 
-  it("offer shipping details: U.S. rule as before, Canada $28 and U.K. $34 never free", () => {
+  it("offer shipping details: U.S. rule as before (free is U.S. only), U.K. $34 never free, no Canada", () => {
     for (const price of [72, 180, 500]) {
       const details = offerShippingDetails(price, true) as any[];
       const byCountry = Object.fromEntries(
         details.map((d) => [d.shippingDestination.map((r: any) => r.addressCountry).join(","), d])
       );
-      expect(Object.keys(byCountry)).toEqual(["US", "CA", "GB"]);
+      expect(Object.keys(byCountry)).toEqual(["US", "GB"]);
       expect(byCountry.US.shippingRate.value).toBe(price >= COMMERCE_CONFIG.freeShippingThresholdUSD ? "0.00" : "11.98");
-      expect(byCountry.CA.shippingRate.value).toBe("28.00");
       expect(byCountry.GB.shippingRate.value).toBe("34.00");
-      for (const c of ["CA", "GB"]) expect(byCountry[c].deliveryTime.transitTime).toMatchObject({ minValue: 7, maxValue: 21 });
+      expect(byCountry.GB.deliveryTime.transitTime).toMatchObject({ minValue: 7, maxValue: 21 });
       expect(byCountry.US.deliveryTime.transitTime).toMatchObject({ minValue: 3, maxValue: 7 });
     }
-    expect(JSON.stringify(offerShippingDetails(72, true))).not.toMatch(/"AU"|"NZ"|"IE"/);
+    expect(JSON.stringify(offerShippingDetails(72, true))).not.toMatch(/"CA"|"AU"|"NZ"|"IE"/);
   });
 
   it("returns page carries the organization return policy from the Returns page", () => {
     const ld = returnPolicyJsonLd() as any;
     const pol = ld.hasMerchantReturnPolicy;
     expect(pol.merchantReturnDays).toBe(30);
-    expect(pol.applicableCountry).toEqual(["US", "CA", "GB"]);
+    expect(pol.applicableCountry).toEqual(["US", "GB"]);
     expect(pol.returnPolicyCategory).toBe("https://schema.org/MerchantReturnFiniteReturnWindow");
     expect(pol.merchantReturnLink).toBe("https://www.purefirenutritional.com/returns");
   });

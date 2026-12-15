@@ -77,6 +77,9 @@ describe("POST /api/stripe/create-checkout-session — storefront packs", () => 
 describe("POST /api/stripe/create-checkout-session — ship-to country", () => {
   const twenty = { productId: "cerluten", size: "20", quantity: 1 }; // $72, under the U.S. free-shipping threshold
   const sixty = { productId: "cerluten", size: "60", quantity: 1 }; // $180, over it
+  // Vesugen is a synthetic Cytogen (not animal tissue), so it can go to the UK.
+  const vesugen20 = { productId: "vesugen", size: "20", quantity: 1 }; // $72
+  const vesugen60 = { productId: "vesugen", size: "60", quantity: 1 }; // $180
 
   beforeEach(() => {
     process.env.STRIPE_SECRET_KEY = "sk_test_dummy";
@@ -112,48 +115,105 @@ describe("POST /api/stripe/create-checkout-session — ship-to country", () => {
     expect(res.body.shipping.free).toBe(true);
   });
 
-  it("Canada: flat $28.00, locked to CA, 7 to 21 business day estimate", async () => {
-    const res = await call({ items: [twenty], shipCountry: "CA" });
+  it("United Kingdom: flat $34.00, locked to GB, 7 to 21 business day estimate", async () => {
+    const res = await call({ items: [vesugen60, vesugen60], shipCountry: "GB" });
     expect(res.statusCode).toBe(200);
     const params = sent();
-    expect(params.shipping_address_collection.allowed_countries).toEqual(["CA"]);
+    expect(params.shipping_address_collection.allowed_countries).toEqual(["GB"]);
     expect(params.shipping_options).toHaveLength(1);
     const option = params.shipping_options[0].shipping_rate_data;
-    expect(option.fixed_amount).toEqual({ amount: 2800, currency: "usd" });
+    expect(option.fixed_amount).toEqual({ amount: 3400, currency: "usd" });
     expect(option.delivery_estimate).toEqual({
       minimum: { unit: "business_day", value: 7 },
       maximum: { unit: "business_day", value: 21 },
     });
-    expect(params.metadata.ship_country).toBe("CA");
-    expect(params.metadata.shipping_quote).toBe("28.00");
-    expect(res.body.shipping.amountCents).toBe(2800);
-  });
-
-  it("United Kingdom: flat $34.00, locked to GB", async () => {
-    const res = await call({ items: [twenty], shipCountry: "GB" });
-    expect(res.statusCode).toBe(200);
-    const params = sent();
-    expect(params.shipping_address_collection.allowed_countries).toEqual(["GB"]);
-    expect(params.shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(3400);
     expect(params.metadata.ship_country).toBe("GB");
+    expect(params.metadata.shipping_quote).toBe("34.00");
+    expect(res.body.shipping.amountCents).toBe(3400);
   });
 
-  it("international orders are never free, even far above the U.S. threshold", async () => {
-    for (const [country, cents] of [["CA", 2800], ["GB", 3400]] as const) {
+  // The Dec 8, 2026 bug: the $155 free-shipping rule ignored the country, so a UK order
+  // over $155 got a $0 rate. Free shipping is domestic U.S. only.
+  it("a UK order over $155 is charged the UK rate ($34), never $0", async () => {
+    for (const items of [[vesugen60, vesugen20], [vesugen60, vesugen60], [vesugen60, vesugen60, vesugen60]]) {
       create.mockClear();
-      const res = await call({ items: [sixty, sixty, sixty], shipCountry: country });
+      const res = await call({ items, shipCountry: "GB" });
       expect(res.statusCode).toBe(200);
-      expect(sent().shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(cents);
-      expect(res.body.shipping.free).toBe(false);
+      const merchandise = (sent().line_items as any[]).reduce(
+        (sum, l) => sum + l.price_data.unit_amount * l.quantity,
+        0
+      );
+      expect(merchandise).toBeGreaterThan(15500);
+      const option = sent().shipping_options[0].shipping_rate_data;
+      expect(option.fixed_amount.amount).toBe(3400);
+      expect(option.display_name).toBe("International shipping");
+      expect(res.body.shipping).toMatchObject({ amountCents: 3400, free: false });
     }
   });
 
-  it.each(["AU", "NZ", "IE", "DE", "us", "US ", "XX", 5, false, {}, ["CA"]])(
+  it("ignores any shipping amount the client sends", async () => {
+    const res = await call({
+      items: [vesugen60, vesugen60],
+      shipCountry: "GB",
+      shippingCents: 0,
+      shipping: { amountCents: 0, free: true },
+      freeShipping: true,
+    });
+    expect(res.statusCode).toBe(200);
+    expect(sent().shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(3400);
+  });
+
+  it("UK orders get no promotion-code box on Stripe's page (it could drop them under the minimum)", async () => {
+    await call({ items: [vesugen60, vesugen60], shipCountry: "GB" });
+    expect(sent().allow_promotion_codes).toBeUndefined();
+    create.mockClear();
+    await call({ items: [vesugen60, vesugen60], shipCountry: "US" });
+    expect(sent().allow_promotion_codes).toBe(true);
+  });
+
+  it("UK minimum: $180 of products is refused with a clear 400 and no Stripe call", async () => {
+    const res = await call({ items: [vesugen60], shipCountry: "GB" });
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toEqual({
+      error: "Orders to the United Kingdom need at least $190 in products, after any discount.",
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("UK minimum: $190 or more of products is accepted", async () => {
+    const res = await call({ items: [vesugen60, vesugen20], shipCountry: "GB" }); // $252
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("the same $180 order still ships free to the U.S.", async () => {
+    const res = await call({ items: [vesugen60], shipCountry: "US" });
+    expect(res.statusCode).toBe(200);
+    expect(sent().shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(0);
+  });
+
+  it("UK orders cannot include animal-tissue products (Zhenoluten), even above the minimum", async () => {
+    const res = await call({
+      items: [{ productId: "zhenoluten", size: "60", quantity: 2 }, vesugen60],
+      shipCountry: "GB",
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.body.error).toBe(
+      "These products cannot be shipped to the United Kingdom: Zhenoluten (60 Capsules). Remove them from your cart to continue."
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("the same animal-tissue product ships to the U.S.", async () => {
+    const res = await call({ items: [{ productId: "zhenoluten", size: "60", quantity: 1 }], shipCountry: "US" });
+    expect(res.statusCode).toBe(200);
+  });
+
+  it.each(["CA", "AU", "NZ", "IE", "DE", "us", "US ", "XX", 5, false, {}, ["GB"]])(
     "rejects %p with 400 and the usual error shape, and never calls Stripe",
     async (bad) => {
-      const res = await call({ items: [twenty], shipCountry: bad });
+      const res = await call({ items: [vesugen20], shipCountry: bad });
       expect(res.statusCode).toBe(400);
-      expect(res.body).toEqual({ error: "We can only ship to the U.S., Canada and the United Kingdom." });
+      expect(res.body).toEqual({ error: "We can only ship to the U.S. and the United Kingdom." });
       expect(create).not.toHaveBeenCalled();
     }
   );

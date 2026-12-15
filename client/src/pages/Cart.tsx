@@ -6,10 +6,17 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { useCart } from "@/contexts/CartContext";
 import { getCartLineUnitUSD, getUnitPriceUSD } from "@shared/product-prices";
-import { shippingCentsForMerchandiseUSD } from "@shared/shipping-rate";
+import { shippingCentsForCountryUSD } from "@shared/shipping-rate";
+import { ShipCountrySelect, ShipViolationNotice, cartShipViolation } from "@/components/shop/ShipCountrySelect";
+import { useShipCountry } from "@/lib/useShipCountry";
 import { bundleLabel, bundleLineTitle, bottlesInBundle, isStorefrontBundle, resolveBundleOffer, type StorefrontBundleOffer } from "@shared/bundle-pricing";
 import FreeShippingBanner from "@/components/shop/FreeShippingBanner";
-import { INTERNATIONAL_SHIPPING_SENTENCE, SHIPPING_RULE_SENTENCE } from "@/lib/shippingCopy";
+import {
+  INTERNATIONAL_SHIPPING_SENTENCE,
+  SHIPPING_RULE_SENTENCE,
+  UK_IMPORT_VAT_SENTENCE,
+  UK_ORDER_RULES_SENTENCE,
+} from "@/lib/shippingCopy";
 import PreorderBadge from "@/components/PreorderBadge";
 import { showsPreorderBadge, PREORDER_CART_NOTE } from "@shared/preorder";
 import { AppliedCodeNotice, useAppliedDiscount } from "@/components/promo/AppliedDiscount";
@@ -37,10 +44,15 @@ function formatCartUSD(amount: number | undefined | null): string {
 export default function Cart() {
   const { items, removeFromCart, updateQuantity, getTotal, clearCart } = useCart();
   const subtotal = getTotal();
-  const shippingCents = shippingCentsForMerchandiseUSD(subtotal);
+  const [shipCountry, setShipCountry] = useShipCountry();
+  const shippingCents = shippingCentsForCountryUSD(shipCountry, subtotal);
   const shippingLabel = shippingCents === 0 ? "Free" : formatCartUSD(shippingCents / 100);
   const { applied, discountUSD } = useAppliedDiscount(subtotal);
   const orderTotal = subtotal - discountUSD + shippingCents / 100;
+  // Same rules the server enforces (U.K. minimum, animal-tissue products).
+  const shipViolation = Number.isFinite(subtotal)
+    ? cartShipViolation(shipCountry, items, Math.round(subtotal * 100), applied)
+    : null;
   const bottleCount = items.reduce((acc, item) => acc + item.quantity * bottlesInBundle(item.bundle ?? 1), 0);
 
   if (!items || items.length === 0) {
@@ -213,14 +225,19 @@ export default function Cart() {
                       </div>
                     )}
                     <div className="flex justify-between text-gray-600">
-                      <span>Shipping (U.S.)</span>
+                      <span>Shipping ({shipCountry === "US" ? "U.S." : "UK"})</span>
                       <span>{shippingLabel}</span>
                     </div>
                   </div>
 
                   <AppliedCodeNotice className="mb-4" />
 
-                  <FreeShippingBanner variant="card" subtotalUSD={subtotal} className="mb-4" />
+                  <div className="mb-4 space-y-3">
+                    <ShipCountrySelect id="cartShipCountry" value={shipCountry} onChange={setShipCountry} />
+                    <ShipViolationNotice violation={shipViolation} />
+                  </div>
+
+                  <FreeShippingBanner variant="card" subtotalUSD={subtotal} shipCountry={shipCountry} className="mb-4" />
 
                   <div className="border-t pt-4 mb-6">
                     <div className="flex justify-between text-lg font-bold">
@@ -232,14 +249,21 @@ export default function Cart() {
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 text-sm text-blue-800">
                     <p className="font-semibold mb-1">Shipping</p>
                     <p>Orders ship from the U.S. If an item is not in stock, please allow about two extra weeks, since some products are made in Germany, Italy, or Latvia. {SHIPPING_RULE_SENTENCE}</p>
-                    <p className="mt-2">{INTERNATIONAL_SHIPPING_SENTENCE} You choose your country at checkout.</p>
+                    <p className="mt-2">{INTERNATIONAL_SHIPPING_SENTENCE}</p>
+                    <p className="mt-2">{UK_ORDER_RULES_SENTENCE} {UK_IMPORT_VAT_SENTENCE}</p>
                   </div>
 
-                  <Link href="/checkout">
-                    <Button className="w-full bg-green-600 hover:bg-green-700 text-lg py-6">
+                  {shipViolation ? (
+                    <Button className="w-full bg-green-600 hover:bg-green-700 text-lg py-6" disabled>
                       Proceed to Checkout <ArrowRight className="w-5 h-5 ml-2" />
                     </Button>
-                  </Link>
+                  ) : (
+                    <Link href="/checkout">
+                      <Button className="w-full bg-green-600 hover:bg-green-700 text-lg py-6">
+                        Proceed to Checkout <ArrowRight className="w-5 h-5 ml-2" />
+                      </Button>
+                    </Link>
+                  )}
 
                   <Link href="/products">
                     <Button variant="link" className="w-full mt-2">

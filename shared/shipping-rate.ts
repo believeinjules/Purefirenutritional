@@ -11,6 +11,8 @@ import {
   INTERNATIONAL_DELIVERY_BUSINESS_DAYS,
   INTERNATIONAL_SHIPPING_CENTS,
   SHIP_TO_COUNTRY_CODES,
+  SHIP_TO_RESTRICTED_PRODUCT_IDS,
+  UK_MIN_PRODUCT_SUBTOTAL_CENTS,
   STANDARD_SHIPPING_CENTS_CONFIG,
   type ShipToCountryCode,
 } from "./commerce-config.js";
@@ -247,7 +249,7 @@ export function flatStripeShippingOption(merchandiseCents: number) {
 }
 
 /** Shown to the shopper (400 body) when the posted ship-to country is not on the list. */
-export const SHIP_COUNTRY_ERROR = "We can only ship to the U.S., Canada and the United Kingdom.";
+export const SHIP_COUNTRY_ERROR = "We can only ship to the U.S. and the United Kingdom.";
 
 /**
  * Runtime check for a ship-to country from a request body.
@@ -263,22 +265,24 @@ export function parseShipToCountry(input: unknown): ShipToCountryCode | null {
 }
 
 /**
- * Customer shipping in cents for a destination. The U.S. uses the standard rule
- * (flat, free at or above the threshold). Other countries are a flat rate with no
- * free-shipping threshold, so a large order never ships internationally for free.
+ * Customer shipping in cents for a destination. Free shipping is domestic U.S.
+ * only: the free-at-threshold rule runs ONLY when country === "US". Every other
+ * country is its flat rate at any subtotal, so a large order never ships
+ * internationally for free. (shippingCentsForMerchandiseCents ignores the
+ * destination; never call it directly for a checkout.)
  */
 export function shippingCentsForCountry(
   country: ShipToCountryCode,
   merchandiseCents: number
 ): number {
-  if (country === "US") return shippingCentsForMerchandiseCents(merchandiseCents);
-  return INTERNATIONAL_SHIPPING_CENTS[country];
+  if (country !== "US") return INTERNATIONAL_SHIPPING_CENTS[country];
+  return shippingCentsForMerchandiseCents(merchandiseCents);
 }
 
 /** Same as shippingCentsForCountry, from a dollar subtotal (cart and checkout display). */
 export function shippingCentsForCountryUSD(country: ShipToCountryCode, subtotalUSD: number): number {
-  if (country === "US") return shippingCentsForMerchandiseUSD(subtotalUSD);
-  return INTERNATIONAL_SHIPPING_CENTS[country];
+  if (country !== "US") return INTERNATIONAL_SHIPPING_CENTS[country];
+  return shippingCentsForMerchandiseUSD(subtotalUSD);
 }
 
 /** The single Stripe shipping option for a destination. International gets a 7–21 business day estimate. */
@@ -297,4 +301,68 @@ export function stripeShippingOptionForCountry(country: ShipToCountryCode, merch
       },
     },
   ];
+}
+
+/** Whole dollars when exact ("$190"), else two decimals. */
+function usdText(cents: number): string {
+  return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
+}
+
+/** Shown (400 body and cart/checkout) when a U.K. order is under the minimum. */
+export const UK_MINIMUM_MESSAGE = `Orders to the United Kingdom need at least ${usdText(UK_MIN_PRODUCT_SUBTOTAL_CENTS)} in products, after any discount.`;
+
+/** Shown when a code cannot be checked against the U.K. minimum. */
+export const UK_PROMO_MESSAGE =
+  "This discount code cannot be used on orders to the United Kingdom. Remove it or ship to a U.S. address.";
+
+/**
+ * Merchandise cents after a percent-off code, rounding the discount UP so the
+ * result is never higher than what Stripe will charge for the products.
+ */
+export function discountedMerchandiseCents(merchandiseCents: number, percentOff: number | null): number {
+  if (!percentOff) return merchandiseCents;
+  return merchandiseCents - Math.ceil((merchandiseCents * percentOff) / 100);
+}
+
+export function restrictedMessage(names: string[]): string {
+  return `These products cannot be shipped to the United Kingdom: ${names.join(", ")}. Remove them from your cart to continue.`;
+}
+
+export type ShipToViolation = {
+  kind: "restricted_products" | "below_minimum" | "promo_unsupported";
+  message: string;
+};
+
+export type ShipToLine = { productId: string; name: string; bundleContents?: readonly string[] };
+
+/**
+ * Destination rules beyond the rate (U.K. only today), checked on the SERVER from
+ * the catalog-resolved lines and merchandise total, never from client numbers.
+ * Returns null when the order may ship. Order of checks: restricted products,
+ * then the minimum. The minimum is checked after a percent-off code (and if a code
+ * has no percent we cannot tell, so U.K. orders with it are refused).
+ */
+export function shipToViolation(
+  country: ShipToCountryCode,
+  lines: readonly ShipToLine[],
+  merchandiseCents: number,
+  promo: { percentOff: number | null } | null
+): ShipToViolation | null {
+  const restricted = SHIP_TO_RESTRICTED_PRODUCT_IDS[country];
+  if (restricted && restricted.length > 0) {
+    const names: string[] = [];
+    for (const line of lines) {
+      const ids = [line.productId, ...(line.bundleContents ?? [])];
+      if (ids.some((id) => restricted.includes(id)) && !names.includes(line.name)) names.push(line.name);
+    }
+    if (names.length > 0) return { kind: "restricted_products", message: restrictedMessage(names) };
+  }
+  if (country === "GB") {
+    if (promo && promo.percentOff === null) return { kind: "promo_unsupported", message: UK_PROMO_MESSAGE };
+    const afterDiscount = discountedMerchandiseCents(merchandiseCents, promo?.percentOff ?? null);
+    if (afterDiscount < UK_MIN_PRODUCT_SUBTOTAL_CENTS) {
+      return { kind: "below_minimum", message: UK_MINIMUM_MESSAGE };
+    }
+  }
+  return null;
 }

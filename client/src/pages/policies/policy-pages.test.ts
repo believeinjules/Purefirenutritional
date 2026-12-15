@@ -59,7 +59,7 @@ describe("policy pages: routing and SEO", () => {
 describe("policy pages: content", () => {
   it.each(POLICY_LIST.map((p) => [p.path, p] as const))("%s: complete copy, no placeholders", (_r, p) => {
     const t = allText(p);
-    expect(POLICY_LAST_UPDATED).toBe("December 14, 2026");
+    expect(POLICY_LAST_UPDATED).toBe("December 15, 2026");
     expect(t).not.toMatch(/\bTBD\b|\bTODO\b|lorem|ipsum|placeholder|\bXXX\b|\[insert|\{\{/i);
     expect(t).toContain(p.contactEmail);
     expect(p.sections.length).toBeGreaterThanOrEqual(5);
@@ -101,26 +101,30 @@ describe("policy pages: content", () => {
     expect(t).toContain(`$${COMMERCE_CONFIG.freeShippingThresholdUSD} or more`);
   });
 
-  it("ship-to countries are the U.S., Canada and the U.K., the same list checkout sends Stripe", () => {
-    expect(SHIP_TO_COUNTRIES.map((c) => c.code)).toEqual(["US", "CA", "GB"]);
+  it("ship-to countries are the U.S. and the U.K. (Canada is off), the same list checkout sends Stripe", () => {
+    expect(SHIP_TO_COUNTRIES.map((c) => c.code)).toEqual(["US", "GB"]);
     expect(SHIP_TO_COUNTRIES.map((c) => c.code)).toEqual([...SHIP_TO_COUNTRY_CODES]);
     // Stripe's allowed_countries is the one country the shopper chose, which the server has
     // already validated against SHIP_TO_COUNTRY_CODES; it is never a hard-coded list.
     const checkout = read("api/_lib/checkout-session.ts");
     expect(checkout).toMatch(/allowed_countries:\s*\[shipCountry\]/);
-    expect(checkout).not.toMatch(/"(AU|NZ|IE)"/);
+    expect(checkout).not.toMatch(/"(CA|AU|NZ|IE)"/);
     const t = allText(POLICIES.shipping);
-    expect(t).toContain("Checkout currently accepts shipping addresses in the United States, Canada and the United Kingdom.");
-    expect(t).not.toMatch(/Australia|New Zealand|Ireland/);
+    expect(t).toContain("Checkout currently accepts shipping addresses in the United States and the United Kingdom.");
+    expect(t).not.toMatch(/Canada|Australia|New Zealand|Ireland/);
   });
 
-  it("shipping page states the flat Canada and U.K. rates and keeps the U.S. rule U.S.-only", () => {
+  it("shipping page states the flat U.K. rate, the U.K. minimum and exclusions, and keeps free shipping domestic U.S. only", () => {
     const t = allText(POLICIES.shipping);
-    expect(t).toContain("U.S. shipping is $11.98, and it is free when the merchandise subtotal is $155 or more.");
+    expect(t).toContain("U.S. shipping is $11.98, and it is free for domestic U.S. orders with a merchandise subtotal of $155 or more.");
+    expect(t).toContain("Free shipping on U.S. orders of $155+ (domestic U.S. only)");
     expect(t).toContain(
-      `Shipping to Canada is $${INTERNATIONAL_SHIPPING_CENTS.CA / 100} and to the United Kingdom is $${INTERNATIONAL_SHIPPING_CENTS.GB / 100}`
+      `Shipping to the United Kingdom is $${INTERNATIONAL_SHIPPING_CENTS.GB / 100} (flat rate). Free shipping does not apply to international orders.`
     );
-    expect(t).toContain("free shipping does not apply to them");
+    expect(t).toContain("Orders to the United Kingdom need at least $190 in products, after any discount.");
+    expect(t).toContain("UK import VAT and any customs duties are paid by the buyer on delivery.");
+    expect(t).toContain("Natural animal-tissue products (the Cytomax line, such as Zhenoluten) cannot be shipped to the United Kingdom.");
+    expect(POLICIES.shipping.description.length).toBeLessThanOrEqual(160);
     expect(t).not.toContain("The same shipping charge applies to every country");
     // Duties stay the buyer's responsibility.
     expect(t).toContain("Customs duties, import taxes and brokerage fees are not included in our prices or shipping charge. They are the recipient's responsibility.");

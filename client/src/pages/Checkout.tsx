@@ -11,14 +11,15 @@ import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { getCartLineUnitUSD } from "@shared/product-prices";
 import { bundleLabel } from "@shared/bundle-pricing";
-import { INTERNATIONAL_SHIPPING_SENTENCE, SHIPPING_RULE_SENTENCE } from "@/lib/shippingCopy";
-import { parseShipToCountry, shippingCentsForCountryUSD } from "@shared/shipping-rate";
 import {
-  DEFAULT_SHIP_TO_COUNTRY,
-  SHIP_TO_COUNTRY_CODES,
-  SHIP_TO_COUNTRY_OPTION_LABELS,
-  type ShipToCountryCode,
-} from "@shared/commerce-config";
+  INTERNATIONAL_SHIPPING_SENTENCE,
+  SHIPPING_RULE_SENTENCE,
+  UK_IMPORT_VAT_SENTENCE,
+  UK_ORDER_RULES_SENTENCE,
+} from "@/lib/shippingCopy";
+import { shippingCentsForCountryUSD } from "@shared/shipping-rate";
+import { ShipCountrySelect, ShipViolationNotice, cartShipViolation } from "@/components/shop/ShipCountrySelect";
+import { useShipCountry } from "@/lib/useShipCountry";
 import { CONTACT_EMAIL, mailto } from "@shared/contact-emails";
 import { AppliedCodeNotice, useAppliedDiscount } from "@/components/promo/AppliedDiscount";
 import { dailyFireEmail, removeAppliedCode } from "@/lib/dailyFire";
@@ -38,7 +39,7 @@ export default function Checkout() {
     email: "",
   });
   // Picks the shipping rate; the server re-checks it and locks Stripe's address form to it.
-  const [shipCountry, setShipCountry] = useState<ShipToCountryCode>(DEFAULT_SHIP_TO_COUNTRY);
+  const [shipCountry, setShipCountry] = useShipCountry();
   // Prefill an empty email: the signed-in account's email first, else the one
   // given to the Daily Fire popup (codes aren't tied to an email in Stripe, so
   // either is fine). Never overwrites what the shopper typed; an auto-filled
@@ -59,14 +60,13 @@ export default function Checkout() {
   // Shipping (and free shipping) uses the subtotal before any code, as Stripe charges it.
   const { applied, discountUSD } = useAppliedDiscount(subtotal);
   const orderTotal = subtotal - discountUSD + shippingCents / 100;
+  // Same rules the server enforces (U.K. minimum, animal-tissue products).
+  const shipViolation = Number.isFinite(subtotal)
+    ? cartShipViolation(shipCountry, items, Math.round(subtotal * 100), applied)
+    : null;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const country = parseShipToCountry(e.target.value);
-    if (country) setShipCountry(country);
   };
 
   const handleCheckout = async () => {
@@ -190,22 +190,8 @@ export default function Checkout() {
                       required
                     />
                   </div>
-                  <div>
-                    <Label htmlFor="shipCountry">Shipping country</Label>
-                    <select
-                      id="shipCountry"
-                      name="shipCountry"
-                      value={shipCountry}
-                      onChange={handleCountryChange}
-                      className="border-input h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] md:text-sm"
-                    >
-                      {SHIP_TO_COUNTRY_CODES.map((code) => (
-                        <option key={code} value={code}>
-                          {SHIP_TO_COUNTRY_OPTION_LABELS[code]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <ShipCountrySelect id="shipCountry" value={shipCountry} onChange={setShipCountry} />
+                  <ShipViolationNotice violation={shipViolation} />
                   <p className="text-sm text-gray-500">
                     Stripe collects the ship-to name and address on the next page.
                   </p>
@@ -261,6 +247,7 @@ export default function Checkout() {
                   <p>Orders ship from the U.S. If an item is not in stock, please allow about two extra weeks, since some products are made in Germany, Italy, or Latvia.</p>
                   <p className="text-sm">{SHIPPING_RULE_SENTENCE}</p>
                   <p className="text-sm">{INTERNATIONAL_SHIPPING_SENTENCE}</p>
+                  <p className="text-sm">{UK_ORDER_RULES_SENTENCE} {UK_IMPORT_VAT_SENTENCE}</p>
                 </CardContent>
               </Card>
             </div>
@@ -325,7 +312,7 @@ export default function Checkout() {
                   <Button
                     className="w-full mt-6 bg-green-600 hover:bg-green-700 text-lg py-6"
                     onClick={handleCheckout}
-                    disabled={isProcessing || !formData.email}
+                    disabled={isProcessing || !formData.email || shipViolation !== null}
                   >
                     {isProcessing ? (
                       "Processing..."

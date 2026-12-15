@@ -4,7 +4,7 @@ import Stripe from 'stripe';
 import { logError, logAPICall } from '../logger.js';
 import { CheckoutValidationError, resolveCheckoutLinesWith } from '../../shared/product-prices.js';
 import { loadFirestoreProducts } from '../../api/_lib/catalog.js';
-import { buildCheckoutSessionParams } from '../../api/_lib/checkout-session.js';
+import { buildCheckoutSessionParams, ShipToRuleError } from '../../api/_lib/checkout-session.js';
 import { SHIP_COUNTRY_ERROR, parseShipToCountry } from '../../shared/shipping-rate.js';
 
 const router = Router();
@@ -56,16 +56,30 @@ router.post('/create-checkout-session', async (req, res) => {
     const origin = siteOrigin(req);
 
     const zip = typeof postalCode === 'string' ? postalCode : '';
-    // Same builder as the Vercel route: bundle prices + free shipping computed server-side.
-    const { params, shippingCents } = buildCheckoutSessionParams({
-      resolved,
-      origin,
-      customerEmail: typeof customerEmail === 'string' && customerEmail.trim() ? customerEmail.trim() : undefined,
-      customerName: typeof customerName === 'string' ? customerName.trim() : '',
-      userId,
-      postalCode: zip,
-      shipCountry,
-    });
+    // Same builder as the Vercel route: bundle prices + shipping (free is U.S. only) computed server-side.
+    let built;
+    try {
+      built = buildCheckoutSessionParams({
+        resolved,
+        origin,
+        customerEmail: typeof customerEmail === 'string' && customerEmail.trim() ? customerEmail.trim() : undefined,
+        customerName: typeof customerName === 'string' ? customerName.trim() : '',
+        userId,
+        postalCode: zip,
+        shipCountry,
+      });
+    } catch (err) {
+      if (!(err instanceof ShipToRuleError)) throw err;
+      logAPICall({
+        endpoint: '/api/stripe/create-checkout-session',
+        method: 'POST',
+        statusCode: 400,
+        responseTime: Date.now() - startTime,
+        error: err.message,
+      });
+      return res.status(400).json({ error: err.message });
+    }
+    const { params, shippingCents } = built;
     const session = await stripe.checkout.sessions.create(params);
 
     logAPICall({

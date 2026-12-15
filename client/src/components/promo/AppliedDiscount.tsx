@@ -1,7 +1,7 @@
 /**
  * Cart / checkout pieces for a claimed Daily Fire code: "Code FIRE10-… applied"
  * with Remove, and the estimated discount line. Stripe computes the exact
- * discount; free shipping still uses the subtotal before the code.
+ * discount; free shipping (U.S. only) still uses the subtotal before the code.
  */
 import { Tag, X } from "lucide-react";
 import { estimateDiscountCents } from "@shared/daily-fire";

@@ -1,10 +1,11 @@
 /**
  * Pure builder for the Stripe Checkout Session parameters (no Stripe / Firebase
- * imports) so line-item amounts, bundle metadata and free shipping are unit
+ * imports) so line-item amounts, bundle metadata and U.S.-only free shipping are unit
  * tested exactly as the API sends them.
  */
 import type { ResolvedCheckoutLine } from "../../shared/product-prices.js";
 import { DEFAULT_SHIP_TO_COUNTRY, type ShipToCountryCode } from "../../shared/commerce-config.js";
+import { shipToViolation } from "../../shared/shipping-rate.js";
 import {
   shippingCentsForCountry,
   stripeShippingOptionForCountry,
@@ -48,11 +49,31 @@ export function bundleSummary(resolved: ResolvedCheckoutLine[]): string {
     .join(",");
 }
 
+/** Thrown when the order breaks a destination rule (U.K. minimum, restricted products). Routes map it to HTTP 400. */
+export class ShipToRuleError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ShipToRuleError";
+  }
+}
+
 export function buildCheckoutSessionParams(input: CheckoutSessionInput) {
   const { resolved, origin } = input;
   const merchandiseCents = merchandiseCentsFor(resolved);
   const shipCountry = input.shipCountry ?? DEFAULT_SHIP_TO_COUNTRY;
+  // Everything here comes from the catalog-resolved lines, never from the client.
+  const violation = shipToViolation(
+    shipCountry,
+    resolved,
+    merchandiseCents,
+    input.promotion ? { percentOff: input.promotion.percentOff ?? null } : null
+  );
+  if (violation) throw new ShipToRuleError(violation.message);
   const shippingCents = shippingCentsForCountry(shipCountry, merchandiseCents);
+  if (shipCountry !== "US" && shippingCents <= 0) {
+    // Backstop for the Dec 2026 bug: an international order must never be $0 shipping.
+    throw new Error("International shipping cannot be free");
+  }
   const userId = input.userId ? String(input.userId) : "";
 
   const lineItems = resolved.map((item) => ({
@@ -110,17 +131,22 @@ export function buildCheckoutSessionParams(input: CheckoutSessionInput) {
         typeof input.promotion?.percentOff === "number" ? String(input.promotion.percentOff) : "",
     },
     // Exactly one of these two (Stripe: "You may only specify one of these parameters").
+    // U.K. orders get no code box: a code typed on Stripe's page could drop the
+    // product total under the U.K. minimum after we checked it. A code applied on
+    // /checkout is pre-applied (and checked above) for every country.
     ...(input.promotion
       ? { discounts: [{ promotion_code: input.promotion.id }] }
-      : { allow_promotion_codes: true as const }),
+      : shipCountry === "US"
+        ? { allow_promotion_codes: true as const }
+        : {}),
     // The shopper picks the country on /checkout; Stripe's page is locked to it so
     // the address can't be for a country other than the one the rate was set for.
     shipping_address_collection: {
       allowed_countries: [shipCountry],
     },
-    // U.S.: free shipping uses the merchandise subtotal BEFORE any promotion code,
-    // the same as before codes were pre-applied (Stripe discounts only reduce
-    // line items, never this fixed shipping rate). Canada / U.K.: flat rate, never free.
+    // U.S.: free shipping (domestic only) uses the merchandise subtotal BEFORE any
+    // promotion code (Stripe discounts only reduce line items, never this fixed
+    // shipping rate). U.K.: flat rate, never free.
     shipping_options: stripeShippingOptionForCountry(shipCountry, merchandiseCents),
   };
 

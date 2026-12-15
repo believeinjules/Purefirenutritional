@@ -7,10 +7,10 @@ import {
 
 /**
  * POST /api/shipping/rate
- * Body: { merchandiseSubtotalUSD: number, shipCountry?: "US" | "CA" | "GB" }
+ * Body: { merchandiseSubtotalUSD: number, shipCountry?: "US" | "GB" }
  * Flat customer shipping. Does not call FedEx and does not invent another rate.
- * U.S. (the default): $11.98 below the free-shipping threshold, free at or above it.
- * Canada / U.K.: a flat rate that is never free.
+ * U.S. (the default): $11.98 below the free-shipping threshold, free at or above it
+ * (free shipping is domestic U.S. only). U.K.: a flat rate that is never free.
  * All numbers come from shared/commerce-config.ts.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {

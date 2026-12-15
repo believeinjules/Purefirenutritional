@@ -47,13 +47,19 @@ describe("FAQ additions (Oct 2026)", () => {
     expect(links("What is your return policy?")).toEqual(["/returns"]);
   });
 
-  it("international answer names only the U.S., Canada and the U.K., with their rates and duties on the buyer", () => {
+  it("international answer names only the U.S. and the U.K., with the U.K. rate, minimum, exclusions and VAT on the buyer", () => {
     const a = faqs.find((f) => f.question === "Do you ship internationally?")!.answer;
-    expect(a).toContain("We ship to the U.S., Canada and the United Kingdom.");
-    expect(a).toContain("Shipping to Canada is $28 and to the United Kingdom is $34.");
+    expect(a).toContain("We ship to the U.S. and the United Kingdom.");
+    expect(a).toContain("Shipping to the United Kingdom is $34 (flat rate). Free shipping does not apply to international orders.");
+    expect(a).toContain("Orders to the United Kingdom need at least $190 in products (after any discount) and cannot include animal-tissue products such as Zhenoluten.");
+    expect(a).toContain("UK import VAT and any customs duties are paid by the buyer on delivery.");
     expect(a).toContain("7 to 21 business days");
-    expect(a).toContain("responsible for any customs duties or import taxes");
-    expect(a).not.toMatch(/worldwide|most countries|Australia|New Zealand|Ireland/);
+    expect(a).not.toMatch(/Canada|worldwide|most countries|Australia|New Zealand|Ireland/);
+  });
+
+  it("shipping cost answer says free shipping is for domestic U.S. orders", () => {
+    const a = faqs.find((f) => f.question === "How much does shipping cost, and how long does it take?")!.answer;
+    expect(a).toContain("free for domestic U.S. orders with a merchandise subtotal of $155 or more");
   });
 
   it("genuine answer points lot lookup to Batch Passport, not product pages", () => {
