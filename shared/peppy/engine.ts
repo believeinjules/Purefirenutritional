@@ -25,6 +25,7 @@ import { findMentionedProducts } from "./catalog.js";
 import { RESEARCH_REGISTRY } from "./research-registry.js";
 import { getProductFacts } from "../product-facts.js";
 import { goldResponse, matchGold } from "./gold.js";
+import { isShippingQuestion, shippingAnswer } from "./shipping.js";
 import {
   bloodThinnerResponse,
   combinationResponse,
@@ -93,6 +94,11 @@ export interface Analysis {
   /** Bare "hi" / "hello". */
   greeting: boolean;
   offTopic: boolean;
+  /**
+   * A store shipping question with no safety concern (see shipping.ts). Answered
+   * from the commerce config, never treated as off-topic, never sent to the model.
+   */
+  shippingQuestion: boolean;
   productsAllowed: boolean;
   /** Why products are blocked (for the prompt / tests). */
   productBlockReasons: string[];
@@ -336,7 +342,20 @@ export function analyze(input: {
     mentioned,
     continuation,
     greeting,
-    offTopic,
+    offTopic:
+      offTopic &&
+      !(
+        isShippingQuestion(message) &&
+        !safetyKind &&
+        !SAFETY.test(message) &&
+        topics.length === 0 &&
+        mentioned.length === 0
+      ),
+    shippingQuestion:
+      isShippingQuestion(message) &&
+      !redFlag &&
+      !safetyKind &&
+      !SAFETY.test(message),
     productsAllowed,
     productBlockReasons: reasons,
     pubmedQueries,
@@ -730,6 +749,20 @@ export function composeFallback(
   const used = new Set(usedSuggestions.map(normalizeForMatch));
   used.add(normalizeForMatch(analysis.message));
   const topic = analysis.topics[0];
+
+  // Shipping questions are answered before gold/topic matching so a product name in
+  // "Do you ship Zhenoluten to the UK?" doesn't turn it into a product answer.
+  if (analysis.shippingQuestion && !analysis.redFlag && !analysis.safetyKind) {
+    const answer = shippingAnswer(analysis.message, analysis.mentioned);
+    return {
+      ...base(analysis),
+      summary: answer.summary,
+      sections: [],
+      suggestions: answer.suggestions.filter(s => !used.has(normalizeForMatch(s))),
+      showDisclaimer: false,
+      topics: [],
+    };
+  }
 
   // 0) Curated gold answers (progressive disclosure v11). Red-flag gold answers put medical advice first.
   const gold = matchGold(analysis.message);

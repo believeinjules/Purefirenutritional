@@ -188,6 +188,7 @@ async function answerPeppyUnfiltered(
     !!analysis.redFlag ||
     analysis.offTopic ||
     analysis.greeting ||
+    analysis.shippingQuestion ||
     analysis.safetyKind === "pregnancy" ||
     analysis.safetyKind === "pediatric" ||
     analysis.safetyKind === "drug-replacement" ||
