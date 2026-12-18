@@ -8,6 +8,7 @@ import SafetyCallout from "./SafetyCallout";
 import StudyCitation from "./StudyCitation";
 import PepitaProductCard from "./PepitaProductCard";
 import { EVIDENCE_CATEGORY, answerProducts, shortAnswer } from "@/lib/pepitaPreview";
+import { RELATED_NOTE_SEPARATOR, RELATED_QUESTION_MARKER } from "@shared/peppy/related-topics";
 
 interface Props {
   answer: PeppyResponse;
@@ -33,7 +34,15 @@ const MAX_RESEARCH_LINKS = 2;
  */
 export default function PeppyAnswer({ answer, question, onAsk, disabled, headingId, onDoctorQuestions, onAnswerFollowUp }: Props) {
   const urgent = answer.mode === "urgent";
-  const text = shortAnswer(withoutGenericDoctorLines(answer.summary), 3);
+  // A multi-turn related-question note is appended after RELATED_NOTE_SEPARATOR; show it in full
+  // under the answer instead of letting the 3-sentence short answer cut it off.
+  const noteAt =
+    !urgent && answer.summary.includes(RELATED_QUESTION_MARKER)
+      ? answer.summary.lastIndexOf(RELATED_NOTE_SEPARATOR)
+      : -1;
+  const relatedNote = noteAt >= 0 ? answer.summary.slice(noteAt + RELATED_NOTE_SEPARATOR.length).trim() : "";
+  const mainSummary = noteAt >= 0 ? answer.summary.slice(0, noteAt) : answer.summary;
+  const text = shortAnswer(withoutGenericDoctorLines(mainSummary), 3);
   const cards = urgent ? [] : answerProducts(answer.products, question);
   const mentions = buildMentions(cards.map(c => c.product));
   // 0–2 contextual questions; no generic chips.
@@ -165,6 +174,12 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
             )}
           </div>
         </details>
+      )}
+
+      {relatedNote && (
+        <p className="rounded-xl border border-orange-100 bg-orange-50/40 px-3 py-2 text-sm text-gray-800" data-testid="pepita-related-note">
+          {relatedNote}
+        </p>
       )}
 
       {(followUps.length > 0 || onDoctorQuestions) && (

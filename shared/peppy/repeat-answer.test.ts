@@ -3,6 +3,7 @@ import { products } from "../../client/src/data/products";
 import { buildCatalog } from "./catalog";
 import { analyze } from "./engine";
 import { answerPeppy } from "./respond";
+import { RELATED_NOTE_SEPARATOR } from "./related-topics";
 import { PEPPY_LIMITS, type PeppyHistoryTurn, type PeppyResponse } from "./types";
 
 const catalog = buildCatalog(products as never);
@@ -74,7 +75,10 @@ describe("Pepita repeat-answer bug: a new question gets its own answer", () => {
       expect(key(t.response), t.question).not.toBe(first);
       expect(t.response.summary, t.question).not.toMatch(/^Thanks/);
       // Same answer the question would get as the first message of a chat.
-      expect(key(t.response), t.question).toBe(key(t.standalone));
+      // A new wellness topic may add a closing "are these related?" note (related-topics.ts);
+      // the answer itself must still be the standalone answer for that question.
+      const own = { ...t.response, summary: t.response.summary.split(RELATED_NOTE_SEPARATOR)[0] };
+      expect(key(own), t.question).toBe(key(t.standalone));
     }
     expect(turns[1].response.topics[0]).toBe("skin");
     expect(turns[2].response.topics[0]).toBe("joints");
@@ -88,7 +92,10 @@ describe("Pepita repeat-answer bug: a new question gets its own answer", () => {
       expect(t.continuation, t.question).toBe(false);
       expect(key(t.response), t.question).not.toBe(first);
       expect(t.response.products.map(p => p.product.id), t.question).not.toContain("endoluten");
-      expect(key(t.response), t.question).toBe(key(t.standalone));
+      // A new wellness topic may add a closing "are these related?" note (related-topics.ts);
+      // the answer itself must still be the standalone answer for that question.
+      const own = { ...t.response, summary: t.response.summary.split(RELATED_NOTE_SEPARATOR)[0] };
+      expect(key(own), t.question).toBe(key(t.standalone));
     }
   });
 

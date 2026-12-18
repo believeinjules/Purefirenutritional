@@ -3,6 +3,7 @@
  * must answer in a fixed JSON shape; validate.ts enforces every rule again server-side.
  */
 import type { Analysis } from "./engine.js";
+import { RELATED_NOTE_SEPARATOR, RELATED_QUESTION_MARKER } from "./related-topics.js";
 import {
   PEPPY_LIMITS,
   type PeppyHistoryTurn,
@@ -35,6 +36,7 @@ VOICE
 - Plain everyday words. Never open with a disclaimer, "great question", "Here's what X is…", "evidence is limited" or "only animal studies".
 - Use the whole CONVERSATION SO FAR and CONTEXT.customerProfile. Never re-ask what the customer already told you (goal, duration, age, activity, body area, pack size). When they answer a follow-up, refine the picks and explain what changed; don't restart the answer.
 - Never require or push a purchase to answer.
+- Related questions across turns: if CONTEXT.relatedTopicsNote is present, the server appends it after your answer, so don't repeat it. Always answer the customer's NEW question on its own; never repeat your previous answer. If the customer confirms two earlier topics are related, give a short structure/function overview of how those systems are commonly explored together. Never say that symptoms together point to, indicate or suggest a medical condition or disease, and never name one.
 
 RESPONSE ORDER (every health or wellness answer; products first)
 1. "products": for relevant questions, the 1–3 most appropriate Pure Fire products first (the site renders them as cards), chosen by biological relevance to the tissue involved, never by price or sales. Zero when none genuinely fits; never pad.
@@ -205,6 +207,10 @@ export function buildLlmContext(input: {
       curatedEvidenceNote: c.evidenceNote,
     })),
     // Curated, fact-checked notes for this topic. Use them as ground truth; rephrase to fit the question.
+    // Multi-turn related-question note the server appends after the answer (null when none).
+    relatedTopicsNote: draft.summary.includes(RELATED_QUESTION_MARKER)
+      ? draft.summary.slice(draft.summary.lastIndexOf(RELATED_NOTE_SEPARATOR) + RELATED_NOTE_SEPARATOR.length)
+      : null,
     curatedNotes: {
       summary: draft.summary,
       learnMore: draft.learnMore ?? [],

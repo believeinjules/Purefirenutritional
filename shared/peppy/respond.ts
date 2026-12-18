@@ -11,6 +11,7 @@ import {
   pickSources,
   type Analysis, fairOrder } from "./engine.js";
 import { buildLlmContext, type LlmContext } from "./prompt.js";
+import { applyRelatedTopics } from "./related-topics.js";
 import { validateLlmAnswer, type ValidationReport } from "./validate.js";
 import { isCompliantEvidenceNote, isCompliantProductCopy } from "./claims.js";
 import {
@@ -181,7 +182,8 @@ async function answerPeppyUnfiltered(
     ...(req.usedSuggestions ?? []),
     ...history.filter(h => h.role === "user").map(h => h.content),
   ];
-  const draft = composeFallback(analysis, deps.catalog, live, asked);
+  // Related-question note on the draft too, so the LLM context can see it (re-applied after the rewrite).
+  const draft = applyRelatedTopics(composeFallback(analysis, deps.catalog, live, asked), analysis, deps.catalog);
 
   const hardGuard =
     !!draft.gold ||
@@ -244,5 +246,7 @@ export async function answerPeppy(
   ...args: Parameters<typeof answerPeppyUnfiltered>
 ): Promise<Awaited<ReturnType<typeof answerPeppyUnfiltered>>> {
   const result = await answerPeppyUnfiltered(...args);
-  return { ...result, response: withoutHiddenProducts(result.response) };
+  // Multi-turn related-question note (after the LLM rewrite, so every mode keeps it).
+  const response = applyRelatedTopics(result.response, result.analysis, args[1].catalog);
+  return { ...result, response: withoutHiddenProducts(response) };
 }
