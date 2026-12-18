@@ -101,3 +101,45 @@ describe("Pepita shipping answers", () => {
     expect(medical.response.summary).toMatch(/pregnancy/i);
   });
 });
+
+describe("Pepita shipping answers across turns (with the repeat-answer fix)", () => {
+  async function converse(questions: string[]) {
+    const history: { role: "user" | "assistant"; content: string }[] = [];
+    const out: string[] = [];
+    for (const q of questions) {
+      const { response } = await answerPeppy({ message: q, history: [...history] }, { catalog });
+      out.push(response.summary);
+      history.push({ role: "user", content: q });
+      history.push({ role: "assistant", content: response.summary });
+    }
+    return out;
+  }
+
+  it("answers a UK shipping question after a sleep question with the UK rules, not sleep", async () => {
+    const [, uk] = await converse(["What helps with sleep?", "Do you ship to the UK?"]);
+    expect(uk).toMatch(/United Kingdom/);
+    expect(uk).toMatch(/\$34/);
+    expect(uk).not.toMatch(/sleep|melatonin/i);
+    const [, cost] = await converse(["What helps with sleep?", "How much does shipping cost to the UK?"]);
+    expect(cost).toMatch(/\$34/);
+    expect(cost).not.toMatch(/sleep|melatonin/i);
+  });
+
+  it("greets on 'hey pepita' after shipping instead of repeating the shipping answer", async () => {
+    const [, , hi] = await converse(["What helps with sleep?", "Do you ship to the UK?", "hey pepita"]);
+    expect(hi).toMatch(/Hi, I'm Pepita/);
+  });
+
+  it("does not carry the previous product or safety topic into a new shipping question", async () => {
+    const [, uk] = await converse(["Tell me about Zhenoluten", "How much does shipping cost to the UK?"]);
+    expect(uk).toMatch(/^Yes, we ship to the United Kingdom/);
+    const [, ship] = await converse(["Is it safe to take Zhenoluten while pregnant?", "How much does shipping cost to the UK?"]);
+    expect(ship).toMatch(/\$34/);
+    expect(ship).not.toMatch(/pregnancy/i);
+  });
+
+  it("still uses the previous product when the shipping question refers back with 'it'", async () => {
+    const [, it_] = await converse(["Tell me about Zhenoluten", "Do you ship it to the UK?"]);
+    expect(it_).toMatch(/Zhenoluten is a natural animal-tissue product/);
+  });
+});

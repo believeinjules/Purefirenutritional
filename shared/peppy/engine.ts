@@ -227,8 +227,13 @@ export function analyze(input: {
     !detailReply &&
     !refersBack &&
     !ownTopics.some(t => previousTopicIds.has(t.id));
+  // A shipping question that doesn't point back ("it", "that") is its own subject, so
+  // "How much does shipping cost to the UK?" is not treated as a follow-up to the
+  // previous product or safety topic. "Do you ship it to the UK?" still refers back.
+  const shippingNewSubject = isShippingQuestion(message) && !refersBack;
   const newSubject =
     GREETING.test(message) ||
+    shippingNewSubject ||
     introducesDifferentTopic ||
     (ownTopics.length === 0 && !followUpLike);
   if (
@@ -246,10 +251,15 @@ export function analyze(input: {
       topics = [...prevTopics, ...topics.filter(t => !prevTopics.includes(t))];
       mentioned = prevProducts;
       continuation = true;
-      const prevGuards = detectGuards(lastUser);
-      (Object.keys(guards) as (keyof GuardFlags)[]).forEach(k => {
-        guards[k] = guards[k] || prevGuards[k];
-      });
+      // A shipping question that refers back ("Do you ship it to the UK?") keeps the
+      // previous product, but not the previous turn's safety guards, so it gets the
+      // shipping answer instead of repeating the earlier safety answer.
+      if (!isShippingQuestion(message)) {
+        const prevGuards = detectGuards(lastUser);
+        (Object.keys(guards) as (keyof GuardFlags)[]).forEach(k => {
+          guards[k] = guards[k] || prevGuards[k];
+        });
+      }
     }
   }
   if (
