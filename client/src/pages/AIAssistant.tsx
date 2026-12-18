@@ -310,7 +310,7 @@ export default function AIAssistant() {
           {/* Header */}
           <div className="text-center mb-4 sm:mb-8">
             <div className="inline-flex items-center gap-2 bg-brand-gradient text-white pl-1.5 pr-6 py-1.5 rounded-full mb-4">
-              <PepitaAvatar size={56} className="ring-2 ring-white/70" />
+              <PepitaAvatar size={96} className="ring-2 ring-white/70 max-sm:!h-20 max-sm:!w-20" />
               <span className="font-semibold" data-testid="pepita-ai-label">Pepita AI Concierge</span>
             </div>
             <h1 className="text-3xl font-bold mb-2">
@@ -428,7 +428,7 @@ export default function AIAssistant() {
               >
                 {messages.length === 0 && (
                   <div className="text-center text-gray-500 py-1">
-                    <PepitaAvatar size={48} className="mx-auto mb-2 block" />
+                    <PepitaAvatar size={80} className="mx-auto mb-2 block max-sm:!h-16 max-sm:!w-16" />
                     <p className="text-gray-700">
                       Hi, I'm Pepita AI Concierge! What would you like to explore today?
                     </p>

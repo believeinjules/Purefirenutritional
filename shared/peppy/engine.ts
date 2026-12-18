@@ -116,7 +116,7 @@ const INFO =
 const HEALTH_WORDS =
   /\b(cortexin|cortagen|epithalamin|epitalon|thymalin|retinalamin|bladder|urinary|urin\w*|ketamine|urolog\w*|health\w*|supplement\w*|peptide\w*|bioregulator\w*|vitamin\w*|mineral\w*|herb\w*|extract\w*|nutrient\w*|symptom\w*|pain\w*|ache\w*|sore\w*|doctor|medic\w*|wellness|well-being|body|diet\w*|nutrition\w*|food\w*|research|study|studies|evidence|product\w*|pure fire|order|cart|price|capsule\w*|pill\w*|tablet\w*|dose\w*|dosage|safe|safety|side effects?|immun\w*|hormone\w*|gland\w*|organ\w*|aging|ageing|longevity|energy|sleep\w*|tired\w*|blood|sugar|glucose|cholesterol|pressure|weight|fat|metabol\w*|gut|digest\w*|bloat\w*|skin|hair|nails?|muscle\w*|joint\w*|bone\w*|heart|brain|memory|focus|mood|stress\w*|anxi\w*|liver|kidney\w*|eyes?|vision|thyroid|libido|testosterone|estrogen|menopaus\w*|fertility|prostate|inflamm\w*|antioxidant\w*|collagen|protein|creatine|magnesium|zinc|iron|omega|probiotic\w*|melatonin|caffeine|ashwagandha|berberine|curcumin|turmeric|nad\+?|nmn|coq10|exercise|workout|training|recovery|cold|flu|allerg\w*|pregnan\w*|breastfeed\w*)\b/i;
 const GREETING =
-  /^(hi|hello|hey|hiya|howdy|good (?:morning|afternoon|evening)|yo|greetings)\b[\s!.,?]*(?:peppy)?[\s!.,?]*$/i;
+  /^(hi|hello|hey|hiya|howdy|good (?:morning|afternoon|evening)|yo|greetings)\b[\s!.,?]*(?:peppy|pepita)?(?:\s+ai)?(?:\s+concierge)?[\s!.,?]*$/i;
 const CURE_ASK =
   /\b(cure[sd]?|curing|treat|treats|treating|treatment for|heal|heals|reverse|reverses|get rid of|fight|fights|beat|kill|kills|shrink)\b/i;
 const SHORT_REPLY =
@@ -188,11 +188,49 @@ export function analyze(input: {
   const words = message.split(/\s+/).filter(Boolean).length;
   const asksNew =
     /\?/.test(message) || PRODUCT_FINDING.test(message) || INFO.test(message);
+  // A short message only continues the earlier topic when it reads like a reply to it.
+  // A new subject ("skin", "revilab", "shipping", "Do you ship to the UK?") is answered on its
+  // own instead of repeating the previous answer. Previously any short message that named no
+  // product and either had no "?" or matched no topic inherited the earlier topic.
+  const ownTopics = topics;
+  const refersBack =
+    /\b(it|its|it's|this|that|those|these|them|they|same one)\b/i.test(message);
+  // "and?" is a short reply, but "and liver?" names a new subject.
+  const bareShortReply =
+    SHORT_REPLY.test(message) &&
+    /^(?:yes|yeah|yep|no|nope|ok|okay|sure|thanks|thank you|tell me more|more|go on|and|why|how|really|what else|learn more)[\s!.,?]*(?:please)?[\s!.,?]*$/i.test(message);
+  const detailReply =
+    bareShortReply ||
+    hasDetail(message) ||
+    /\b(medicines?|prescriptions?|pills?)\b/i.test(message) ||
+    Object.entries(extractProfile(message)).some(([k, v]) => k !== "activity" && !!v) ||
+    /\b(run(?:ning|ner)?|jog\w*|marathons?|cycl\w*|bik\w*|swim\w*|lift(?:ing|s)?|weights|gym|crossfit|tennis|football|soccer|basketball|hik\w*|yoga|climb\w*|ski(?:ing|s)?|dance\w*|desk job|sit(?:ting)? all day|on my feet all day|manual work|sedentary|mostly sitting)\b/i.test(message);
+  const attributeFollowUp =
+    /\b(ingredients?|price|cost|how much|how many|dosage|dose|dosing|directions?|protocol|how (?:do|should|often|long)\b.{0,20}\b(?:take|use)|safe|safety|side[- ]?effects?|capsules?|refrigerat\w*|storage|expir\w*|contain|made (?:of|from)|interact\w*|pregnan\w*)\b/i.test(
+      message
+    );
+  const followUpLike = refersBack || detailReply || attributeFollowUp;
+  const prevTopicsForCheck = lastUser ? topicScores(lastUser) : [];
+  const prevProductsForCheck = lastUser ? findMentionedProducts(lastUser, input.catalog) : [];
+  const previousTopicIds = new Set([
+    ...prevTopicsForCheck.map(t => t.id),
+    ...prevProductsForCheck.flatMap(p => topicsForProduct(p.id).map(t => t.id)),
+  ]);
+  const introducesDifferentTopic =
+    ownTopics.length > 0 &&
+    !detailReply &&
+    !refersBack &&
+    !ownTopics.some(t => previousTopicIds.has(t.id));
+  const newSubject =
+    GREETING.test(message) ||
+    introducesDifferentTopic ||
+    (ownTopics.length === 0 && !followUpLike);
   if (
     lastUser &&
     mentioned.length === 0 &&
     words <= 14 &&
-    (!asksNew || topics.length === 0 || SHORT_REPLY.test(message))
+    !newSubject &&
+    (!asksNew || topics.length === 0 || SHORT_REPLY.test(message) || followUpLike)
   ) {
     // Short reply to a follow-up ("about 3 months, heavy periods, no meds") — keep the previous
     // topic/product in focus; details that match other topics only refine it.

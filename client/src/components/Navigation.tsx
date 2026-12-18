@@ -6,6 +6,7 @@ import { MENU_BODY_SYSTEMS, COLLECTIONS, GOALS, LIST_PAGE_PATH, SYSTEMS_LANDING_
 import { useCart } from "@/contexts/CartContext";
 import { responsiveImage, imageRatio, fetchPriority } from "@/lib/responsiveImage";
 import { useWishlist } from "@/contexts/WishlistContext";
+import PepitaAvatar from "@/components/peppy/PepitaAvatar";
 
 /** Items under the Science dropdown (desktop) and Science submenu (mobile). */
 // "Science" itself links to /science (desktop and mobile), so no extra overview entry is needed.
@@ -304,6 +305,11 @@ export default function Navigation() {
                     </div>
                   </div>
                 </div>
+              ) : href === "/ai-assistant" ? (
+                <Link key={href} href={href} className="nav-link inline-flex items-center gap-2">
+                  <PepitaAvatar size={28} decorative className="ring-1 ring-white/60" />
+                  {label}
+                </Link>
               ) : (
                 <Link key={href} href={href} className="nav-link">{label}</Link>
               )
@@ -369,7 +375,14 @@ export default function Navigation() {
                   className="block py-2.5 nav-link"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  {label}
+                  {href === "/ai-assistant" ? (
+                    <span className="inline-flex items-center gap-2">
+                      <PepitaAvatar size={28} decorative className="ring-1 ring-white/60" />
+                      {label}
+                    </span>
+                  ) : (
+                    label
+                  )}
                 </Link>
                 {href === "/products" && (
                   <div className="pl-4 pb-1 border-l border-white/10">
