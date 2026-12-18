@@ -64,6 +64,15 @@ const ABBREVIATIONS: RegExp[] = [
   // "U.S.": the inner dot always; the final dot unless it ends the sentence.
   /\bU\.(?=S\.)/g,
   /(?<=\bU\u0001S)\.(?=[,;:)]|\s+[a-z0-9(])/g,
+  // "A.G.E." (Revilab Anti-A.G.E.): the inner dots always; the final dot unless it ends the sentence.
+  /\bA\.(?=G\.E\.)/g,
+  /(?<=\bA\u0001G)\.(?=E\.)/g,
+  /(?<=\bA\u0001G\u0001E)\.(?=[,;:)]|\s+[a-z0-9(]|\s+Serum\b)/g,
+  // Decimal numbers ("0.3 mg").
+  /(?<=\d)\.(?=\d)/g,
+  // Dotted registration codes ("RU.77.99.11.003.R.001303.04.22").
+  /(?<=[A-Za-z])\.(?=\d)/g,
+  /(?<=\d)\.(?=[A-Za-z]\b)/g,
 ];
 
 /** Hides abbreviation periods so a sentence split can't break on them. */

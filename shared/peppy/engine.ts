@@ -27,6 +27,13 @@ import { getProductFacts } from "../product-facts.js";
 import { goldResponse, matchGold } from "./gold.js";
 import { isShippingQuestion, shippingAnswer } from "./shipping.js";
 import {
+  DIETARY_QUESTION,
+  REVILAB_DIETARY,
+  aaCodesIn,
+  aaDetail,
+  type AaComplex,
+} from "./revilab.js";
+import {
   bloodThinnerResponse,
   combinationResponse,
   diseaseResponse,
@@ -154,6 +161,12 @@ function topicScores(text: string): Topic[] {
     epitalon: 2,
     thymus: 1,
     men: 2,
+    // Specific Revilab questions (ML vs SL, women's/men's formulas, vegan/origin, AA codes)
+    // beat the general "What is Revilab?" overview, which matches any mention of Revilab.
+    "revilab-ml-sl": 4,
+    "revilab-sex-formulas": 4,
+    "revilab-origin": 4,
+    "revilab-aa-complexes": 4,
   };
   scored.sort(
     (a, b) =>
@@ -231,10 +244,14 @@ export function analyze(input: {
   // "How much does shipping cost to the UK?" is not treated as a follow-up to the
   // previous product or safety topic. "Do you ship it to the UK?" still refers back.
   const shippingNewSubject = isShippingQuestion(message) && !refersBack;
+  // A message that names a topic of its own ("revilab", "revilab preparations") is its own
+  // question even when it repeats the previous topic, unless it reads like a follow-up.
+  const namesOwnTopic = ownTopics.length > 0 && !detailReply && !refersBack;
   const newSubject =
     GREETING.test(message) ||
     shippingNewSubject ||
     introducesDifferentTopic ||
+    namesOwnTopic ||
     (ownTopics.length === 0 && !followUpLike);
   if (
     lastUser &&
@@ -842,6 +859,13 @@ export function composeFallback(
     };
   }
 
+  // 3a) A specific AA peptide-complex code ("What does AA-1 mean?", "What is AA-7?").
+  // Runs after shipping, emergencies and safety, so those guards still win.
+  const aaCodes = aaCodesIn(analysis.message);
+  if (aaCodes.length > 0 && analysis.mentioned.length === 0) {
+    return composeAaAnswer(analysis, aaCodes, used);
+  }
+
   // 3b) Pattern answers built from data (comparisons, combinations, schedules, "same as" questions).
   const pattern = patternAnswer(analysis);
   if (pattern) return { ...base(analysis), sections: [], topics: [], ...pattern, summary: pattern.summary ?? "" };
@@ -989,6 +1013,9 @@ function composeProductAnswer(
   const ingredients = product.ingredients.length
     ? product.ingredients.join(", ")
     : "";
+  const dietaryNote = DIETARY_QUESTION.test(analysis.message)
+    ? REVILAB_DIETARY[product.id]
+    : undefined;
   const what = ev
     ? `${product.name} is ${ev.lineage}.`
     : `${product.name}${product.summary ? ` — ${product.summary}` : " is in our catalog."}`;
@@ -998,6 +1025,8 @@ function composeProductAnswer(
       .filter(Boolean)
       .join("\n\n"),
   });
+  if (dietaryNote)
+    sections.push({ heading: "Vegan and animal origin", body: dietaryNote });
 
   const evidenceBody = ev
     ? `${ev.productNote}${ev.sourceIds.length ? " The studies below are about the ingredient or related preparations, not this exact product." : ""}`
@@ -1031,6 +1060,8 @@ function composeProductAnswer(
           : `Short answer: there's no published research on ${product.name} itself, so nobody can say how well it works${topic ? ` for ${toInlinePhrase(topic.label)}` : ""}. Below is what's in it and what's known in general.`
         : analysis.intent === "dosage"
           ? dosing!.text
+          : dietaryNote
+          ? product.name + ": " + dietaryNote
           : // v3: answer naturally, right away (no report-style opener).
             [
               what,
@@ -1071,6 +1102,38 @@ function composeProductAnswer(
       ? { product: product.name, dose: dosing.dose ?? verified(product.id, "labelDirections") ?? "", source: dosing.source ?? "Manufacturer label directions" }
       : undefined,
     topics: topic ? [topic.id] : [],
+  };
+}
+
+/** Answer about one or more AA-1..AA-17 codes from the verified Revilab glossary. */
+function composeAaAnswer(
+  analysis: Analysis,
+  codes: AaComplex[],
+  used: Set<string>
+): PeppyResponse {
+  const topic = TOPICS_BY_ID.get("revilab-aa-complexes");
+  const dietary = DIETARY_QUESTION.test(analysis.message);
+  const sections: AnswerSection[] = codes.map(a => ({
+    heading: a.code + ": " + a.tissue,
+    body: aaDetail(a),
+  }));
+  if (dietary) {
+    sections.push({
+      heading: "Vegan and animal origin",
+      body: "The AA-1 to AA-17 peptide complexes are synthesized short peptides, not extracts of animal organs. The finished Revilab products aren't vegan, though, because they contain animal-derived co-ingredients such as lactose, fish-oil omega-3s, gelatin or bee propolis, depending on the product.",
+    });
+  }
+  const ids = Array.from(new Set(codes.flatMap(a => a.sourceIds)));
+  return {
+    ...base(analysis),
+    summary: codes.map(aaDetail).join(" "),
+    sections: codes.length > 1 || dietary ? sections : sections.slice(0, 0),
+    research: pickSources(ids, [], 3),
+    evidenceNote: topic?.evidenceNote,
+    suggestions: ["What are the AA peptide complexes?", "What is Revilab?", "Is Revilab vegan?"].filter(
+      s => !used.has(normalizeForMatch(s))
+    ),
+    topics: ["revilab-aa-complexes"],
   };
 }
 
@@ -1169,8 +1232,9 @@ function patternAnswer(a: Analysis): Partial<PeppyResponse> | null {
 }
 
 function firstSentenceOf(text: string): string {
-  const m = text.replace(/\s+/g, " ").trim().match(/^.+?[.!?](?=\s|$)/);
-  return m ? m[0] : text.trim();
+  // sentenceChunks keeps abbreviations whole ("Anti-A.G.E.", "U.S.", "0.3 mg").
+  const t = text.replace(/\s+/g, " ").trim();
+  return sentenceChunks(t)[0] ?? t;
 }
 
 export { TOPICS_BY_ID };

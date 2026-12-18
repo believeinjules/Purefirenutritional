@@ -56,6 +56,22 @@ export function safeSummary(description: string): string {
   return clampText(sentences.slice(0, 2).join(" "), 260);
 }
 
+/**
+ * Pepita keeps up to 24 listed ingredients (Serum №5 lists 16; the old cap of 12 cut it short).
+ * For Revilab Anti-A.G.E., the unsourced manufacturer phrase "100x more effective than
+ * vitamin E" is dropped from the astaxanthin line (Research Director, Dec 17, 2026).
+ */
+const MAX_PEPITA_INGREDIENTS = 24;
+function pepitaIngredients(id: string, list: string[]): string[] {
+  const cleaned =
+    id === "revilab-anti-age"
+      ? list
+          .map(x => x.replace(/\s*\(\s*100\s*[x×]\s*more effective than vitamin E\s*\)/i, "").trim())
+          .filter(Boolean)
+      : list;
+  return cleaned.slice(0, MAX_PEPITA_INGREDIENTS);
+}
+
 function verifiedLabel(id: string): string | undefined {
   const v = verified(id, "labelDirections");
   return v ? plainAudience(v) : undefined;
@@ -95,7 +111,7 @@ export function toPeppyProduct(raw: RawCatalogProduct): PeppyProduct | null {
     image: typeof raw.image === "string" && raw.image ? raw.image : undefined,
     category: typeof raw.category === "string" ? raw.category : "",
     benefits: safeBenefits(stringList(raw.benefits)),
-    ingredients: stringList(raw.ingredients).slice(0, 12),
+    ingredients: pepitaIngredients(String(raw.id), stringList(raw.ingredients)),
     summary: safeSummary(
       typeof raw.description === "string" ? raw.description : ""
     ),
@@ -131,33 +147,98 @@ export function mergeCatalog(
   return buildCatalog(Array.from(byId.values()));
 }
 
-/** Catalog products whose name appears in the text ("Endoluten", "revilab ml 03"). */
+/**
+ * Normalize text for product-name matching: lower-case, "№"/"No."/"#" before a number become
+ * "no", dots and other punctuation become spaces ("Anti-A.G.E." → "anti a g e").
+ */
+function normalizeNameText(text: string): string {
+  // normalizeForMatch lower-cases before NFKD, and NFKD turns "№" into a capital "No",
+  // so replace the numero sign first and lower-case again afterwards.
+  return normalizeForMatch(text.replace(/№/g, " No. "))
+    .toLowerCase()
+    .replace(/№\s*(?=\d)/g, " no ")
+    .replace(/\bno\.\s*(?=\d)/g, " no ")
+    .replace(/#\s*(?=\d)/g, " no ")
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Extra spellings customers use for Revilab products, keyed by product id. */
+function revilabAliases(id: string): string[] {
+  const mlsl = id.match(/^revilab-(ml|sl)-(\d{1,2})$/);
+  if (mlsl) {
+    const line = mlsl[1];
+    const n = String(Number(mlsl[2]));
+    return [
+      line + " 0" + n,
+      line + "0" + n,
+      line + " " + n,
+      "revilab " + line + n,
+      "revilab " + line + " " + n,
+    ];
+  }
+  if (id === "revilab-anti-age-serum-5")
+    return [
+      "serum no 5",
+      "serum 5",
+      "serum no5",
+      "serum5",
+      "revilab serum 5",
+      "revilab serum no 5",
+      "anti a g e serum 5",
+      "anti a g e serum no 5",
+      "anti age serum 5",
+      "anti age serum no 5",
+      "antiage serum 5",
+      "evolution serum 5",
+      "evolution serum no 5",
+    ];
+  if (id === "revilab-anti-age") return ["anti a g e", "anti age", "antiage", "revilab anti age"];
+  if (id === "revilab-pro-elements") return ["pro elements"];
+  return [];
+}
+
+/** Catalog products whose name appears in the text ("Endoluten", "revilab ml 03", "ML 04", "Serum 5"). */
 export function findMentionedProducts(
   text: string,
   catalog: Map<string, PeppyProduct>
 ): PeppyProduct[] {
-  const t = ` ${normalizeForMatch(text).replace(/[^a-z0-9№ ]+/g, " ")} `;
+  const t = " " + normalizeNameText(text) + " ";
   const hits: { p: PeppyProduct; at: number; len: number }[] = [];
   for (const p of Array.from(catalog.values())) {
-    const name = normalizeForMatch(p.name)
-      .replace(/[^a-z0-9№ ]+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+    const name = normalizeNameText(p.name);
     const variants = new Set([
       name,
       name.replace(/\s+/g, ""),
-      p.id.replace(/-/g, " "),
+      normalizeNameText(p.id.replace(/-/g, " ")),
+      ...revilabAliases(p.id),
     ]);
     // Common alternate spellings
     if (p.id === "thyreogen") variants.add("tyreogen");
+    let best: { at: number; len: number } | null = null;
     for (const v of Array.from(variants)) {
       if (v.length < 4) continue;
-      const at = t.indexOf(` ${v} `);
-      if (at >= 0) {
-        hits.push({ p, at, len: v.length });
-        break;
+      let from = 0;
+      while (from < t.length) {
+        const at = t.indexOf(" " + v + " ", from);
+        if (at < 0) break;
+        const after = t.slice(at + v.length + 2);
+        // Plain "anti-AGE" means the oral Revilab Anti-A.G.E.; "anti-AGE serum" is Serum №5.
+        // "10 ml 4 times" is a volume, not Revilab ML 04.
+        const volume =
+          /^(?:ml|sl)\s?\d/.test(v) && /\d$/.test(t.slice(0, at).trimEnd());
+        if (volume) {
+          from = at + 1;
+          continue;
+        }
+        const serumInstead =
+          p.id === "revilab-anti-age" && /^(?:serum|facial serum)\b/.test(after);
+        if (!serumInstead && (!best || v.length > best.len)) best = { at, len: v.length };
+        from = at + 1;
       }
     }
+    if (best) hits.push({ p, at: best.at, len: best.len });
   }
   // Prefer longer (more specific) names, then order of appearance.
   hits.sort((a, b) => b.len - a.len || a.at - b.at);

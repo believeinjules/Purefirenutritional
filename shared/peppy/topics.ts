@@ -10,6 +10,7 @@
  *    formula, ML 03 is brain/retina) — the old keyword map got several of these wrong.
  */
 import type { AnswerSection, ProductFamily, SafetyNotice } from "./types.js";
+import { AA_CONFLICTS_NOTE, AA_GLOSSARY_LIST } from "./revilab.js";
 
 export interface TopicProduct {
   id: string;
@@ -1541,6 +1542,119 @@ export const TOPICS: Topic[] = [
       "What should a 50-year-old man take?",
     ],
   },
+  // ── Revilab line (Research Director verified pack, December 17, 2026) ──
+  {
+    id: "revilab-line",
+    label: "The Revilab line",
+    patterns: [
+      /\brevilab\b|\brevi lab\b/i,
+    ],
+    summary:
+      "Revilab is a line from the Peptides company in St. Petersburg, developed with the St. Petersburg Institute of Bioregulation and Gerontology; formulas mostly combine two to four synthesized AA complexes. We carry 22 Revilab products: ML 01–09, SL 01–10 drops, Revilab Anti-A.G.E., Revilab Pro Elements and Revilab Evolution Anti-A.G.E. Serum №5. No finished Revilab product has a PubMed-indexed study; research covers individual peptides or ingredients.",
+    sections: [
+      {
+        heading: "The Revilab sub-lines",
+        body: "- **Revilab ML 01–09:** oral formulas combining 3–4 synthesized AA peptides with omega-3s, vitamins, antioxidants or botanicals.\n- **Revilab SL 01–10:** 10 ml sublingual drops combining 2–4 synthesized AA peptides in a botanical, propolis and dihydroquercetin base.\n- **Revilab Anti-A.G.E.:** oral capsules with carnosine (AA-17), taurine, alpha-lipoic acid, astaxanthin and rosemary extract, formulated for antioxidant support.\n- **Revilab Pro Elements:** 90 dissolvable vanilla tablets with L-glycine, minerals and vitamins A, E, D3 and B6. It contains no peptides.\n- **Revilab Evolution Anti-A.G.E. Serum №5:** a topical cosmetic facial serum with AA-1, cosmetic peptides, plant oils, liposomal vitamin C and hyaluronic acid, formulated to help skin look smoother, firmer and more hydrated.",
+      },
+      {
+        heading: "How Revilab differs from Cytomax and Cytogen",
+        body: "Cytomax products are natural polypeptide extracts from animal tissue, and Cytogen products are single synthesized short peptides, each focused on one tissue. Revilab ML and SL bundle two to four synthesized tissue peptides into one multi-system formula. They are chemically different preparations and haven't been shown to be equivalent.",
+      },
+    ],
+    sourceIds: ["pmid:34834147", "pmid:36979488"],
+    evidenceNote:
+      "No finished Revilab product is indexed in PubMed; published research covers individual short peptides or single ingredients, mostly in cells and animals.",
+    products: [],
+    productPolicy: "never",
+    followUps: [],
+    suggestions: [
+      "What is Revilab ML vs SL?",
+      "What are the AA peptide complexes?",
+      "Is Revilab vegan?",
+    ],
+  },
+  {
+    id: "revilab-ml-sl",
+    label: "Revilab ML vs Revilab SL",
+    patterns: [
+      /\bml\b.{0,30}\b(?:vs\.?|versus|or|and|difference\w*|compare\w*)\b.{0,20}\bsl\b|\bsl\b.{0,30}\b(?:vs\.?|versus|or|and|difference\w*|compare\w*)\b.{0,20}\bml\b|\b(?:difference between|compare)\b.{0,20}\b(?:ml|sl)\b.{0,20}\b(?:ml|sl)\b/i,
+    ],
+    summary:
+      "Revilab ML and Revilab SL use the same kind of synthesized AA short peptides but differ in form. ML 01–09 are oral capsules pairing 3–4 AA peptides with omega-3s, vitamins or botanicals (manufacturer course: 1 capsule daily for 4–6 weeks). SL 01–10 are sublingual drops pairing 2–4 AA peptides in a botanical, propolis and dihydroquercetin base (5–10 drops twice a day for 1 month).",
+    sections: [
+      {
+        heading: "Other differences",
+        body: "ML capsules contain lactose and omega-3s (labelled as from fish oil on several ML formulas). SL drops contain bee propolis and licorice, but no gelatin, lactose or fish oil. The manufacturer says the drops are absorbed faster under the tongue, but no PubMed-indexed human study compares Revilab SL with Revilab ML.",
+      },
+    ],
+    sourceIds: ["pmid:36979488"],
+    evidenceNote:
+      "Neither finished line has PubMed-indexed trials; sublingual absorption claims come from the manufacturer.",
+    products: [],
+    productPolicy: "never",
+    followUps: [],
+    suggestions: ["What is Revilab?", "What are the AA peptide complexes?"],
+  },
+  {
+    id: "revilab-sex-formulas",
+    label: "Revilab formulas for women and men",
+    patterns: [
+      /\brevilab\b.{0,40}\b(women|woman|female|ladies|men|man|male|guys?)\b|\b(women|woman|female|ladies|men|man|male|guys?)\b.{0,40}\brevilab\b/i,
+    ],
+    summary:
+      "The manufacturer positions four Revilab formulas by sex: for women, Revilab ML 08 and Revilab SL 10, combining pineal (AA-1), vascular wall (AA-7) and bladder (AA-13) peptides, plus cartilage (AA-9) in ML 08. For men, Revilab ML 07 and Revilab SL 09 include testicular (AA-12) and bladder (AA-13) peptides, and SL 09 also has prostate (AA-16). Other ML and SL formulas aren't positioned by sex.",
+    sections: [
+      {
+        heading: "What the research says",
+        body: "None of these finished formulas has a PubMed-indexed trial; research on their peptides is cell and animal work. These are manufacturer positionings, not proven differences in results.",
+      },
+    ],
+    sourceIds: ["pmid:19024016", "pmid:29124531"],
+    products: [],
+    productPolicy: "never",
+    followUps: [],
+    suggestions: ["What is Revilab ML vs SL?", "What is Revilab?"],
+  },
+  {
+    id: "revilab-origin",
+    label: "Revilab: vegan and animal origin",
+    patterns: [
+      /\brevilab\b.{0,60}\b(vegan|vegetarian|animal|gelatin|gelatine|lactose|dairy|fish|propolis|synthetic|synthesized|natural)\b|\b(vegan|vegetarian|animal[- ]derived|animal[- ]based)\b.{0,60}\brevilab\b|\baa[- ]?(?:[1-9]|1[0-7])\b.{0,40}\b(vegan|animal|synthetic|synthesized|natural)\b/i,
+    ],
+    summary:
+      "The AA-1 to AA-17 peptide complexes in Revilab are synthesized short peptides of 2–7 amino acids, not extracts of animal organs, unlike the Cytomax products, which are natural animal-tissue extracts. The finished Revilab products aren't vegan, though, because they contain animal-derived co-ingredients or capsule shells.",
+    sections: [
+      {
+        heading: "By product",
+        body: "- **Revilab ML 01–09:** contain lactose (from milk) and omega-3s (labelled as from fish oil on several ML formulas); ML 09 also has chondroitin sulfate, whose animal source isn't stated. Current EU specs use a plant-based HPMC capsule shell, but some older batches used gelatin.\n- **Revilab SL 01–10:** contain bee propolis, but no gelatin, lactose or fish oil.\n- **Revilab Anti-A.G.E.:** gelatin capsule shell and lactose.\n- **Revilab Pro Elements:** no peptides, gelatin, lactose or animal tissue, but its vitamin D3 isn't certified vegan (D3 is typically made from lanolin).\n- **Revilab Evolution Anti-A.G.E. Serum №5:** synthesized AA-1 with plant oils and extracts; a formal vegan certification hasn't been confirmed.",
+      },
+    ],
+    sourceIds: [],
+    products: [],
+    productPolicy: "never",
+    followUps: [],
+    suggestions: ["What is Revilab?", "What are the AA peptide complexes?"],
+  },
+  {
+    id: "revilab-aa-complexes",
+    label: "Revilab AA peptide complexes",
+    patterns: [
+      /\baa[\s-]?0?(?:[1-9]|1[0-7])\b|\baa[\s-]?(?:peptide|complex|code)\w*|\baa (?:series|complexes|codes|peptides)\b/i,
+    ],
+    summary:
+      "The AA codes (AA-1 to AA-17) are the manufacturer's names for the synthesized short-peptide complexes used in Revilab formulas. Each code is one short peptide of 2–7 amino acids, associated by the manufacturer with a body tissue, for example AA-1 with the pineal gland and AA-7 with the vascular wall. Ask about a specific code, like \"What is AA-7?\", for its sequence.",
+    sections: [
+      { heading: "AA-1 to AA-17", body: AA_GLOSSARY_LIST },
+      { heading: "Label conflicts still unconfirmed", body: AA_CONFLICTS_NOTE },
+    ],
+    sourceIds: ["pmid:34834147"],
+    evidenceNote:
+      "Research on these sequences is mainly cell and animal work on the peptides themselves, not on finished Revilab products.",
+    products: [],
+    productPolicy: "never",
+    followUps: [],
+    suggestions: ["What is AA-1?", "What is Revilab?"],
+  },
 ];
 
 export const TOPICS_BY_ID = new Map(TOPICS.map(t => [t.id, t]));
@@ -1669,5 +1783,161 @@ export const PRODUCT_EVIDENCE: Record<
     sourceIds: ["pmid:33742704", "pmid:30368550"],
     productNote:
       "The IPH peptide complex has no independent published trials; the research is on collagen in general.",
+  },
+
+  // Revilab line: Research Director verified pack, December 17, 2026.
+  "revilab-ml-01": {
+    lineage:
+      "a multi-peptide oral formula combining synthesized pineal (AA-1, AEDG), B-cell immune (AA-3, KE), and liver (AA-10, EDL) short peptides with resveratrol, choline, omega-3, and vitamins E, A, and C",
+    sourceIds: ["pmid:34834147", "pmid:29124531", "pmid:32399807", "pmid:26515176", "pmid:42891800"],
+    productNote:
+      "Revilab ML 01 as a finished formula has no PubMed-indexed trials; related peptide studies are cell and animal work, and resveratrol/vitamin studies test individual nutrients.",
+  },
+  "revilab-ml-02": {
+    lineage:
+      "a multi-peptide oral formula combining synthesized T-cell immune (AA-2, EDP), B-cell immune (AA-3, KE), bone marrow (AA-4, SAEEKEA), and liver (AA-10, EDL) short peptides with omega-3 and vitamins E, B6, and folate (B9)",
+    sourceIds: ["pmid:34834147", "pmid:35408963", "pmid:28976144", "pmid:26515176"],
+    productNote:
+      "Revilab ML 02 as a finished formula has no PubMed-indexed trials; AA-4 has no PubMed-indexed studies, and AA-2/AA-3/AA-10 evidence is cell and animal work.",
+  },
+  "revilab-ml-03": {
+    lineage:
+      "a multi-peptide oral formula combining synthesized brain (AA-5, EDR), retina (AA-6, KE), and vascular wall (AA-7, KED) short peptides with astaxanthin, marigold lutein/zeaxanthin, choline, omega-3, and vitamins B1, B2, and B6",
+    sourceIds: ["pmid:21978084", "pmid:39518916", "pmid:30859383", "pmid:36611900", "pmid:23644932", "pmid:41596351"],
+    productNote:
+      "Revilab ML 03 as a finished formula has no PubMed-indexed trials; brain/retina/vascular peptide studies are cell and animal work, while lutein/zeaxanthin trials tested standalone eye formulas.",
+  },
+  "revilab-ml-04": {
+    lineage:
+      "a multi-peptide oral formula combining synthesized pineal (AA-1, AEDG), vascular wall (AA-7, KED), and cardiac muscle (AA-8, AEDR) short peptides with resveratrol, rutin, omega-3, and niacin (vitamin PP)",
+    sourceIds: ["pmid:29124531", "pmid:36611900", "pmid:20210190", "pmid:42891800"],
+    productNote:
+      "Revilab ML 04 as a finished formula has no PubMed-indexed trials; vascular and cardiac peptide research is cell and animal work, and resveratrol studies test standalone doses.",
+  },
+  "revilab-ml-05": {
+    lineage:
+      "a multi-peptide oral formula combining synthesized T-cell immune (AA-2, EDP), bronchial (AA-14, AEDL), and lung/stomach-wall (AA-15, EDG) short peptides with omega-3, vitamins E and A, and licorice root extract",
+    sourceIds: ["pmid:35408963", "pmid:21240358", "pmid:22808515", "pmid:22803085", "pmid:42292819"],
+    productNote:
+      "Revilab ML 05 as a finished formula has no PubMed-indexed trials; bronchial, lung, and thymic peptide studies are cell and animal work.",
+  },
+  "revilab-ml-06": {
+    lineage:
+      "a multi-peptide oral formula combining synthesized liver (AA-10, EDL), pancreas (AA-11, KEDW), and lung/stomach-wall (AA-15, EDG) short peptides with omega-3 and licorice, artichoke, plantain, and wild strawberry leaf extracts",
+    sourceIds: ["pmid:26515176", "pmid:27909961", "pmid:34834147", "pmid:42292819"],
+    productNote:
+      "Revilab ML 06 as a finished formula has no PubMed-indexed trials; liver, pancreatic, and mucosal peptide studies are cell and animal work.",
+  },
+  "revilab-ml-07": {
+    lineage:
+      "a multi-peptide oral formula for men combining synthesized pineal (AA-1, AEDG), vascular wall (AA-7, KED), testicular (AA-12, KEDG), and bladder (AA-13, ED) short peptides with L-arginine, L-carnitine, omega-3, and zinc citrate",
+    sourceIds: ["pmid:29124531", "pmid:36611900", "pmid:19024016", "pmid:34834147"],
+    productNote:
+      "Revilab ML 07 as a finished formula has no PubMed-indexed trials; AA-12/AA-13 peptide research is limited to cell and animal work, while zinc and L-carnitine have general nutritional roles.",
+  },
+  "revilab-ml-08": {
+    lineage:
+      "a multi-peptide oral formula for women combining synthesized pineal (AA-1, AEDG), vascular wall (AA-7, KED), cartilage (AA-9, AED), and bladder (AA-13, ED) short peptides with resveratrol, L-arginine, and omega-3",
+    sourceIds: ["pmid:29124531", "pmid:36611900", "pmid:32399807", "pmid:18306703", "pmid:42891800"],
+    productNote:
+      "Revilab ML 08 as a finished formula has no PubMed-indexed trials; pineal, vascular, cartilage, and bladder peptide evidence is cell and animal work.",
+  },
+  "revilab-ml-09": {
+    lineage:
+      "a multi-peptide oral formula combining synthesized B-cell immune (AA-3, KE), vascular wall (AA-7, KED), and cartilage (AA-9, AED) short peptides with chondroitin sulfate, omega-3, barley-sprout SOD, catalase, and carnosine",
+    sourceIds: ["pmid:32399807", "pmid:18306703", "pmid:36611900", "pmid:39153379", "pmid:35588467"],
+    productNote:
+      "Revilab ML 09 as a finished formula has no PubMed-indexed trials; cartilage and vascular peptide evidence is cell and animal work, while chondroitin trials test standalone doses.",
+  },
+  "revilab-sl-01": {
+    lineage:
+      "a sublingual liquid formula combining synthesized vascular wall (AA-7, KED) and cardiac muscle (AA-8, AEDR) short peptides in a botanical, propolis, and dihydroquercetin base",
+    sourceIds: ["pmid:36611900", "pmid:20210190", "pmid:36979488", "pmid:41958938", "pmid:42292819"],
+    productNote:
+      "Revilab SL 01 as a finished formula has no PubMed-indexed trials, and sublingual bioavailability of the finished drops is manufacturer-claimed rather than clinically verified; KED and AEDR evidence is cell and animal work.",
+  },
+  "revilab-sl-02": {
+    lineage:
+      "a sublingual liquid formula combining synthesized brain (AA-5, EDR), retina (AA-6, KE), and vascular wall (AA-7, KED) short peptides in a botanical, propolis, and dihydroquercetin base",
+    sourceIds: ["pmid:21978084", "pmid:39518916", "pmid:30859383", "pmid:36611900", "pmid:41958938"],
+    productNote:
+      "Revilab SL 02 as a finished formula has no PubMed-indexed trials; brain, retinal, and vascular peptide evidence is cell and animal work.",
+  },
+  "revilab-sl-03": {
+    lineage:
+      "a sublingual liquid formula combining synthesized pineal (AA-1), T-cell immune (AA-2, EDP), and B-cell immune (AA-3, KE) short peptides in a botanical, propolis, and dihydroquercetin base",
+    sourceIds: ["pmid:29124531", "pmid:35408963", "pmid:28976144", "pmid:34834147", "pmid:41958938"],
+    productNote:
+      "Revilab SL 03 as a finished formula has no PubMed-indexed trials; pineal and immune peptide studies are cell and animal work. Note: EU web page prints a likely typo for AA-1 (lysine instead of glycine).",
+  },
+  "revilab-sl-04": {
+    lineage:
+      "a sublingual liquid formula combining synthesized B-cell immune (AA-3, KE), cartilage (AA-9, AED), and muscle/carnosine (AA-17, beta-alanyl-L-histidine) short peptides in a botanical, propolis, and dihydroquercetin base",
+    sourceIds: ["pmid:32399807", "pmid:18306703", "pmid:39153379", "pmid:34834147", "pmid:41958938"],
+    productNote:
+      "Revilab SL 04 as a finished formula has no PubMed-indexed trials; cartilage and immune peptide evidence is cell and animal work, and AA-17 is confirmed as carnosine (beta-alanyl-L-histidine).",
+  },
+  "revilab-sl-05": {
+    lineage:
+      "a sublingual liquid formula combining synthesized liver (AA-10, EDL), pancreas (AA-11, KEDW), and lung/stomach-wall (AA-15, EDG) short peptides in a botanical, propolis, and dihydroquercetin base",
+    sourceIds: ["pmid:26515176", "pmid:27909961", "pmid:34834147", "pmid:41958938", "pmid:42292819"],
+    productNote:
+      "Revilab SL 05 as a finished formula has no PubMed-indexed trials; liver, pancreatic, and mucosal peptide research is cell and animal work.",
+  },
+  "revilab-sl-06": {
+    lineage:
+      "a sublingual liquid formula combining synthesized B-cell immune (AA-3, KE), bronchial (AA-14, AEDL), and lung/stomach-wall (AA-15, EDG) short peptides in a botanical, propolis, and dihydroquercetin base",
+    sourceIds: ["pmid:35408963", "pmid:21240358", "pmid:22808515", "pmid:22803085", "pmid:41958938"],
+    productNote:
+      "Revilab SL 06 as a finished formula has no PubMed-indexed trials; bronchial, lung, and immune peptide studies are cell and animal work.",
+  },
+  "revilab-sl-07": {
+    lineage:
+      "a sublingual liquid formula combining synthesized B-cell immune (AA-3), bone marrow (AA-4, SAEEKEA), and vascular wall (AA-7, KED) short peptides with folate (calcium L-methylfolate), vitamin B12 (cyanocobalamin), and a botanical/propolis/dihydroquercetin base",
+    sourceIds: ["pmid:36611900", "pmid:35408963", "pmid:34834147", "pmid:41958938"],
+    productNote:
+      "Revilab SL 07 as a finished formula has no PubMed-indexed trials; AA-4 has no PubMed-indexed studies and AA-3/AA-7 evidence is cell work, while folate (B9) and B12 have established roles in normal blood cell formation.",
+  },
+  "revilab-sl-08": {
+    lineage:
+      "a sublingual liquid formula combining synthesized T-cell immune (AA-2, EDP), vascular wall (AA-7, KED), and urinary bladder (AA-13, ED) short peptides in a botanical, propolis, and dihydroquercetin base",
+    sourceIds: ["pmid:35408963", "pmid:36611900", "pmid:34834147", "pmid:41958938"],
+    productNote:
+      "Revilab SL 08 as a finished formula has no PubMed-indexed trials; immune, vascular, and bladder peptide evidence is cell and animal work.",
+  },
+  "revilab-sl-09": {
+    lineage:
+      "a sublingual liquid formula for men combining synthesized pineal (AA-1), testicular (AA-12, KEDG), urinary bladder (AA-13, ED), and prostate (AA-16, KEDP) short peptides in a botanical, propolis, and dihydroquercetin base",
+    sourceIds: ["pmid:29124531", "pmid:19024016", "pmid:15085253", "pmid:36979488", "pmid:41958938"],
+    productNote:
+      "Revilab SL 09 as a finished formula has no PubMed-indexed trials; pineal, testicular, bladder, and prostate peptide studies are cell and animal work.",
+  },
+  "revilab-sl-10": {
+    lineage:
+      "a sublingual liquid formula for women combining synthesized pineal (AA-1), vascular wall (AA-7, KED), and urinary bladder (AA-13, ED) short peptides in a botanical, propolis, and dihydroquercetin base",
+    sourceIds: ["pmid:29124531", "pmid:36611900", "pmid:34834147", "pmid:41958938"],
+    productNote:
+      "Revilab SL 10 as a finished formula has no PubMed-indexed trials; pineal, vascular, and bladder peptide studies are cell and animal work. Note: EU web page prints a likely typo for AA-1 (lysine instead of glycine).",
+  },
+  "revilab-anti-age": {
+    lineage:
+      "an oral antioxidant and anti-glycation capsule formula combining carnosine (dipeptide AA-17, beta-alanyl-L-histidine), taurine, alpha-lipoic acid, Haematococcus pluvialis astaxanthin, and rosemary extract",
+    sourceIds: ["pmid:39153379", "pmid:41596351", "pmid:10775364", "pmid:42821252", "pmid:42313687"],
+    productNote:
+      "Revilab Anti-A.G.E. as a finished formula has no PubMed-indexed trials; the astaxanthin amount per capsule (at most 0.3 mg) is well below the doses used in typical human astaxanthin trials, and the manufacturer's comparison with vitamin E comes from a test-tube antioxidant assay, not human trials.",
+  },
+  "revilab-pro-elements": {
+    lineage:
+      "a non-peptide dissolvable tablet formula providing L-glycine, calcium/magnesium/zinc citrates, trace minerals (iron, copper, manganese, selenium, iodine, chromium), and vitamins A, E, D3 (140 IU/tablet), and B6",
+    sourceIds: ["pmid:42687500", "pmid:40527450"],
+    productNote:
+      "Revilab Pro Elements contains no peptides and has no PubMed-indexed finished-product trials; it is a glycine, vitamin, and mineral supplement verified under Russian SGR RU.77.99.11.003.R.001303.04.22. The registration certificate's directions: adults take 1 tablet 2–3 times daily immediately after meals, held in the mouth until completely dissolved, for 1 month.",
+  },
+  "revilab-anti-age-serum-5": {
+    lineage:
+      "a topical cosmetic anti-aging facial serum combining synthesized pineal peptide complex AA-1 with cosmetic peptides (Leuphasyl/pentapeptide-18, SYN-COLL/palmitoyl tripeptide-5), botanical actives (Prodizia, Moist 24, Filmexel, Neodermyl), plant oils, liposomal vitamin C, vitamins A/E, and low-molecular-weight hyaluronic acid",
+    sourceIds: ["pmid:39858482", "pmid:42943243", "pmid:41722287", "pmid:29124531"],
+    productNote:
+      "Revilab Evolution Anti-A.G.E. Serum №5 is a cosmetic skincare product with no PubMed-indexed clinical trials on the finished serum; evidence for trademarked cosmetic complexes (Prodizia, Leuphasyl, SYN-COLL, Moist 24, Neodermyl, Filmexel) is primarily supplier in vitro data and small cosmetic panels.",
   },
 };
