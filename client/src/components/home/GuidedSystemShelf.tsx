@@ -24,6 +24,8 @@ export type GuidedCategory = {
   productIds: readonly [string, string, string];
   href: string;
   cta: string;
+  /** Shows a discreet "NEW" micro-pill beside the tab label. */
+  isNew?: boolean;
 };
 
 /** Discreet class label derived from the product's collection tag. */
@@ -44,7 +46,9 @@ const FORMULA_LINE: Readonly<Record<string, string>> = {
   pinealon: "Synthesized Brain Peptide",
   gotratix: "Natural Muscle Peptide Bioregulator",
   chelohart: "Natural Heart Peptide Bioregulator",
-  "revilab-ml-04": "Multi-Peptide Cardiovascular Formula",
+  "revilab-ml-01": "Neuroendocrine, Immune & Liver Formula",
+  "revilab-ml-03": "Nervous System, Retina & Vascular Formula",
+  "revilab-ml-04": "Cardiovascular Multi-Peptide Formula",
   endoluten: "Natural Pineal Peptide Bioregulator",
   "revilab-anti-age": "Antioxidant Nutritional Formula",
   "gpl-man": "Multi-Peptide Formula for Men",
@@ -53,6 +57,20 @@ const FORMULA_LINE: Readonly<Record<string, string>> = {
   svetinorm: "Natural Liver Peptide Bioregulator",
   thyreogen: "Natural Thyroid Peptide Bioregulator",
   pielotax: "Natural Kidney Peptide Bioregulator",
+  sigumir: "Natural Cartilage & Bone Peptide Bioregulator",
+  "revilab-pro-elements": "Amino Acids, Vitamins & Minerals Formula",
+  suprefort: "Natural Pancreas Peptide Bioregulator",
+};
+
+/**
+ * Pack size for single-format products that have no size variants, taken from the
+ * manufacturer formulation in shared/product-facts.json ("30 caps"). Variant
+ * products use packageCountLabel (e.g. "20 or 60 Capsules").
+ */
+const PACK_COUNT_LABEL: Readonly<Record<string, string>> = {
+  "revilab-ml-01": "30 Capsules",
+  "revilab-ml-03": "30 Capsules",
+  "revilab-ml-04": "30 Capsules",
 };
 
 /** Transparent cutout PNGs for shelf products whose catalog photo has a non-white backdrop. */
@@ -60,7 +78,20 @@ const SHELF_IMAGE_OVERRIDE: Readonly<Record<string, string>> = {
   "prime-peptide-brain": "/images/shelf/prime-peptide-brain.png",
   endoluten: "/images/shelf/endoluten.png",
   pielotax: "/images/shelf/pielotax.png",
+  // White-background photos with large empty margins, trimmed so the pack matches the Cytomax boxes' scale.
+  "revilab-ml-01": "/images/shelf/revilab-ml-01.png",
+  "revilab-ml-03": "/images/shelf/revilab-ml-03.png",
+  "revilab-ml-04": "/images/shelf/revilab-ml-04.png",
+  "revilab-pro-elements": "/images/shelf/revilab-pro-elements.png",
 };
+
+/** Shelf copies that keep a white background, so they still use multiply blending. */
+const SHELF_WHITE_BG: ReadonlySet<string> = new Set([
+  "revilab-ml-01",
+  "revilab-ml-03",
+  "revilab-ml-04",
+  "revilab-pro-elements",
+]);
 
 export function formulaLine(product: Pick<Product, "id" | "category">): string {
   return FORMULA_LINE[product.id] ?? product.category;
@@ -146,7 +177,17 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
               }
               style={{ fontFamily: "'Inter', 'Inter Fallback', sans-serif" }}
             >
-              {c.title}
+              <span className="inline-flex items-center justify-center gap-1.5">
+                {c.title}
+                {c.isNew ? (
+                  <span
+                    className="rounded-full border border-[#E8622A]/30 bg-[#E8622A]/[0.07] px-1.5 py-px text-[9px] font-semibold uppercase leading-[1.4] tracking-[0.14em] text-[#C2501F]"
+                    data-testid="guided-shelf-new"
+                  >
+                    New
+                  </span>
+                ) : null}
+              </span>
             </button>
           );
         })}
@@ -154,31 +195,31 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
 
       {/* Active category panel */}
       <div role="tabpanel" id={panelId} aria-labelledby={tabId(active.id)} tabIndex={0} className="focus:outline-none">
-        <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-gray-500 md:text-base">
+        <p className="mx-auto mt-5 max-w-2xl text-center text-sm leading-relaxed text-gray-500">
           {active.description}
         </p>
 
-        <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6" aria-label={active.title + " featured formulas"}>
+        <ul className="mx-auto mt-6 grid max-w-4xl grid-cols-1 gap-3 md:grid-cols-3 md:gap-5" aria-label={active.title + " featured formulas"}>
           {shelf.map((product) => {
             const href = "/products/" + product.id;
             const badge = classificationLabel(product.id);
-            const count = packageCountLabel(product);
+            const count = packageCountLabel(product) ?? PACK_COUNT_LABEL[product.id];
             const line = formulaLine(product);
             const cutoutSrc = SHELF_IMAGE_OVERRIDE[product.id];
             const imageSrc = cutoutSrc ?? product.image;
             return (
               <li
                 key={product.id}
-                className="flex items-stretch gap-4 rounded-2xl border border-gray-100 bg-white p-3 md:flex-col md:gap-0 md:p-0 md:overflow-hidden"
+                className="flex items-stretch gap-3 rounded-2xl border border-gray-100 bg-white p-2.5 md:flex-col md:gap-0 md:p-0 md:overflow-hidden"
                 data-testid="guided-shelf-card"
               >
                 <Link
                   href={href}
                   aria-label={"View " + product.name}
-                  className="relative block w-[112px] flex-shrink-0 self-stretch overflow-hidden rounded-xl md:w-auto md:rounded-none focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+                  className="relative block w-[84px] flex-shrink-0 self-stretch overflow-hidden rounded-xl md:w-auto md:rounded-none focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
                   style={{ backgroundColor: "#F7F5F1" }}
                 >
-                  <span className="block aspect-square w-full md:aspect-[4/3]">
+                  <span className="block aspect-square w-full md:aspect-auto md:h-40">
                     {imageSrc ? (
                       <img
                         {...(cutoutSrc
@@ -189,14 +230,14 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
                         height={400}
                         loading="lazy"
                         decoding="async"
-                        className="absolute inset-0 h-full w-full object-contain p-3 md:p-5"
-                        style={cutoutSrc ? undefined : { mixBlendMode: "multiply" }}
+                        className="absolute inset-0 h-full w-full object-contain p-2 md:p-4"
+                        style={cutoutSrc && !SHELF_WHITE_BG.has(product.id) ? undefined : { mixBlendMode: "multiply" }}
                       />
                     ) : null}
                   </span>
                   {badge ? (
                     <span
-                      className="hidden md:inline-block absolute left-3 top-3 rounded-full border border-stone-200 bg-white/85 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-stone-600"
+                      className="hidden md:inline-block absolute left-2.5 top-2.5 rounded-full border border-stone-200 bg-white/85 px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.12em] text-stone-600"
                       data-testid="guided-shelf-badge"
                     >
                       {badge}
@@ -204,18 +245,18 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
                   ) : null}
                 </Link>
 
-                <div className="flex min-w-0 flex-1 flex-col justify-center py-1 md:p-5">
+                <div className="flex min-w-0 flex-1 flex-col justify-center py-0.5 md:p-4">
                   {badge ? (
-                    <span className="mb-1 inline-block w-fit rounded-full border border-stone-200 bg-[#F7F5F1] px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.1em] text-stone-600 md:hidden">
+                    <span className="mb-1 inline-block w-fit rounded-full border border-stone-200 bg-[#F7F5F1] px-1.5 py-px text-[9px] font-medium uppercase tracking-[0.1em] text-stone-600 md:hidden">
                       {badge}
                     </span>
                   ) : null}
                   <Link href={href} className="block focus:outline-none focus-visible:underline">
-                    <h3 className="text-xl font-semibold leading-tight text-gray-900 transition-colors hover:text-orange-600 md:text-2xl">
+                    <h3 className="text-[17px] font-semibold leading-tight text-gray-900 transition-colors hover:text-orange-600 md:text-lg">
                       {product.name}
                     </h3>
                   </Link>
-                  <p className="mt-1 text-xs leading-snug text-gray-500 md:text-sm">
+                  <p className="mt-1 text-xs leading-snug text-gray-500">
                     {line}
                     {count ? (
                       <>
@@ -224,13 +265,13 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
                       </>
                     ) : null}
                   </p>
-                  <div className="mt-3 flex items-baseline justify-between gap-3">
-                    <span className="text-base font-semibold text-gray-900" data-testid="guided-shelf-price">
+                  <div className="mt-2 flex items-baseline justify-between gap-3">
+                    <span className="text-sm font-semibold text-gray-900" data-testid="guided-shelf-price">
                       {formatUSD(product.priceUSD)}
                     </span>
                     <Link
                       href={href}
-                      className="text-xs font-medium text-gray-600 underline-offset-4 transition-colors hover:text-orange-600 hover:underline md:text-sm"
+                      className="text-xs font-medium text-gray-600 underline-offset-4 transition-colors hover:text-orange-600 hover:underline"
                       aria-label={"View formula: " + product.name}
                     >
                       View Formula →
@@ -242,7 +283,7 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
           })}
         </ul>
 
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-8">
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-8">
           <Link href={active.href}>
             <button
               type="button"

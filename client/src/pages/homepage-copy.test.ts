@@ -89,8 +89,9 @@ describe("homepage and footer system destinations (Julia, 2026-11-28)", () => {
   });
 
   it("homepage system-card CTAs for Brain, Recovery and Organ use the shop-by-system filters", () => {
-    expect(index).toContain('href: "/products?system=brain"');
-    expect(index).toContain('cta: "Explore Cognitive Support"');
+    // Dec 19, 2026 (Julia): the Brain tab became the Multi-System Series (Revilab) tab.
+    expect(index).toContain('href: "/products/collection/revilab"');
+    expect(index).toContain('cta: "Explore Revilab Series"');
     expect(index).toContain('href: "/products?system=recovery"');
     expect(index).toContain('cta: "Explore Recovery Tools"');
     expect(index).toContain('href: "/products?system=organ"');

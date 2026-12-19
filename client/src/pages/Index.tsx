@@ -26,20 +26,21 @@ import { AUTHORIZED_RETAILER_CREDENTIAL, AUTHORIZED_RETAILER_PATH } from "@/data
 
 const wellnessCategories: GuidedCategory[] = [
   {
-    title: "Brain & Cognitive Vitality",
+    title: "Multi-System Series",
+    isNew: true,
     description:
-      "The brain is the body's most adaptive organ — constantly rewiring, responding, and recovering. These formulas support memory, focus, neuroplasticity, and mental clarity across every stage of life.",
-    id: "brain",
-    productIds: ["prime-peptide-brain", "cerluten", "pinealon"],
-    href: "/products?system=brain",
-    cta: "Explore Cognitive Support",
+      "All-in-one oral formulas pairing 3–4 synthesized short peptides with targeted nutrients in a single daily capsule — designed for convenient multi-system support.",
+    id: "multi-system",
+    productIds: ["revilab-ml-01", "revilab-ml-03", "revilab-ml-04"],
+    href: "/products/collection/revilab",
+    cta: "Explore Revilab Series",
   },
   {
     title: "Recovery & Resilience",
     description:
       "Resilience is not the absence of stress — it's the capacity to return to balance. These products support the body's natural recovery systems: muscle, cardiovascular, immune, and nervous system.",
     id: "recovery",
-    productIds: ["gotratix", "chelohart", "revilab-ml-04"],
+    productIds: ["gotratix", "chelohart", "sigumir"],
     href: "/products?system=recovery",
     cta: "Explore Recovery Tools",
   },
@@ -48,7 +49,7 @@ const wellnessCategories: GuidedCategory[] = [
     description:
       "Aging is a process — not a destination. Evidence-informed approaches to cellular health, antioxidant defense, and metabolic balance can meaningfully support how we age from the inside out.",
     id: "longevity",
-    productIds: ["endoluten", "revilab-anti-age", "gpl-man"],
+    productIds: ["endoluten", "revilab-anti-age", "revilab-pro-elements"],
     href: "/products?system=longevity",
     cta: "Explore Longevity",
   },
@@ -57,7 +58,7 @@ const wellnessCategories: GuidedCategory[] = [
     description:
       "Every system in the body depends on the health of its underlying organs. Targeted peptide bioregulators work at the cellular level to support the liver, kidneys, thyroid, immune system, and more.",
     id: "organ",
-    productIds: ["vladonix", "svetinorm", "pielotax"],
+    productIds: ["suprefort", "svetinorm", "pielotax"],
     href: "/products?system=organ",
     cta: "Explore Foundational Support",
   },
