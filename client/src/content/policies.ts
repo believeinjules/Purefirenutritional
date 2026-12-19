@@ -91,7 +91,7 @@ const privacy: Policy = {
             "Account details: your full name, email address, birthday and a password when you create an account. Passwords are handled by Google Firebase Authentication. We never see or store your password.",
             "Order details: your name, email address, shipping address and billing address, entered on our secure checkout page hosted by Stripe. Card details go directly to Stripe. We do not receive or store your full card number.",
             "Mailing list: your email address when you subscribe to our newsletter.",
-            "Wishlist: the products you save, and whether you would like to hear about sales or restocks of those products.",
+            "Wishlist: the products you save. Your wishlist is stored in your browser on your device.",
             "Reviews: if you send us a review and give us permission to publish it, we keep your first name, last initial, star rating, review text and whether you bought the product from us.",
             "Messages: anything you send us by email, such as a question about an order.",
             "Pepita AI Concierge: the questions you type into Pepita AI Concierge, which it uses to suggest products. Please do not enter personal health details you would not want stored.",
@@ -105,7 +105,7 @@ const privacy: Policy = {
         {
           list: [
             "Analytics: we use Google Analytics to understand how visitors use the site, for example which pages are viewed and how visitors found us. Google Analytics uses cookies and receives information such as your IP address, device and browser type, and the pages you visit.",
-            "Browser storage: your cart, your wishlist (when you are not signed in) and your display preference are saved in your browser so they are still there when you come back. Firebase Authentication also stores sign-in information in your browser to keep you signed in.",
+            "Browser storage: your cart, your wishlist and your display preference are saved in your browser so they are still there when you come back. Firebase Authentication also stores sign-in information in your browser to keep you signed in.",
             "Technical logs: our hosting, payment and database providers record technical information such as IP address, browser type and request times so they can run and secure the service.",
             "Fonts: the site loads fonts from Google Fonts, which receives your IP address when your browser requests the font files.",
           ],
@@ -119,9 +119,9 @@ const privacy: Policy = {
           list: [
             "To process, pack and ship your orders, and to send order confirmations and shipping updates with tracking.",
             "To calculate sales tax, which our payment provider works out from your address at checkout.",
-            "To run your account, including your order history and wishlist.",
+            "To run your account, including your order history.",
             "To answer your questions and provide customer support.",
-            "To send our newsletter if you subscribed, and sale or restock notices for wishlist items if you asked for them.",
+            "To send our newsletter if you subscribed.",
             "To publish reviews you have given us permission to publish.",
             "To understand how the site is used and improve it.",
             "To prevent fraud, keep the site secure, and meet our legal, tax and accounting obligations.",
@@ -136,7 +136,7 @@ const privacy: Policy = {
         {
           list: [
             "Stripe, for payments, fraud prevention and sales tax calculation.",
-            "Google Firebase, for account sign-in and for the database that stores accounts, orders, wishlists, mailing-list sign-ups and reviews.",
+            "Google Firebase, for account sign-in and for the database that stores accounts, orders, mailing-list sign-ups and reviews.",
             "Vercel, which hosts the website.",
             "Google Analytics, for site analytics.",
             "Email service providers, which deliver order confirmations, account verification emails and our newsletter.",
@@ -253,7 +253,7 @@ const terms: Policy = {
       heading: "Products, prices and availability",
       body: [
         "We work to describe and photograph products accurately. Packaging and labels may differ slightly from the images on the site.",
-        "Prices are in U.S. dollars and may change at any time. The price shown at checkout when you place your order is the price you pay. Bundle discounts and promotion codes apply only as shown at checkout.",
+        "Prices are in U.S. dollars and may change at any time. The price shown at checkout when you place your order is the price you pay. Bundle discounts and promotion codes apply only as shown at checkout. Multi-bottle bundle pricing already includes savings and cannot be combined with promotion codes.",
         "If a product is listed with the wrong price or wrong information, we may cancel orders for that product, even after we have confirmed them, and refund you in full. We may limit quantities, and we may discontinue any product.",
       ],
     },

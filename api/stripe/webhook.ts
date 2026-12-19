@@ -5,6 +5,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "../_lib/firebase.js";
 import { sendOrderConfirmation, sendOwnerOrderNotification } from "../_lib/email.js";
 import { readRawBody } from "../_lib/read-raw-body.js";
+import { decrementInventoryForOrder } from "../_lib/order-inventory.js";
 
 /** Required so Stripe signature verification gets the unmodified body. */
 export const config = {
@@ -183,6 +184,8 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promis
         created_at: nowIso,
         confirmation_email_sent_at: null,
         owner_email_sent_at: null,
+        // Marks orders eligible for the one-time inventory decrement below.
+        inventory_pending: true,
       });
 
       if (customerRef && existingCustomer) {
@@ -219,6 +222,12 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promis
         ? `[webhook] Order ${orderNumber} saved (orders/${session.id})`
         : `[webhook] Duplicate delivery for ${session.id} — already saved as ${orderNumber}`
     );
+  }
+
+  // Inventory: decrement once per paid order. The helper is idempotent (order flag in
+  // the same transaction) and never throws, so it cannot fail the webhook or the order.
+  if (adminDb && session.payment_status !== "unpaid") {
+    await decrementInventoryForOrder(adminDb, session.id, items, orderNumber);
   }
 
   // Emails are idempotent via *_sent_at flags on the order doc. Stripe retries

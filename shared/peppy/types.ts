@@ -1,3 +1,4 @@
+import type { Fulfillment } from "../fulfillment.js";
 /**
  * Pepita — shared response contract between the /api/peppy endpoint, the
  * deterministic fallback engine and the /ai-assistant UI.
@@ -56,6 +57,8 @@ export interface PeppyProduct {
   /** Manufacturer directions from the label (disease language removed). */
   usage?: string;
   inStock: boolean;
+  /** Stock line from the catalog (Firestore or code default), used for the Pre-order badge. */
+  fulfillment?: Fulfillment;
 }
 
 export interface PeppyProductSuggestion {

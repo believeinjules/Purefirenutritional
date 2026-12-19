@@ -347,7 +347,7 @@ export default function DailyFirePopup({ delayMs = DAILY_FIRE_DELAY_MS }: { dela
   if (!question && !pillVisible) return null;
 
   const isTrivia = Boolean(question?.answerId);
-  const correct = Boolean(question) && isTrivia && answerId === question.answerId;
+  const correct = question !== null && isTrivia && answerId === question.answerId;
   const correctLabel = question?.options.find((o) => o.id === question.answerId)?.label;
   const expiresLabel = revealed?.expiresAt
     ? new Date(revealed.expiresAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })

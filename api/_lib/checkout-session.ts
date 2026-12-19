@@ -49,6 +49,26 @@ export function bundleSummary(resolved: ResolvedCheckoutLine[]): string {
     .join(",");
 }
 
+/**
+ * Multi-bottle bundle pricing already includes a discount, so promotion codes are
+ * never combined with it (no stacking). Used by the 400 response and the cart copy.
+ */
+export const BUNDLE_PROMO_NOT_STACKABLE_MESSAGE =
+  "Multi-bottle bundle pricing already includes savings and cannot be combined with a promotion code. Please remove the promotion code, or remove the bundle, to continue.";
+
+/** True when any resolved line is a multi-bottle bundle (Prime cycle bundle, pack, or mixed bundle). */
+export function hasMultiBottleBundle(resolved: ResolvedCheckoutLine[]): boolean {
+  return resolved.some((r) => r.bundleBottles > 1);
+}
+
+/** Thrown when a promotion code is sent for a cart that contains a multi-bottle bundle. Routes map it to HTTP 400. */
+export class PromoNotStackableError extends Error {
+  constructor(message: string = BUNDLE_PROMO_NOT_STACKABLE_MESSAGE) {
+    super(message);
+    this.name = "PromoNotStackableError";
+  }
+}
+
 /** Thrown when the order breaks a destination rule (U.K. minimum, restricted products). Routes map it to HTTP 400. */
 export class ShipToRuleError extends Error {
   constructor(message: string) {
@@ -75,6 +95,10 @@ export function buildCheckoutSessionParams(input: CheckoutSessionInput) {
     throw new Error("International shipping cannot be free");
   }
   const userId = input.userId ? String(input.userId) : "";
+  // No stacking: a cart with a multi-bottle bundle never gets a promotion code, and
+  // never gets Stripe's code box (a code typed there would stack on the bundle price).
+  const bundleInCart = hasMultiBottleBundle(resolved);
+  if (bundleInCart && input.promotion) throw new PromoNotStackableError();
 
   const lineItems = resolved.map((item) => ({
     price_data: {
@@ -136,7 +160,9 @@ export function buildCheckoutSessionParams(input: CheckoutSessionInput) {
     // /checkout is pre-applied (and checked above) for every country.
     ...(input.promotion
       ? { discounts: [{ promotion_code: input.promotion.id }] }
-      : shipCountry === "US"
+      : bundleInCart
+        ? {}
+        : shipCountry === "US"
         ? { allow_promotion_codes: true as const }
         : {}),
     // The shopper picks the country on /checkout; Stripe's page is locked to it so

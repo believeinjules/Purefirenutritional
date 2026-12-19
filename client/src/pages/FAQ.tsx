@@ -32,7 +32,7 @@ function linkAnswer(text: string, links: { href: string; label: string }[] = [])
       .sort((a, b) => b.label.length - a.label.length)
       .map((l) => [l.label, l.href]),
   );
-  const labelRe = byLabel.size ? new RegExp(`(${[...byLabel.keys()].map(escapeRegExp).join("|")})`, "g") : null;
+  const labelRe = byLabel.size ? new RegExp(`(${Array.from(byLabel.keys()).map(escapeRegExp).join("|")})`, "g") : null;
 
   const linkPlain = (plain: string, keyPrefix: string): ReactNode[] => {
     if (!labelRe || !plain) return [plain];
@@ -210,6 +210,11 @@ export const faqs: FAQItem[] = [
     category: "Shipping & Orders",
     question: "How can I track my order?",
     answer: "Once your order ships, you will receive an email with tracking information. You can also log into your account on our website to view order status and tracking details."
+  },
+  {
+    category: "Shipping & Orders",
+    question: "Can I use a promotion code with a multi-bottle bundle?",
+    answer: "Multi-bottle bundle pricing already includes savings and cannot be combined with promotion codes. If your cart has a multi-bottle bundle, a promotion code is not applied to that order."
   },
   {
     category: "Shipping & Orders",

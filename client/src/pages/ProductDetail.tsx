@@ -48,7 +48,7 @@ import { FORMULA_EXPLAINER_HREF, formulaTypeFor, isFormulaPreviewPdp, isPrimePep
 import { FORMULA_PDP_CONTENT, isInjectableFaq, isPreviewRemovedFaq, recommendedCombinationLine } from "@/data/formulaPreviewContent";
 import { packageCountLabel } from "@/lib/productFacts";
 import { Helmet } from "react-helmet-async";
-import { responsiveImage } from "@/lib/responsiveImage";
+import { responsiveImage, fetchPriority } from "@/lib/responsiveImage";
 import { showsPreorderBadge, PREORDER_CART_NOTE } from "@shared/preorder";
 import { FULFILLMENT_PDP_LABEL, resolveFulfillment } from "@shared/fulfillment";
 import { formatUSD } from "@shared/format-price";
@@ -252,7 +252,7 @@ export default function ProductDetail() {
       {seo}
       {heroImg?.src && (
         <Helmet>
-          <link rel="preload" as="image" href={heroImg.src} {...(heroImg.srcSet ? { imagesrcset: heroImg.srcSet, imagesizes: heroImg.sizes } : {})} fetchpriority="high" />
+          <link rel="preload" as="image" href={heroImg.src} {...(heroImg.srcSet ? { imagesrcset: heroImg.srcSet, imagesizes: heroImg.sizes } : {})} {...fetchPriority(true)} />
         </Helmet>
       )}
       <Navigation />

@@ -22,6 +22,7 @@ import { ShipCountrySelect, ShipViolationNotice, cartShipViolation } from "@/com
 import { useShipCountry } from "@/lib/useShipCountry";
 import { CONTACT_EMAIL, mailto } from "@shared/contact-emails";
 import { AppliedCodeNotice, useAppliedDiscount } from "@/components/promo/AppliedDiscount";
+import { BUNDLE_PROMO_NOTE, cartHasMultiBottleBundle } from "@shared/promo-stacking";
 import { dailyFireEmail, removeAppliedCode } from "@/lib/dailyFire";
 import { formatUSD } from "@shared/format-price";
 
@@ -58,7 +59,12 @@ export default function Checkout() {
   const shippingCents = shippingCentsForCountryUSD(shipCountry, subtotal);
   const shippingLabel = shippingCents === 0 ? "Free" : formatCheckoutUSD(shippingCents / 100);
   // Shipping (and free shipping) uses the subtotal before any code, as Stripe charges it.
-  const { applied, discountUSD } = useAppliedDiscount(subtotal);
+  const { applied: savedCode, discountUSD: savedDiscountUSD } = useAppliedDiscount(subtotal);
+  // Multi-bottle bundle pricing already includes savings: a saved code is not applied
+  // or sent to the server (and not deleted, so it works again once the bundle is removed).
+  const bundleInCart = cartHasMultiBottleBundle(items);
+  const applied = bundleInCart ? null : savedCode;
+  const discountUSD = bundleInCart ? 0 : savedDiscountUSD;
   const orderTotal = subtotal - discountUSD + shippingCents / 100;
   // Same rules the server enforces (U.K. minimum, animal-tissue products).
   const shipViolation = Number.isFinite(subtotal)
@@ -103,6 +109,11 @@ export default function Checkout() {
         error?: string;
         promoError?: string;
       };
+
+      if (response.status === 400 && body.promoError === "bundle_not_stackable") {
+        // Code + multi-bottle bundle: keep the saved code (it works again without the bundle).
+        throw new Error(body.error || "Multi-bottle bundle pricing cannot be combined with a promotion code.");
+      }
 
       if (response.status === 400 && body.promoError) {
         // Expired / used / unknown code: drop it so the next click checks out without it.
@@ -300,7 +311,13 @@ export default function Checkout() {
                     </div>
                   </div>
 
-                  <AppliedCodeNotice className="mt-4" />
+                  <AppliedCodeNotice className="mt-4" notApplied={bundleInCart} />
+                  {bundleInCart && (
+                    <p className="mt-3 text-sm text-gray-600" data-testid="bundle-promo-note">
+                      {BUNDLE_PROMO_NOTE}
+                      {savedCode ? " Your saved code is not applied to this order." : ""}
+                    </p>
+                  )}
 
                   <div className="border-t mt-4 pt-4">
                     <div className="flex justify-between text-xl font-bold">

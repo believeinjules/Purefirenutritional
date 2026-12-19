@@ -21,7 +21,50 @@ export type CustomerOrder = {
   shipping_address: unknown;
   created_at: string | null;
   firebase_uid: string | null;
+  /** Carrier tracking number, when one has been recorded on the order. */
+  tracking_number: string | null;
+  /** Carrier name as recorded (e.g. "USPS"), when present. */
+  carrier: string | null;
+  /** Public carrier tracking page for recognized carriers (USPS, UPS, FedEx, DHL), else null. */
+  tracking_url: string | null;
 };
+
+/** Public tracking pages for carriers we recognize. The number is URL-encoded. */
+const CARRIER_TRACKING_URL: Record<string, (n: string) => string> = {
+  usps: (n) => "https://tools.usps.com/go/TrackConfirmAction?tLabels=" + encodeURIComponent(n),
+  ups: (n) => "https://www.ups.com/track?tracknum=" + encodeURIComponent(n),
+  fedex: (n) => "https://www.fedex.com/fedextrack/?trknbr=" + encodeURIComponent(n),
+  dhl: (n) => "https://www.dhl.com/us-en/home/tracking.html?tracking-id=" + encodeURIComponent(n),
+};
+
+function carrierKey(carrier: string | null): string | null {
+  if (!carrier) return null;
+  const c = carrier.toLowerCase().replace(/[^a-z]/g, "");
+  if (c.includes("usps") || c === "unitedstatespostalservice") return "usps";
+  if (c.includes("fedex") || c === "federalexpress") return "fedex";
+  if (c.includes("dhl")) return "dhl";
+  if (c === "ups" || c.includes("unitedparcelservice") || c.startsWith("ups")) return "ups";
+  return null;
+}
+
+/** Tracking fields under the snake_case or camelCase names that may be stored on an order. */
+export function trackingFor(data: Record<string, unknown>): {
+  tracking_number: string | null;
+  carrier: string | null;
+  tracking_url: string | null;
+} {
+  const pick = (...vals: unknown[]) => {
+    for (const v of vals) {
+      if (typeof v === "string" && v.trim()) return v.trim().slice(0, 100);
+    }
+    return null;
+  };
+  const tracking_number = pick(data.tracking_number, data.trackingNumber);
+  const carrier = pick(data.carrier, data.tracking_carrier, data.trackingCarrier);
+  const key = carrierKey(carrier);
+  const tracking_url = tracking_number && key ? CARRIER_TRACKING_URL[key]!(tracking_number) : null;
+  return { tracking_number, carrier, tracking_url };
+}
 
 function num(v: unknown): number {
   const n = typeof v === "string" ? parseFloat(v) : v;
@@ -53,6 +96,7 @@ export function serializeCustomerOrder(
     shipping_address: data.shipping_address ?? null,
     created_at: strOrNull(data.created_at),
     firebase_uid: strOrNull(data.firebase_uid),
+    ...trackingFor(data),
   };
 }
 

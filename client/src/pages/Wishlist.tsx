@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useCart } from '@/contexts/CartContext';
-import { products } from '@/data/products';
+import { useCategoryCatalog } from '@/lib/categoryCatalog';
+import { wishlistDisplayPrice } from '@/lib/wishlistPrice';
 import { getDefaultCartSize } from '@/lib/productSize';
 import { toast } from 'sonner';
 import { toastAddedToCart } from '@/lib/cartToast';
@@ -17,8 +18,12 @@ export default function Wishlist() {
   const { items: wishlist, removeItem } = useWishlist();
   const { addToCart } = useCart();
 
+  // Live catalog (code catalog first, replaced by Firestore in the browser) so saved
+  // items show current prices instead of the price cached when they were saved.
+  const catalog = useCategoryCatalog();
+
   const getProduct = (productId: string) => {
-    return products.find(p => p.id === productId);
+    return catalog.find(p => p.id === productId);
   };
 
   const handleRemove = (productId: string) => {
@@ -78,6 +83,7 @@ export default function Wishlist() {
                 const product = getProduct(item.id);
                 const image = item.image || product?.image || '/placeholder-product.jpg';
                 const name = product?.name || item.name;
+                const price = wishlistDisplayPrice(product, item.price);
 
                 return (
                   <Card key={item.id} className="overflow-hidden hover:shadow-lg transition-shadow">
@@ -107,9 +113,9 @@ export default function Wishlist() {
                         </h3>
                       </Link>
 
-                      {Number.isFinite(item.price) && item.price > 0 && (
-                        <p className="text-2xl font-bold text-primary mb-3">
-                          {formatUSD(item.price)}
+                      {Number.isFinite(price) && price > 0 && (
+                        <p className="text-2xl font-bold text-primary mb-3" data-testid="wishlist-price">
+                          {formatUSD(price)}
                         </p>
                       )}
 

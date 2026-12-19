@@ -260,6 +260,24 @@ export default function Dashboard() {
                             {order.status}
                           </Badge>
                         </div>
+                        {order.tracking_number && (
+                          <div className="mt-3 text-sm text-gray-700" data-testid="order-tracking">
+                            <span className="text-gray-600">Tracking: </span>
+                            {order.tracking_url ? (
+                              <a
+                                href={order.tracking_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-mono text-orange-600 hover:underline break-all"
+                              >
+                                {order.tracking_number}
+                              </a>
+                            ) : (
+                              <span className="font-mono break-all">{order.tracking_number}</span>
+                            )}
+                            {order.carrier && <span className="text-gray-600"> ({order.carrier})</span>}
+                          </div>
+                        )}
                         <div className="flex justify-between items-center mt-3">
                           <p className="text-sm text-gray-600">
                             {order.items?.length || 0} item(s)

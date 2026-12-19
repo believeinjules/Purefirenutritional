@@ -16,7 +16,14 @@ export function useAppliedDiscount(subtotalUSD: number) {
   return { applied, discountUSD: cents / 100 };
 }
 
-export function AppliedCodeNotice({ className = "" }: { className?: string }) {
+export function AppliedCodeNotice({
+  className = "",
+  notApplied = false,
+}: {
+  className?: string;
+  /** Saved code kept but not applied to this order (multi-bottle bundle in the cart). */
+  notApplied?: boolean;
+}) {
   const { applied } = useDailyFireCode();
   if (!applied) return null;
   return (
@@ -27,7 +34,7 @@ export function AppliedCodeNotice({ className = "" }: { className?: string }) {
       <p className="flex items-center gap-2 text-gray-800">
         <Tag className="h-4 w-4 shrink-0 text-orange-600" aria-hidden="true" />
         <span>
-          Code <strong className="font-mono whitespace-nowrap">{applied.code}</strong> applied ({applied.percentOff}% off)
+          Code <strong className="font-mono whitespace-nowrap">{applied.code}</strong> {notApplied ? "saved (not applied to this order)" : `applied (${applied.percentOff}% off)`}
         </span>
       </p>
       <div className="mt-1 flex justify-end text-xs">

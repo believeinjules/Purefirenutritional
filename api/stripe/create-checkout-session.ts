@@ -6,7 +6,12 @@ import {
   type PriceableProduct,
 } from "../../shared/product-prices.js";
 import { loadFirestoreProducts } from "../_lib/catalog.js";
-import { buildCheckoutSessionParams, ShipToRuleError } from "../_lib/checkout-session.js";
+import {
+  BUNDLE_PROMO_NOT_STACKABLE_MESSAGE,
+  buildCheckoutSessionParams,
+  PromoNotStackableError,
+  ShipToRuleError,
+} from "../_lib/checkout-session.js";
 import { SHIP_COUNTRY_ERROR, parseShipToCountry } from "../../shared/shipping-rate.js";
 import {
   DiscountUnavailableError,
@@ -182,6 +187,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     } catch (err) {
       // U.K. minimum / restricted products: a clear 400, before any Stripe call.
       if (err instanceof ShipToRuleError) return res.status(400).json({ error: err.message });
+      // Promotion code + multi-bottle bundle: refused before any Stripe call.
+      if (err instanceof PromoNotStackableError) {
+        return res.status(400).json({
+          error: BUNDLE_PROMO_NOT_STACKABLE_MESSAGE,
+          promoError: "bundle_not_stackable",
+        });
+      }
       throw err;
     }
     const { params, shippingCents } = built;

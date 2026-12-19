@@ -15,6 +15,9 @@ export type CustomerOrder = {
   status: string;
   payment_status: string;
   created_at: string | null;
+  tracking_number?: string | null;
+  carrier?: string | null;
+  tracking_url?: string | null;
 };
 
 export type OrdersResponse =

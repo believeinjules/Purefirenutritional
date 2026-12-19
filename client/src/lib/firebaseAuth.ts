@@ -112,9 +112,10 @@ export function hasIndexedDBAuthUser(): Promise<boolean> {
 export async function initFirebaseAuth(): Promise<Auth | null> {
   if (auth) return auth;
   if (!isFirebaseConfigured() || !app) return null;
+  const firebaseApp = app;
   if (!pending) {
     pending = import("firebase/auth").then(({ getAuth }) => {
-      auth = getAuth(app);
+      auth = getAuth(firebaseApp);
       return auth;
     });
   }

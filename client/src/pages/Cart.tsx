@@ -20,6 +20,7 @@ import {
 import PreorderBadge from "@/components/PreorderBadge";
 import { showsPreorderBadge, PREORDER_CART_NOTE } from "@shared/preorder";
 import { AppliedCodeNotice, useAppliedDiscount } from "@/components/promo/AppliedDiscount";
+import { BUNDLE_PROMO_NOTE, cartHasMultiBottleBundle } from "@shared/promo-stacking";
 import { formatUSD, savingsPercentLabel } from "@shared/format-price";
 import { getProductById } from "@/data/products";
 import { responsiveImage } from "@/lib/responsiveImage";
@@ -47,7 +48,12 @@ export default function Cart() {
   const [shipCountry, setShipCountry] = useShipCountry();
   const shippingCents = shippingCentsForCountryUSD(shipCountry, subtotal);
   const shippingLabel = shippingCents === 0 ? "Free" : formatCartUSD(shippingCents / 100);
-  const { applied, discountUSD } = useAppliedDiscount(subtotal);
+  const { applied: savedCode, discountUSD: savedDiscountUSD } = useAppliedDiscount(subtotal);
+  // Multi-bottle bundle pricing already includes savings: a saved code is not applied
+  // (and not deleted, so it works again once the bundle is removed).
+  const bundleInCart = cartHasMultiBottleBundle(items);
+  const applied = bundleInCart ? null : savedCode;
+  const discountUSD = bundleInCart ? 0 : savedDiscountUSD;
   const orderTotal = subtotal - discountUSD + shippingCents / 100;
   // Same rules the server enforces (U.K. minimum, animal-tissue products).
   const shipViolation = Number.isFinite(subtotal)
@@ -230,7 +236,13 @@ export default function Cart() {
                     </div>
                   </div>
 
-                  <AppliedCodeNotice className="mb-4" />
+                  <AppliedCodeNotice className="mb-4" notApplied={bundleInCart} />
+                  {bundleInCart && (
+                    <p className="mb-4 text-sm text-gray-600" data-testid="bundle-promo-note">
+                      {BUNDLE_PROMO_NOTE}
+                      {savedCode ? " Your saved code is not applied to this order." : ""}
+                    </p>
+                  )}
 
                   <div className="mb-4 space-y-3">
                     <ShipCountrySelect id="cartShipCountry" value={shipCountry} onChange={setShipCountry} />

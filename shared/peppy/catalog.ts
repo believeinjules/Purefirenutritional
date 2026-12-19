@@ -11,6 +11,7 @@ import {
 import { clampText, normalizeForMatch, splitSentences } from "./text.js";
 import type { PeppyProduct } from "./types.js";
 import { isHiddenProduct } from "../hidden-products.js";
+import { resolveFulfillment } from "../fulfillment.js";
 import { plainAudience, verified } from "./product-data.js";
 
 /** Minimal shape shared by products.ts entries and Firestore product docs. */
@@ -28,6 +29,7 @@ export interface RawCatalogProduct {
   variants?: unknown;
   in_stock?: unknown;
   inStock?: unknown;
+  fulfillment?: unknown;
   hidden?: unknown;
   active?: unknown;
 }
@@ -118,6 +120,7 @@ export function toPeppyProduct(raw: RawCatalogProduct): PeppyProduct | null {
     // Verified manufacturer directions win over Pure Fire page text (e.g. Endoluten is not a daily schedule).
     usage: safeUsage(verifiedLabel(String(raw.id)) ?? raw.usage),
     inStock,
+    fulfillment: resolveFulfillment(String(raw.id), raw.fulfillment),
   };
 }
 
