@@ -13,7 +13,7 @@ const categories: GuidedCategory[] = [
   { id: "brain", title: "Brain & Cognitive Vitality", description: "Brain description.", productIds: ["prime-peptide-brain", "cerluten", "pinealon"], href: "/products?system=brain", cta: "Explore Cognitive Support" },
   { id: "recovery", title: "Recovery & Resilience", description: "Recovery description.", productIds: ["gotratix", "chelohart", "revilab-ml-04"], href: "/products?system=recovery", cta: "Explore Recovery Tools" },
   { id: "longevity", title: "Longevity & Healthy Aging", description: "Longevity description.", productIds: ["endoluten", "revilab-anti-age", "gpl-man"], href: "/products?system=longevity", cta: "Explore Longevity" },
-  { id: "organ", title: "Organ & Foundational Support", description: "Organ description.", productIds: ["vladonix", "svetinorm", "thyreogen"], href: "/products?system=organ", cta: "Explore Foundational Support" },
+  { id: "organ", title: "Organ & Foundational Support", description: "Organ description.", productIds: ["vladonix", "svetinorm", "pielotax"], href: "/products?system=organ", cta: "Explore Foundational Support" },
 ];
 
 afterEach(cleanup);

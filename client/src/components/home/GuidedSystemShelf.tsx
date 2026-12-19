@@ -52,6 +52,14 @@ const FORMULA_LINE: Readonly<Record<string, string>> = {
   vladonix: "Natural Thymus Peptide Bioregulator",
   svetinorm: "Natural Liver Peptide Bioregulator",
   thyreogen: "Natural Thyroid Peptide Bioregulator",
+  pielotax: "Natural Kidney Peptide Bioregulator",
+};
+
+/** Transparent cutout PNGs for shelf products whose catalog photo has a non-white backdrop. */
+const SHELF_IMAGE_OVERRIDE: Readonly<Record<string, string>> = {
+  "prime-peptide-brain": "/images/shelf/prime-peptide-brain.png",
+  endoluten: "/images/shelf/endoluten.png",
+  pielotax: "/images/shelf/pielotax.png",
 };
 
 export function formulaLine(product: Pick<Product, "id" | "category">): string {
@@ -156,6 +164,8 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
             const badge = classificationLabel(product.id);
             const count = packageCountLabel(product);
             const line = formulaLine(product);
+            const cutoutSrc = SHELF_IMAGE_OVERRIDE[product.id];
+            const imageSrc = cutoutSrc ?? product.image;
             return (
               <li
                 key={product.id}
@@ -169,36 +179,37 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
                   style={{ backgroundColor: "#F7F5F1" }}
                 >
                   <span className="block aspect-square w-full md:aspect-[4/3]">
-                    {product.image ? (
+                    {imageSrc ? (
                       <img
-                        {...responsiveImage(product.image, "(min-width: 768px) 30vw, 112px", 640)}
+                        {...(cutoutSrc
+                          ? { src: cutoutSrc }
+                          : responsiveImage(imageSrc, "(min-width: 768px) 30vw, 112px", 640))}
                         alt={product.imageAlt || product.name}
                         width={400}
                         height={400}
                         loading="lazy"
                         decoding="async"
                         className="absolute inset-0 h-full w-full object-contain p-3 md:p-5"
-                        style={{ mixBlendMode: "multiply" }}
+                        style={cutoutSrc ? undefined : { mixBlendMode: "multiply" }}
                       />
                     ) : null}
                   </span>
                   {badge ? (
                     <span
-                      className="absolute left-2 top-2 rounded-full border border-stone-200 bg-white/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-stone-600 md:left-3 md:top-3"
+                      className="hidden md:inline-block absolute left-3 top-3 rounded-full border border-stone-200 bg-white/85 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-stone-600"
                       data-testid="guided-shelf-badge"
                     >
-                      {badge === "Prime Peptide" ? (
-                        <>
-                          Prime<span className="hidden md:inline"> Peptide</span>
-                        </>
-                      ) : (
-                        badge
-                      )}
+                      {badge}
                     </span>
                   ) : null}
                 </Link>
 
                 <div className="flex min-w-0 flex-1 flex-col justify-center py-1 md:p-5">
+                  {badge ? (
+                    <span className="mb-1 inline-block w-fit rounded-full border border-stone-200 bg-[#F7F5F1] px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.1em] text-stone-600 md:hidden">
+                      {badge}
+                    </span>
+                  ) : null}
                   <Link href={href} className="block focus:outline-none focus-visible:underline">
                     <h3 className="text-xl font-semibold leading-tight text-gray-900 transition-colors hover:text-orange-600 md:text-2xl">
                       {product.name}

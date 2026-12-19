@@ -57,7 +57,7 @@ const wellnessCategories: GuidedCategory[] = [
     description:
       "Every system in the body depends on the health of its underlying organs. Targeted peptide bioregulators work at the cellular level to support the liver, kidneys, thyroid, immune system, and more.",
     id: "organ",
-    productIds: ["vladonix", "svetinorm", "thyreogen"],
+    productIds: ["vladonix", "svetinorm", "pielotax"],
     href: "/products?system=organ",
     cta: "Explore Foundational Support",
   },
