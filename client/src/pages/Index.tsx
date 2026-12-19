@@ -337,7 +337,7 @@ export default function Index() {
 
       {/* ── Wellness Categories ────────────────────────────────────────────── */}
       <section className="py-10 px-4 bg-gray-50 md:py-12">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           <div className="text-center mb-5 md:mb-6">
             <h2 className="text-4xl font-bold text-gray-900 mb-3">
               Guided by System. Grounded in Science.
