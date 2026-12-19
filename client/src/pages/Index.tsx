@@ -26,41 +26,32 @@ import { AUTHORIZED_RETAILER_CREDENTIAL, AUTHORIZED_RETAILER_PATH } from "@/data
 
 const wellnessCategories: GuidedCategory[] = [
   {
-    title: "Multi-System Series",
-    isNew: true,
+    title: "Brain & Cognitive Vitality",
     description:
-      "All-in-one oral formulas pairing 3–4 synthesized short peptides with targeted nutrients in a single daily capsule — designed for convenient multi-system support.",
-    id: "multi-system",
-    productIds: ["revilab-ml-01", "revilab-ml-03", "revilab-ml-04"],
-    href: "/products/collection/revilab",
-    cta: "Explore Revilab Series",
+      "The brain is the body's most adaptive organ — constantly rewiring, responding, and recovering. These formulas support memory, focus, neuroplasticity, and mental clarity across every stage of life.",
+    id: "brain",
+    productIds: ["revilab-ml-03", "cerluten", "pinealon"],
   },
   {
     title: "Recovery & Resilience",
     description:
       "Resilience is not the absence of stress — it's the capacity to return to balance. These products support the body's natural recovery systems: muscle, cardiovascular, immune, and nervous system.",
     id: "recovery",
-    productIds: ["gotratix", "chelohart", "sigumir"],
-    href: "/products?system=recovery",
-    cta: "Explore Recovery Tools",
+    productIds: ["revilab-ml-04", "gotratix", "chelohart"],
   },
   {
     title: "Longevity & Healthy Aging",
     description:
       "Aging is a process — not a destination. Evidence-informed approaches to cellular health, antioxidant defense, and metabolic balance can meaningfully support how we age from the inside out.",
     id: "longevity",
-    productIds: ["endoluten", "revilab-anti-age", "revilab-pro-elements"],
-    href: "/products?system=longevity",
-    cta: "Explore Longevity",
+    productIds: ["revilab-ml-01", "endoluten", "revilab-anti-age"],
   },
   {
     title: "Organ & Foundational Support",
     description:
       "Every system in the body depends on the health of its underlying organs. Targeted peptide bioregulators work at the cellular level to support the liver, kidneys, thyroid, immune system, and more.",
     id: "organ",
-    productIds: ["suprefort", "svetinorm", "pielotax"],
-    href: "/products?system=organ",
-    cta: "Explore Foundational Support",
+    productIds: ["revilab-ml-06", "svetinorm", "pielotax"],
   },
 ];
 
@@ -348,12 +339,11 @@ export default function Index() {
       <section className="py-14 px-4 bg-gray-50">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-8">
-            <p className="section-label mb-3">Our Products</p>
             <h2 className="text-4xl font-bold text-gray-900 mb-4">
               Guided by System. Grounded in Science.
             </h2>
             <p className="text-gray-500 max-w-2xl mx-auto">
-              Rather than browsing by product type, explore by what your body and mind need most right now.
+              Explore targeted peptide formulations by area of interest.
             </p>
           </div>
 

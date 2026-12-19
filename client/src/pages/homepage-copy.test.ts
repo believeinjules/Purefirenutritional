@@ -89,15 +89,16 @@ describe("homepage and footer system destinations (Julia, 2026-11-28)", () => {
   });
 
   it("homepage system-card CTAs for Brain, Recovery and Organ use the shop-by-system filters", () => {
-    // Dec 19, 2026 (Julia): the Brain tab became the Multi-System Series (Revilab) tab.
-    expect(index).toContain('href: "/products/collection/revilab"');
-    expect(index).toContain('cta: "Explore Revilab Series"');
-    expect(index).toContain('href: "/products?system=recovery"');
-    expect(index).toContain('cta: "Explore Recovery Tools"');
-    expect(index).toContain('href: "/products?system=organ"');
-    expect(index).toContain('cta: "Explore Foundational Support"');
-    expect(index).toContain('href: "/products?system=longevity"');
-    expect(index).toContain('cta: "Explore Longevity"');
+    // Dec 19, 2026 (Julia, v2 brief): the four functional tabs are restored and the
+    // per-tab Explore CTAs are replaced by one permanent Revilab collection link.
+    expect(index).toContain('title: "Brain & Cognitive Vitality"');
+    expect(index).toContain('productIds: ["revilab-ml-06", "svetinorm", "pielotax"]');
+    expect(index).not.toContain("Multi-System Series");
+    expect(index).toContain("Explore targeted peptide formulations by area of interest.");
+    const shelf = read("../components/home/GuidedSystemShelf.tsx");
+    expect(shelf).toContain("Discover the Revilab Collection");
+    expect(shelf).toContain('REVILAB_COLLECTION_PATH = "/products/collection/revilab"');
+    expect(shelf).not.toContain("Ask Pepita");
     expect(index).not.toContain('href: "/products?category=PEPTIDE+BIOREGULATORS"');
   });
 });

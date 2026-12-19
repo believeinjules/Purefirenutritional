@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import NotFound from "@/pages/NotFound";
 import { ProductGridCard } from "@/components/ProductListingCard";
 import { Breadcrumbs, Intro } from "@/components/category/CategoryParts";
+import RevilabCollectionGroups, { RevilabCollectionIntro } from "@/components/category/RevilabCollectionGroups";
 import { useReviewSummaries } from "@/lib/reviewsApi";
 import { shortDescription, useCategoryCatalog } from "@/lib/categoryCatalog";
 import { breadcrumbJsonLd, collectionPageJsonLd, type Crumb } from "@/lib/seo/category";
@@ -49,6 +50,7 @@ export default function BrowseCategoryPage({ kind }: { kind: BrowseKind }) {
     { name: page.name, path },
   ];
   const siblings = SIBLINGS[kind];
+  const isRevilabCollection = kind === "collection" && page.slug === "revilab";
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
@@ -65,24 +67,36 @@ export default function BrowseCategoryPage({ kind }: { kind: BrowseKind }) {
         <div className="bg-white border-b">
           <div className="max-w-7xl mx-auto px-4 py-10">
             <Breadcrumbs crumbs={crumbs} />
-            <h1 className="text-4xl font-bold tracking-tight mb-4">{copy.h1}</h1>
-            <Intro paragraphs={copy.intro} />
+            {isRevilabCollection ? (
+              <RevilabCollectionIntro />
+            ) : (
+              <>
+                <h1 className="text-4xl font-bold tracking-tight mb-4">{copy.h1}</h1>
+                <Intro paragraphs={copy.intro} />
+              </>
+            )}
           </div>
         </div>
 
         <div className="max-w-7xl mx-auto px-4 py-8">
-          <p className="text-sm text-gray-400 mb-5">
-            {items.length} product{items.length !== 1 ? "s" : ""}
-          </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5" data-testid="browse-grid">
-            {items.map((product) => (
-              <ProductGridCard
-                key={product.id}
-                product={{ ...product, description: shortDescription(product.id) }}
-                reviewSummary={reviewSummaries[product.id]}
-              />
-            ))}
-          </div>
+          {isRevilabCollection ? (
+            <RevilabCollectionGroups items={items} reviewSummaries={reviewSummaries} />
+          ) : (
+            <>
+              <p className="text-sm text-gray-400 mb-5">
+                {items.length} product{items.length !== 1 ? "s" : ""}
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5" data-testid="browse-grid">
+                {items.map((product) => (
+                  <ProductGridCard
+                    key={product.id}
+                    product={{ ...product, description: shortDescription(product.id) }}
+                    reviewSummary={reviewSummaries[product.id]}
+                  />
+                ))}
+              </div>
+            </>
+          )}
 
           <section className="mt-12" aria-labelledby="related-browse">
             <h2 id="related-browse" className="text-lg font-semibold text-gray-900 mb-3">{siblings.heading}</h2>

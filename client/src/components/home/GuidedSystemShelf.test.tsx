@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import GuidedSystemShelf, { classificationLabel, type GuidedCategory } from "./GuidedSystemShelf";
+import GuidedSystemShelf, { REVILAB_COLLECTION_PATH, type GuidedCategory } from "./GuidedSystemShelf";
 
 vi.mock("@/lib/productsStorage", async () => {
   const { products } = await import("@/data/products");
@@ -10,59 +10,73 @@ vi.mock("@/lib/productsStorage", async () => {
 });
 
 const categories: GuidedCategory[] = [
-  { id: "multi-system", title: "Multi-System Series", isNew: true, description: "Multi-system description.", productIds: ["revilab-ml-01", "revilab-ml-03", "revilab-ml-04"], href: "/products/collection/revilab", cta: "Explore Revilab Series" },
-  { id: "recovery", title: "Recovery & Resilience", description: "Recovery description.", productIds: ["gotratix", "chelohart", "sigumir"], href: "/products?system=recovery", cta: "Explore Recovery Tools" },
-  { id: "longevity", title: "Longevity & Healthy Aging", description: "Longevity description.", productIds: ["endoluten", "revilab-anti-age", "revilab-pro-elements"], href: "/products?system=longevity", cta: "Explore Longevity" },
-  { id: "organ", title: "Organ & Foundational Support", description: "Organ description.", productIds: ["suprefort", "svetinorm", "pielotax"], href: "/products?system=organ", cta: "Explore Foundational Support" },
+  { id: "brain", title: "Brain & Cognitive Vitality", description: "Brain description.", productIds: ["revilab-ml-03", "cerluten", "pinealon"] },
+  { id: "recovery", title: "Recovery & Resilience", description: "Recovery description.", productIds: ["revilab-ml-04", "gotratix", "chelohart"] },
+  { id: "longevity", title: "Longevity & Healthy Aging", description: "Longevity description.", productIds: ["revilab-ml-01", "endoluten", "revilab-anti-age"] },
+  { id: "organ", title: "Organ & Foundational Support", description: "Organ description.", productIds: ["revilab-ml-06", "svetinorm", "pielotax"] },
 ];
+
+const names = () => screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
 
 afterEach(cleanup);
 
-describe("GuidedSystemShelf", () => {
-  it("defaults to Multi-System Series (with a NEW pill) and shows ML 01, ML 03, ML 04 at the live catalog price", async () => {
-    const { products } = await import("@/data/products");
+describe("GuidedSystemShelf (v2 asymmetrical shelf)", () => {
+  it("defaults to Brain & Cognitive Vitality with ML 03 featured, then Cerluten and Pinealon", async () => {
     render(<GuidedSystemShelf categories={categories} />);
     const tabs = screen.getAllByRole("tab");
-    expect(tabs).toHaveLength(4);
-    expect(screen.getByRole("tab", { name: /Multi-System Series/ }).getAttribute("aria-selected")).toBe("true");
-    expect(within(tabs[0]).getByTestId("guided-shelf-new").textContent).toBe("New");
-    const cards = await screen.findAllByTestId("guided-shelf-card");
-    expect(cards.map((c) => within(c).getByRole("heading").textContent)).toEqual(["Revilab ML 01", "Revilab ML 03", "Revilab ML 04"]);
-    ["revilab-ml-01", "revilab-ml-03", "revilab-ml-04"].forEach((id, i) => {
-      const price = products.find((p) => p.id === id)!.priceUSD;
-      expect(within(cards[i]).getByTestId("guided-shelf-price").textContent).toBe("$" + price);
-      expect(within(cards[i]).getByTestId("guided-shelf-badge").textContent).toBe("Revilab");
-    });
-    const explore = screen.getByRole("button", { name: /Explore Revilab Series/ });
-    expect(explore.closest("a")?.getAttribute("href")).toBe("/products/collection/revilab");
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      "Brain & Cognitive Vitality",
+      "Recovery & Resilience",
+      "Longevity & Healthy Aging",
+      "Organ & Foundational Support",
+    ]);
+    expect(tabs[0].getAttribute("aria-selected")).toBe("true");
+    await screen.findByTestId("guided-shelf-featured");
+    expect(names()).toEqual(["Revilab ML 03", "Cerluten", "Pinealon"]);
+    expect(screen.getByTestId("guided-shelf-featured-label").textContent).toBe("Featured Formulation");
+    expect(screen.queryByTestId("guided-shelf-new")).toBeNull();
+    expect(screen.queryByTestId("guided-shelf-badge")).toBeNull();
+    expect(screen.queryByText(/Ask Pepita/)).toBeNull();
   });
 
-  it("switches products, description and Explore link when another tab is chosen", async () => {
-    render(<GuidedSystemShelf categories={categories} />);
-    await userEvent.click(screen.getByRole("tab", { name: "Longevity & Healthy Aging" }));
-    const cards = await screen.findAllByTestId("guided-shelf-card");
-    expect(cards.map((c) => within(c).getByRole("heading").textContent)).toEqual(["Endoluten", "Revilab Anti-A.G.E.", "Revilab Pro Elements"]);
-    expect(screen.getByText("Longevity description.")).toBeTruthy();
-    const explore = screen.getByRole("button", { name: /Explore Longevity/ });
-    expect(explore.closest("a")?.getAttribute("href")).toBe("/products?system=longevity");
-  });
-
-  it("shows live catalog prices and links image and title to the product page", async () => {
+  it("shows each tab's featured Revilab product first, with live catalog prices", async () => {
     const { products } = await import("@/data/products");
     render(<GuidedSystemShelf categories={categories} />);
-    await userEvent.click(screen.getByRole("tab", { name: "Recovery & Resilience" }));
-    const cards = await screen.findAllByTestId("guided-shelf-card");
-    expect(cards.map((c) => within(c).getByRole("heading").textContent)).toEqual(["Gotratix", "Chelohart", "Sigumir"]);
-    const gotratix = products.find((p) => p.id === "gotratix")!;
-    expect(within(cards[0]).getByTestId("guided-shelf-price").textContent).toBe("$" + gotratix.priceUSD);
-    const links = within(cards[0]).getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(links.every((h) => h === "/products/gotratix")).toBe(true);
-    expect(links.length).toBeGreaterThanOrEqual(3);
+    const expected: Record<string, string[]> = {
+      "Recovery & Resilience": ["Revilab ML 04", "Gotratix", "Chelohart"],
+      "Longevity & Healthy Aging": ["Revilab ML 01", "Endoluten", "Revilab Anti-A.G.E."],
+      "Organ & Foundational Support": ["Revilab ML 06", "Svetinorm", "Pielotax"],
+    };
+    for (const [tab, list] of Object.entries(expected)) {
+      await userEvent.click(screen.getByRole("tab", { name: tab }));
+      await screen.findByRole("heading", { name: list[0] });
+      expect(names()).toEqual(list);
+      const cards = [screen.getByTestId("guided-shelf-featured"), ...screen.getAllByTestId("guided-shelf-card")];
+      list.forEach((name, i) => {
+        const price = products.find((p) => p.name === name)!.priceUSD;
+        expect(within(cards[i]).getByTestId("guided-shelf-price").textContent).toBe("$" + price);
+      });
+    }
+    expect(screen.getByText("Organ description.")).toBeTruthy();
   });
 
-  it("labels classes from collection tags", () => {
-    expect(classificationLabel("sigumir")).toBe("Cytomax");
-    expect(classificationLabel("suprefort")).toBe("Cytomax");
-    expect(classificationLabel("revilab-pro-elements")).toBe("Revilab");
+  it("makes the whole card one link to the product page and shows quantities", async () => {
+    render(<GuidedSystemShelf categories={categories} />);
+    const featured = await screen.findByTestId("guided-shelf-featured");
+    expect(featured.tagName).toBe("A");
+    expect(featured.getAttribute("href")).toBe("/products/revilab-ml-03");
+    expect(within(featured).queryAllByRole("link")).toHaveLength(0);
+    expect(within(featured).getByText("30 Capsules")).toBeTruthy();
+    const cerluten = screen.getAllByTestId("guided-shelf-card")[0];
+    expect(cerluten.getAttribute("href")).toBe("/products/cerluten");
+    expect(within(cerluten).getByText("20 or 60 Capsules")).toBeTruthy();
+  });
+
+  it("links permanently to the Revilab collection", async () => {
+    render(<GuidedSystemShelf categories={categories} />);
+    const link = screen.getByTestId("guided-shelf-revilab-link");
+    expect(link.getAttribute("href")).toBe(REVILAB_COLLECTION_PATH);
+    await userEvent.click(screen.getByRole("tab", { name: "Organ & Foundational Support" }));
+    expect(screen.getByTestId("guided-shelf-revilab-link").getAttribute("href")).toBe("/products/collection/revilab");
   });
 });
