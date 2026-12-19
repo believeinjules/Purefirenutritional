@@ -47,19 +47,19 @@ describe("catalog size and storefront pack sanity", () => {
     expect(failures, failures.join("\n")).toEqual([]);
   });
 
-  it("2026-11-20 prices: standard Khavinson $72 / $180, Endoluten $128 / $288; Bonomarlot unchanged at $81.99 / $229.99", () => {
+  it("prices: standard Khavinson $72 / $180, Endoluten $126 / $306, Bonomarlot $98 / $252 (Dec 19, 2026 update)", () => {
     const check = (id: string, p20: number, p60: number) => {
       const p = allProducts.find((x) => x.id === id)!;
       expect([pair(p).p20, pair(p).p60], id).toEqual([p20, p60]);
     };
     check("gotratix", 7200, 18000);
     check("cerluten", 7200, 18000);
-    check("endoluten", 12800, 28800);
-    check("bonomarlot", 8199, 22999);
-    expect(allProducts.find((x) => x.id === "bonomarlot")!.priceUSD).toBe(81.99);
+    check("endoluten", 12600, 30600);
+    check("bonomarlot", 9800, 25200);
+    expect(allProducts.find((x) => x.id === "bonomarlot")!.priceUSD).toBe(98);
   });
 
-  it("20/60 prices are whole dollars (Bonomarlot is excluded from the update and keeps its cents)", () => {
+  it("20/60 prices are whole dollars", () => {
     const failures: string[] = [];
     for (const { product, pair: pr } of pairs) {
       if (product.id === "bonomarlot") continue;
