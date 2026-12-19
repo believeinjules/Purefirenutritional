@@ -65,7 +65,7 @@ export default function BrowseCategoryPage({ kind }: { kind: BrowseKind }) {
       <Navigation />
       <main className="flex-1">
         <div className="bg-white border-b">
-          <div className="max-w-7xl mx-auto px-4 py-10">
+          <div className={"max-w-7xl mx-auto px-4 " + (isRevilabCollection ? "pb-8 pt-6 md:pb-10 md:pt-8" : "py-10")}>
             <Breadcrumbs crumbs={crumbs} />
             {isRevilabCollection ? (
               <RevilabCollectionIntro />
@@ -78,7 +78,7 @@ export default function BrowseCategoryPage({ kind }: { kind: BrowseKind }) {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className={"max-w-7xl mx-auto px-4 " + (isRevilabCollection ? "pb-8 pt-6 md:pt-8" : "py-8")}>
           {isRevilabCollection ? (
             <RevilabCollectionGroups items={items} reviewSummaries={reviewSummaries} />
           ) : (

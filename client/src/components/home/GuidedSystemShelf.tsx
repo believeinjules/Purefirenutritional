@@ -13,6 +13,7 @@ import { isHiddenProduct } from "@shared/hidden-products";
  * of each category is the featured Revilab preparation; the next two are
  * complementary preparations. Product names, capsule counts, availability and
  * prices come from the live catalog (fetchProducts), never hardcoded.
+ * v3 (Dec 2026): compact heights — desktop cards target about 240–260px.
  */
 
 export const REVILAB_COLLECTION_PATH = "/products/collection/revilab";
@@ -99,17 +100,19 @@ function ShelfCard({ product, featured }: { product: Product; featured: boolean 
       aria-label={product.name + " — view formula"}
       data-testid={featured ? "guided-shelf-featured" : "guided-shelf-card"}
       className={
-        "group flex h-full flex-col overflow-hidden rounded-lg border transition-shadow hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 md:flex-row " +
-        (featured ? "border-[#E9E1D4] bg-[#FAF6EF] md:flex-col lg:flex-row" : "border-stone-200 bg-white md:flex-row lg:flex-col")
+        "group flex h-full overflow-hidden rounded-lg border transition-shadow hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 " +
+        (featured
+          ? "flex-row border-[#E9E1D4] bg-[#FAF6EF]"
+          : "flex-col border-stone-200 bg-white md:flex-row lg:flex-col")
       }
     >
       {/* Product photography */}
       <div
         className={
-          "relative flex items-center justify-center " +
+          "relative flex flex-shrink-0 items-center justify-center " +
           (featured
-            ? "h-48 px-6 py-5 md:h-60 lg:h-auto lg:w-[52%] lg:min-h-[300px] lg:px-8 lg:py-8"
-            : "h-40 px-5 py-4 md:h-auto md:w-[44%] md:min-h-[220px] lg:h-56 lg:w-auto lg:min-h-0")
+            ? "w-[38%] px-3 py-3 sm:w-[40%] md:w-[42%] md:px-5 md:py-4 lg:w-[46%] lg:px-5"
+            : "h-[104px] px-3 py-2 md:h-auto md:w-[42%] lg:h-[120px] lg:w-auto")
         }
         style={{ backgroundColor: featured ? "#FAF6EF" : "#F7F5F1" }}
       >
@@ -124,24 +127,24 @@ function ShelfCard({ product, featured }: { product: Product; featured: boolean 
             className={
               "object-contain " +
               (featured
-                ? "max-h-[150px] max-w-[78%] md:max-h-[200px] lg:max-h-[230px] lg:max-w-[92%]"
-                : "max-h-[124px] max-w-[80%] md:max-h-[170px] lg:max-h-[184px] lg:max-w-[80%]")
+                ? "max-h-[112px] max-w-[88%] md:max-h-[180px] md:max-w-[80%] lg:max-h-[196px] lg:max-w-[90%]"
+                : "max-h-[88px] max-w-[86%] md:max-h-[150px] lg:max-h-[102px] lg:max-w-[82%]")
             }
             style={blend}
           />
         ) : null}
       </div>
 
-      {/* Text */}
+      {/* Text — grouped tightly, vertically centered (no stretched price row) */}
       <div
         className={
-          "flex flex-1 flex-col " +
-          (featured ? "px-5 pb-5 pt-4 md:px-7 md:pb-6 lg:justify-center lg:py-8 lg:pl-2 lg:pr-7" : "px-4 pb-4 pt-3.5 md:justify-center md:px-5 md:py-5 lg:px-5 lg:pb-5 lg:pt-4")
+          "flex min-w-0 flex-1 flex-col justify-center " +
+          (featured ? "px-4 py-3.5 md:px-7 md:py-5 lg:py-5 lg:pl-3 lg:pr-6" : "px-3.5 py-3 md:px-5 md:py-4 lg:px-4 lg:pb-4 lg:pt-3")
         }
       >
         {featured ? (
           <p
-            className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8A6A3B]"
+            className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8A6A3B]"
             style={INTER}
             data-testid="guided-shelf-featured-label"
           >
@@ -151,18 +154,18 @@ function ShelfCard({ product, featured }: { product: Product; featured: boolean 
         <h3
           className={
             "font-semibold leading-tight text-gray-900 transition-colors group-hover:text-orange-700 " +
-            (featured ? "text-xl md:text-2xl" : "text-lg")
+            (featured ? "text-lg md:text-2xl" : "text-[15px] md:text-lg lg:text-base")
           }
         >
           {product.name}
         </h3>
-        <p className={"mt-1.5 leading-snug text-stone-600 " + (featured ? "text-sm md:text-[15px]" : "text-[13px]")}>
+        <p className={"mt-1 leading-snug text-stone-600 " + (featured ? "text-[13px] md:text-[15px]" : "text-[12px] md:text-[13px]")}>
           {formulaLine(product)}
         </p>
-        {count ? <p className="mt-0.5 text-[13px] leading-snug text-stone-600">{count}</p> : null}
-        <div className="mt-auto flex items-baseline justify-between gap-3 pt-4">
+        {count ? <p className="mt-0.5 text-[12px] leading-snug text-stone-600 md:text-[13px]">{count}</p> : null}
+        <div className="mt-2.5 flex items-baseline justify-between gap-3">
           <span
-            className={"font-semibold text-gray-900 " + (featured ? "text-lg" : "text-base")}
+            className={"font-semibold text-gray-900 " + (featured ? "text-base md:text-lg" : "text-[15px] md:text-base")}
             style={INTER}
             data-testid="guided-shelf-price"
           >
@@ -246,7 +249,7 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
               onClick={() => setActiveId(c.id)}
               onKeyDown={(e) => onTabKeyDown(e, i)}
               className={
-                "-mb-px shrink-0 border-b-2 px-1 pb-3 pt-2 text-center text-sm leading-snug transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 md:px-2 md:text-[15px] " +
+                "-mb-px shrink-0 border-b-2 px-1 pb-2.5 pt-1.5 text-center text-sm leading-snug transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 md:px-2 md:text-[15px] " +
                 (selected
                   ? "border-[#E8622A] font-semibold text-gray-900"
                   : "border-transparent font-medium text-gray-500 hover:text-gray-800")
@@ -261,36 +264,39 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
 
       {/* Active category panel */}
       <div role="tabpanel" id={panelId} aria-labelledby={tabId(active.id)} tabIndex={0} className="focus:outline-none">
-        <p className="mx-auto mt-5 max-w-2xl text-center text-sm leading-relaxed text-stone-600">{active.description}</p>
+        <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-stone-600">{active.description}</p>
 
-        {/* Mobile: swipeable shelf. Tablet: featured on top, two companions below. Desktop: 50/25/25. */}
+        {/* Mobile: compact horizontal featured card, then the two companions in a 2-column grid.
+            Tablet: featured on top, two companions below. Desktop: 50/25/25. */}
         <div
-          className="-mx-4 mt-6 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4"
+          className="mt-4 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4"
           aria-label={active.title + " featured formulas"}
           data-testid="guided-shelf-row"
         >
           {shelf.map((product, i) => (
             <div
               key={product.id}
-              className={
-                "shrink-0 snap-start md:shrink " +
-                (i === 0
-                  ? "w-[82vw] max-w-[320px] md:col-span-2 md:w-auto md:max-w-none"
-                  : "w-[68vw] max-w-[260px] md:col-span-1 md:w-auto md:max-w-none")
-              }
+              className={i === 0 ? "col-span-2" : "col-span-1"}
             >
               <ShelfCard product={product} featured={i === 0} />
             </div>
           ))}
         </div>
 
-        <div className="mt-7 text-center">
+        {/* Single compact action row */}
+        <div
+          className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3"
+          data-testid="guided-shelf-actions"
+        >
           <Link
             href={REVILAB_COLLECTION_PATH}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-700 underline-offset-4 transition-colors hover:text-orange-600 hover:underline"
             data-testid="guided-shelf-revilab-link"
           >
             Discover the Revilab Collection <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link href="/products" className="btn-primary" data-testid="guided-shelf-view-all">
+            View All Products →
           </Link>
         </div>
       </div>

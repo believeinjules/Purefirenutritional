@@ -336,10 +336,10 @@ export default function Index() {
       </section>
 
       {/* ── Wellness Categories ────────────────────────────────────────────── */}
-      <section className="py-14 px-4 bg-gray-50">
+      <section className="py-10 px-4 bg-gray-50 md:py-12">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-8">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+          <div className="text-center mb-5 md:mb-6">
+            <h2 className="text-4xl font-bold text-gray-900 mb-3">
               Guided by System. Grounded in Science.
             </h2>
             <p className="text-gray-500 max-w-2xl mx-auto">
@@ -349,11 +349,6 @@ export default function Index() {
 
           <GuidedSystemShelf categories={wellnessCategories} />
 
-          <div className="text-center mt-7">
-            <Link href="/products" className="btn-primary">
-                View All Products →
-            </Link>
-          </div>
         </div>
       </section>
 
