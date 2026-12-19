@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "wouter";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { fetchProducts, type Product } from "@/lib/productsStorage";
 import { products as catalogProducts } from "@/data/products";
 import { packageCountLabel } from "@/lib/productFacts";
@@ -87,6 +87,17 @@ const initialCatalog = (): Product[] =>
 
 const INTER = { fontFamily: "'Inter', 'Inter Fallback', sans-serif" } as const;
 
+/**
+ * Mobile-only (< md) one-sentence category descriptions. The full desktop
+ * descriptions from Index.tsx are unchanged and shown from md: upward.
+ */
+const MOBILE_DESCRIPTION: Readonly<Record<string, string>> = {
+  brain: "Formulas selected for memory, focus, neuroplasticity, and mental clarity.",
+  recovery: "Formulas selected to support the body's natural recovery systems.",
+  longevity: "Formulas selected for cellular health, antioxidant defense, and healthy aging.",
+  organ: "Targeted peptide bioregulators selected for foundational organ support.",
+};
+
 function ShelfCard({ product, featured }: { product: Product; featured: boolean }) {
   const href = "/products/" + product.id;
   const count = packageCountLabel(product) ?? PACK_COUNT_LABEL[product.id];
@@ -99,8 +110,8 @@ function ShelfCard({ product, featured }: { product: Product; featured: boolean 
       aria-label={product.name + " — view formula"}
       data-testid={featured ? "guided-shelf-featured" : "guided-shelf-card"}
       className={
-        "group flex h-full flex-col overflow-hidden rounded-lg border transition-shadow hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 md:flex-row " +
-        (featured ? "border-[#E9E1D4] bg-[#FAF6EF] md:flex-col lg:flex-row" : "border-stone-200 bg-white md:flex-row lg:flex-col")
+        "group flex h-full overflow-hidden rounded-lg border transition-shadow hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 md:flex-row " +
+        (featured ? "flex-row border-[#E9E1D4] bg-[#FAF6EF] md:flex-col lg:flex-row" : "flex-col border-stone-200 bg-white md:flex-row lg:flex-col")
       }
     >
       {/* Product photography */}
@@ -108,8 +119,8 @@ function ShelfCard({ product, featured }: { product: Product; featured: boolean 
         className={
           "relative flex items-center justify-center " +
           (featured
-            ? "h-40 px-6 py-2 md:h-60 md:py-5 lg:h-auto lg:w-[52%] lg:min-h-[300px] lg:px-8 lg:py-8"
-            : "h-36 px-5 py-2 md:h-auto md:py-4 md:w-[44%] md:min-h-[220px] lg:h-[200px] lg:w-auto lg:min-h-0")
+            ? "w-[40%] shrink-0 px-2 py-3 md:h-60 md:w-auto md:px-6 md:py-5 lg:h-auto lg:w-[52%] lg:min-h-[300px] lg:px-8 lg:py-8"
+            : "h-32 px-3 py-2 md:h-auto md:w-[44%] md:min-h-[220px] md:px-5 md:py-4 lg:h-[200px] lg:w-auto lg:min-h-0")
         }
         style={{ backgroundColor: featured ? "#FAF6EF" : "#F7F5F1" }}
       >
@@ -124,8 +135,8 @@ function ShelfCard({ product, featured }: { product: Product; featured: boolean 
             className={
               "object-contain " +
               (featured
-                ? "max-h-[150px] max-w-[78%] md:max-h-[200px] lg:max-h-[230px] lg:max-w-[92%]"
-                : "max-h-[124px] max-w-[80%] md:max-h-[170px] lg:max-h-[184px] lg:max-w-[80%]")
+                ? "max-h-[124px] max-w-[94%] md:max-h-[200px] md:max-w-[78%] lg:max-h-[230px] lg:max-w-[92%]"
+                : "max-h-[112px] max-w-[88%] md:max-h-[170px] md:max-w-[80%] lg:max-h-[184px]")
             }
             style={blend}
           />
@@ -136,7 +147,7 @@ function ShelfCard({ product, featured }: { product: Product; featured: boolean 
       <div
         className={
           "flex flex-1 flex-col " +
-          (featured ? "px-5 pb-4 pt-3 md:px-7 md:pb-6 md:pt-4 lg:justify-center lg:py-8 lg:pl-2 lg:pr-7" : "px-4 pb-3 pt-3 md:justify-center md:pb-4 md:pt-3.5 md:px-5 md:py-5 lg:px-5 lg:pb-3 lg:pt-2.5")
+          (featured ? "min-w-0 justify-center py-3.5 pl-1 pr-4 md:px-7 md:pb-6 md:pt-4 lg:py-8 lg:pl-2 lg:pr-7" : "px-3 pb-3 pt-2.5 md:justify-center md:px-5 md:pb-4 md:pt-3.5 md:py-5 lg:pb-3 lg:pt-2.5")
         }
       >
         {featured ? (
@@ -160,7 +171,7 @@ function ShelfCard({ product, featured }: { product: Product; featured: boolean 
           {formulaLine(product)}
         </p>
         {count ? <p className="mt-0.5 text-[13px] leading-snug text-stone-600">{count}</p> : null}
-        <div className={(featured ? "lg:mt-4 " : "mt-auto ") + "flex items-baseline justify-between gap-3 pt-4 lg:pt-2.5"}>
+        <div className={(featured ? "lg:mt-4 " : "mt-auto ") + "flex items-baseline justify-between gap-3 pt-2.5 md:pt-4 lg:pt-2.5"}>
           <span
             className={"font-semibold text-gray-900 " + (featured ? "text-lg" : "text-base")}
             style={INTER}
@@ -183,6 +194,31 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
   const [catalog, setCatalog] = useState<Product[]>(initialCatalog);
   const baseId = useId();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const tabListRef = useRef<HTMLDivElement | null>(null);
+  const [tabsCueRight, setTabsCueRight] = useState(false);
+
+  const updateTabsCue = useCallback(() => {
+    const el = tabListRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const right = max > 2 && el.scrollLeft < max - 2;
+    setTabsCueRight((prev) => (prev === right ? prev : right));
+  }, []);
+
+  useEffect(() => {
+    const el = tabListRef.current;
+    if (!el) return;
+    updateTabsCue();
+    el.addEventListener("scroll", updateTabsCue, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateTabsCue);
+    observer?.observe(el);
+    window.addEventListener("resize", updateTabsCue);
+    return () => {
+      el.removeEventListener("scroll", updateTabsCue);
+      observer?.disconnect();
+      window.removeEventListener("resize", updateTabsCue);
+    };
+  }, [updateTabsCue]);
 
   useEffect(() => {
     let cancelled = false;
@@ -224,7 +260,9 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
   return (
     <div data-testid="guided-system-shelf">
       {/* Category tabs: horizontally scrollable row on mobile, four equal columns on md+ */}
+      <div className="relative">
       <div
+        ref={tabListRef}
         role="tablist"
         aria-label="Shop by system"
         className="-mx-4 flex gap-6 overflow-x-auto whitespace-nowrap border-b border-gray-200 px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-4 md:gap-0 md:overflow-visible md:px-0"
@@ -258,14 +296,28 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
           );
         })}
       </div>
+        {/* Mobile-only scroll cue: soft right-edge fade + chevron while more tabs lie to the right. */}
+        {tabsCueRight ? (
+          <div
+            aria-hidden="true"
+            data-testid="guided-shelf-tabs-cue"
+            className="pointer-events-none absolute inset-y-0 -right-4 flex w-10 items-center justify-end bg-gradient-to-l from-gray-50 from-40% to-transparent pr-0.5 md:hidden"
+          >
+            <ChevronRight className="h-4 w-4 text-stone-400" />
+          </div>
+        ) : null}
+      </div>
 
       {/* Active category panel */}
       <div role="tabpanel" id={panelId} aria-labelledby={tabId(active.id)} tabIndex={0} className="focus:outline-none">
-        <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-stone-600">{active.description}</p>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-stone-600 md:hidden" data-testid="guided-shelf-description-mobile">
+          {MOBILE_DESCRIPTION[active.id] ?? active.description}
+        </p>
+        <p className="mx-auto mt-4 hidden max-w-2xl text-center text-sm leading-relaxed text-stone-600 md:block">{active.description}</p>
 
-        {/* Mobile: swipeable shelf. Tablet: featured on top, two companions below. Desktop: 50/25/25. */}
+        {/* Mobile: featured horizontal card, two companions in a 2-column grid (no swiping). Tablet: featured on top, two companions below. Desktop: 50/25/25. */}
         <div
-          className="-mx-4 mt-5 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4"
+          className="mt-3.5 grid grid-cols-2 gap-3 md:mt-5 md:grid-cols-2 md:gap-4 lg:grid-cols-4"
           aria-label={active.title + " featured formulas"}
           data-testid="guided-shelf-row"
         >
@@ -273,10 +325,7 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
             <div
               key={product.id}
               className={
-                "shrink-0 snap-start md:shrink " +
-                (i === 0
-                  ? "w-[82vw] max-w-[320px] md:col-span-2 md:w-auto md:max-w-none"
-                  : "w-[68vw] max-w-[260px] md:col-span-1 md:w-auto md:max-w-none")
+                "min-w-0 " + (i === 0 ? "col-span-2" : "col-span-1")
               }
             >
               <ShelfCard product={product} featured={i === 0} />
@@ -284,7 +333,7 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
           ))}
         </div>
 
-        <div className="mt-5 text-center">
+        <div className="mt-4 text-center md:mt-5">
           <Link
             href={REVILAB_COLLECTION_PATH}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-700 underline-offset-4 transition-colors hover:text-orange-600 hover:underline"
