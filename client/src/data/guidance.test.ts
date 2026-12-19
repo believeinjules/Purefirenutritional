@@ -67,7 +67,7 @@ describe("shop by system", () => {
     expect(filterIds).not.toContain("mesotel-beauty");
 
     const index = fs.readFileSync(path.resolve(__dirname, "../pages/Index.tsx"), "utf8");
-    expect(index).toContain('products: ["Prime Peptide Brain", "Cerluten", "Pinealon"]');
+    expect(index).toContain('productIds: ["prime-peptide-brain", "cerluten", "pinealon"]');
     expect(index).not.toContain("Revilab ML 03");
     expect(index).not.toContain("Revilab SL 02");
     expect(index).not.toContain("Mesotel");

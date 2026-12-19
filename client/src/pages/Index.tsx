@@ -4,6 +4,7 @@ import { homeJsonLd } from "@/lib/seo";
 import { Link } from "wouter";
 import HomeReviewStrip from "@/components/reviews/HomeReviewStrip";
 import SubscribeStrip from "@/components/home/SubscribeStrip";
+import GuidedSystemShelf, { type GuidedCategory } from "@/components/home/GuidedSystemShelf";
 import {
   ArrowRight,
   Brain,
@@ -13,7 +14,6 @@ import {
   FlaskConical,
   Activity,
   Leaf,
-  ChevronRight,
   ShieldCheck,
 } from "lucide-react";
 import Navigation from "@/components/Navigation";
@@ -24,48 +24,40 @@ import { AUTHORIZED_RETAILER_CREDENTIAL, AUTHORIZED_RETAILER_PATH } from "@/data
 
 // ─── Wellness category data ───────────────────────────────────────────────────
 
-const wellnessCategories = [
+const wellnessCategories: GuidedCategory[] = [
   {
-    icon: Brain,
-    color: "bg-indigo-50 text-indigo-600",
-    border: "hover:border-indigo-300",
     title: "Brain & Cognitive Vitality",
     description:
       "The brain is the body's most adaptive organ — constantly rewiring, responding, and recovering. These formulas support memory, focus, neuroplasticity, and mental clarity across every stage of life.",
-    products: ["Prime Peptide Brain", "Cerluten", "Pinealon"],
+    id: "brain",
+    productIds: ["prime-peptide-brain", "cerluten", "pinealon"],
     href: "/products?system=brain",
     cta: "Explore Cognitive Support",
   },
   {
-    icon: Activity,
-    color: "bg-rose-50 text-rose-600",
-    border: "hover:border-rose-300",
     title: "Recovery & Resilience",
     description:
       "Resilience is not the absence of stress — it's the capacity to return to balance. These products support the body's natural recovery systems: muscle, cardiovascular, immune, and nervous system.",
-    products: ["Gotratix", "Chelohart", "Revilab ML 04", "Revilab SL 07", "Chondromix"],
+    id: "recovery",
+    productIds: ["gotratix", "chelohart", "revilab-ml-04"],
     href: "/products?system=recovery",
     cta: "Explore Recovery Tools",
   },
   {
-    icon: Sparkles,
-    color: "bg-purple-50 text-purple-600",
-    border: "hover:border-purple-300",
     title: "Longevity & Healthy Aging",
     description:
       "Aging is a process — not a destination. Evidence-informed approaches to cellular health, antioxidant defense, and metabolic balance can meaningfully support how we age from the inside out.",
-    products: ["Endoluten", "Revilab Anti-A.G.E.", "Spermidine Longevity", "GPL Man", "GPL Femme"],
+    id: "longevity",
+    productIds: ["endoluten", "revilab-anti-age", "gpl-man"],
     href: "/products?system=longevity",
     cta: "Explore Longevity",
   },
   {
-    icon: Shield,
-    color: "bg-emerald-50 text-emerald-600",
-    border: "hover:border-emerald-300",
     title: "Organ & Foundational Support",
     description:
       "Every system in the body depends on the health of its underlying organs. Targeted peptide bioregulators work at the cellular level to support the liver, kidneys, thyroid, immune system, and more.",
-    products: ["Vladonix", "Svetinorm", "Thyreogen", "Pielotax", "Revilab ML 06"],
+    id: "organ",
+    productIds: ["vladonix", "svetinorm", "thyreogen"],
     href: "/products?system=organ",
     cta: "Explore Foundational Support",
   },
@@ -364,27 +356,7 @@ export default function Index() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            {wellnessCategories.map(({ icon: Icon, color, border, title, description, products, href, cta }) => (
-              <div key={title} className={`bg-white rounded-2xl border border-gray-100 p-7 transition-all duration-200 hover:shadow-md ${border}`}>
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${color}`}>
-                  <Icon className="w-6 h-6" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">{title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed mb-4">{description}</p>
-                <div className="flex flex-wrap gap-1.5 mb-5">
-                  {products.map((p) => (
-                    <span key={p} className="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full">{p}</span>
-                  ))}
-                </div>
-                <Link href={href}>
-                  <button className="flex items-center gap-1.5 text-sm font-semibold text-orange-600 hover:text-orange-700 transition-colors">
-                    {cta} <ChevronRight className="w-4 h-4" />
-                  </button>
-                </Link>
-              </div>
-            ))}
-          </div>
+          <GuidedSystemShelf categories={wellnessCategories} />
 
           <div className="text-center mt-10">
             <Link href="/products" className="btn-primary">
