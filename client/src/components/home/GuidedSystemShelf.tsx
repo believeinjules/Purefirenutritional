@@ -73,25 +73,30 @@ const PACK_COUNT_LABEL: Readonly<Record<string, string>> = {
   "revilab-ml-04": "30 Capsules",
 };
 
-/** Transparent cutout PNGs for shelf products whose catalog photo has a non-white backdrop. */
+/**
+ * Shelf-only copies of the 12 featured product photos, tightly cropped to the
+ * product (about 4–6px breathing room) so little blank margin is left around
+ * each box. Endoluten and Pielotax are transparent cutouts (their catalog photos
+ * had off-white backdrops); the others keep a white background and use multiply
+ * blending. products.ts and the product pages are untouched.
+ */
 const SHELF_IMAGE_OVERRIDE: Readonly<Record<string, string>> = {
-  "prime-peptide-brain": "/images/shelf/prime-peptide-brain.png",
-  endoluten: "/images/shelf/endoluten.png",
-  pielotax: "/images/shelf/pielotax.png",
-  // White-background photos with large empty margins, trimmed so the pack matches the Cytomax boxes' scale.
   "revilab-ml-01": "/images/shelf/revilab-ml-01.png",
   "revilab-ml-03": "/images/shelf/revilab-ml-03.png",
   "revilab-ml-04": "/images/shelf/revilab-ml-04.png",
+  gotratix: "/images/shelf/gotratix.png",
+  chelohart: "/images/shelf/chelohart.png",
+  sigumir: "/images/shelf/sigumir.png",
+  endoluten: "/images/shelf/endoluten.png",
+  "revilab-anti-age": "/images/shelf/revilab-anti-age.png",
   "revilab-pro-elements": "/images/shelf/revilab-pro-elements.png",
+  suprefort: "/images/shelf/suprefort.png",
+  svetinorm: "/images/shelf/svetinorm.png",
+  pielotax: "/images/shelf/pielotax.png",
 };
 
-/** Shelf copies that keep a white background, so they still use multiply blending. */
-const SHELF_WHITE_BG: ReadonlySet<string> = new Set([
-  "revilab-ml-01",
-  "revilab-ml-03",
-  "revilab-ml-04",
-  "revilab-pro-elements",
-]);
+/** Transparent cutouts: no multiply blending, so white box faces stay bright. */
+const SHELF_TRANSPARENT: ReadonlySet<string> = new Set(["endoluten", "pielotax"]);
 
 export function formulaLine(product: Pick<Product, "id" | "category">): string {
   return FORMULA_LINE[product.id] ?? product.category;
@@ -195,11 +200,11 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
 
       {/* Active category panel */}
       <div role="tabpanel" id={panelId} aria-labelledby={tabId(active.id)} tabIndex={0} className="focus:outline-none">
-        <p className="mx-auto mt-5 max-w-2xl text-center text-sm leading-relaxed text-gray-500">
+        <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-gray-500">
           {active.description}
         </p>
 
-        <ul className="mx-auto mt-6 grid max-w-4xl grid-cols-1 gap-3 md:grid-cols-3 md:gap-5" aria-label={active.title + " featured formulas"}>
+        <ul className="mx-auto mt-5 grid max-w-3xl grid-cols-1 gap-2.5 md:grid-cols-3 md:gap-4" aria-label={active.title + " featured formulas"}>
           {shelf.map((product) => {
             const href = "/products/" + product.id;
             const badge = classificationLabel(product.id);
@@ -210,16 +215,16 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
             return (
               <li
                 key={product.id}
-                className="flex items-stretch gap-3 rounded-2xl border border-gray-100 bg-white p-2.5 md:flex-col md:gap-0 md:p-0 md:overflow-hidden"
+                className="flex items-stretch gap-3 rounded-xl border border-gray-100 bg-white p-2 md:flex-col md:gap-0 md:p-0 md:overflow-hidden"
                 data-testid="guided-shelf-card"
               >
                 <Link
                   href={href}
                   aria-label={"View " + product.name}
-                  className="relative block w-[84px] flex-shrink-0 self-stretch overflow-hidden rounded-xl md:w-auto md:rounded-none focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+                  className="relative block h-[68px] w-[68px] flex-shrink-0 self-center overflow-hidden rounded-lg md:h-auto md:w-auto md:self-stretch md:rounded-none focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
                   style={{ backgroundColor: "#F7F5F1" }}
                 >
-                  <span className="block aspect-square w-full md:aspect-auto md:h-40">
+                  <span className="block h-full w-full md:h-28">
                     {imageSrc ? (
                       <img
                         {...(cutoutSrc
@@ -230,14 +235,14 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
                         height={400}
                         loading="lazy"
                         decoding="async"
-                        className="absolute inset-0 h-full w-full object-contain p-2 md:p-4"
-                        style={cutoutSrc && !SHELF_WHITE_BG.has(product.id) ? undefined : { mixBlendMode: "multiply" }}
+                        className="absolute inset-0 m-auto h-[calc(100%-10px)] w-[86%] object-contain md:h-[96px] md:w-[84%]"
+                        style={cutoutSrc && SHELF_TRANSPARENT.has(product.id) ? undefined : { mixBlendMode: "multiply" }}
                       />
                     ) : null}
                   </span>
                   {badge ? (
                     <span
-                      className="hidden md:inline-block absolute left-2.5 top-2.5 rounded-full border border-stone-200 bg-white/85 px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.12em] text-stone-600"
+                      className="hidden md:inline-block absolute left-2 top-2 rounded-full border border-stone-200 bg-white/85 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-[0.12em] text-stone-600"
                       data-testid="guided-shelf-badge"
                     >
                       {badge}
@@ -245,18 +250,18 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
                   ) : null}
                 </Link>
 
-                <div className="flex min-w-0 flex-1 flex-col justify-center py-0.5 md:p-4">
+                <div className="flex min-w-0 flex-1 flex-col justify-center py-0.5 md:p-3">
                   {badge ? (
                     <span className="mb-1 inline-block w-fit rounded-full border border-stone-200 bg-[#F7F5F1] px-1.5 py-px text-[9px] font-medium uppercase tracking-[0.1em] text-stone-600 md:hidden">
                       {badge}
                     </span>
                   ) : null}
                   <Link href={href} className="block focus:outline-none focus-visible:underline">
-                    <h3 className="text-[17px] font-semibold leading-tight text-gray-900 transition-colors hover:text-orange-600 md:text-lg">
+                    <h3 className="text-[15px] font-semibold leading-tight text-gray-900 transition-colors hover:text-orange-600 md:text-base">
                       {product.name}
                     </h3>
                   </Link>
-                  <p className="mt-1 text-xs leading-snug text-gray-500">
+                  <p className="mt-0.5 text-[11px] leading-snug text-gray-500 md:text-xs">
                     {line}
                     {count ? (
                       <>
@@ -265,7 +270,7 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
                       </>
                     ) : null}
                   </p>
-                  <div className="mt-2 flex items-baseline justify-between gap-3">
+                  <div className="mt-1.5 flex items-baseline justify-between gap-3">
                     <span className="text-sm font-semibold text-gray-900" data-testid="guided-shelf-price">
                       {formatUSD(product.priceUSD)}
                     </span>
@@ -283,7 +288,7 @@ export default function GuidedSystemShelf({ categories }: { categories: readonly
           })}
         </ul>
 
-        <div className="mt-6 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-8">
+        <div className="mt-5 flex flex-col items-center justify-center gap-2 text-center sm:flex-row sm:gap-8">
           <Link href={active.href}>
             <button
               type="button"
