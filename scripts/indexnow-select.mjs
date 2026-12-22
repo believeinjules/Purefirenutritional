@@ -45,6 +45,7 @@ export const FILE_ROUTES = {
   "client/src/pages/learn/RegistrationVsCoa.tsx": ["/learn/registration-certificate-vs-certificate-of-analysis"],
   "client/src/pages/learn/HowToChooseRetailer.tsx": ["/learn/how-to-choose-a-peptide-bioregulator-retailer"],
   "client/src/pages/learn/VesugenResearchSafety.tsx": ["/learn/vesugen-research-safety"],
+  "client/src/pages/learn/RevilabMlComparison.tsx": ["/learn/revilab-ml-01-vs-ml-03"],
 };
 
 const PATH_PREFIX_FILES = {

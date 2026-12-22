@@ -50,6 +50,22 @@ export const WHY_BUY_PATH = "/learn/why-buy-khavinson-peptides-from-pure-fire";
 export const BUY_KHAVINSON_USA_PATH = "/learn/buy-khavinson-peptides-usa";
 
 export const LEARN_ARTICLES: LearnArticle[] = [
+  // Newest Longevity Journal article (2026-12-22).
+  {
+    title: "Revilab ML 01 and ML 03: Combination Peptide Courses, Explained by Their Ingredients",
+    navLabel: "Revilab ML 01 vs ML 03",
+    hideFromNav: true,
+    href: "/learn/revilab-ml-01-vs-ml-03",
+    category: "science",
+    tags: ["khavinson", "oral-delivery", "mechanism"],
+    date: "2026-12-22",
+    description: "Revilab ML 01 and ML 03 compared by ingredient: the three peptide sequences in each, the added nutrients, course length, and how to check the lot before buying.",
+    cover: {
+      jpg: "/images/learn/revilab-ml-01-ml-03-hero.jpg",
+      webp: "/images/learn/revilab-ml-01-ml-03-hero.webp",
+      alt: "Pure Fire Nutritional Longevity Journal banner showing Revilab ML 01 (AA-1, AA-3, AA-10) and Revilab ML 03 (AA-5, AA-6, AA-7) 30-capsule combination peptide boxes with white capsules in front of sunlit water and olive branches, with the headline \"Revilab ML 01 and ML 03: Combination peptide courses, explained by their ingredients.\" and \"Capsules. No needles. Ever.\"",
+    },
+  },
   // Newest Longevity Journal batch (2026-11-11). Order here = /learn order among equal dates.
   {
     title: "How to Choose a Peptide Bioregulator Retailer",

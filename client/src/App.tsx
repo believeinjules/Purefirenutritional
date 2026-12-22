@@ -42,6 +42,7 @@ import {
   ArticlePerimenopauseOralEvidence,
   ArticleRegistrationVsCoa,
   ArticleResearchVsFdaApproval,
+  ArticleRevilabMlComparison,
   ArticleVesugenResearchSafety,
   ArticleWhyBuyFromPureFire,
   AuthAction,
@@ -151,6 +152,7 @@ function Router() {
       <Route path="/learn/registration-certificate-vs-certificate-of-analysis" component={ArticleRegistrationVsCoa} />
       <Route path="/learn/how-to-choose-a-peptide-bioregulator-retailer" component={ArticleHowToChooseRetailer} />
       <Route path="/learn/vesugen-research-safety" component={ArticleVesugenResearchSafety} />
+      <Route path="/learn/revilab-ml-01-vs-ml-03" component={ArticleRevilabMlComparison} />
       <Route path="/how-to-spot-a-fake" component={HowToSpotAFake} />
       <Route path="/privacy" component={PrivacyPolicy} />
       <Route path="/terms" component={TermsPolicy} />

@@ -43,6 +43,7 @@ export const PUBLIC_STATIC_ROUTES: string[] = [
   "/learn/registration-certificate-vs-certificate-of-analysis",
   "/learn/how-to-choose-a-peptide-bioregulator-retailer",
   "/learn/vesugen-research-safety",
+  "/learn/revilab-ml-01-vs-ml-03",
   // /privacy, /terms, /shipping, /returns
   ...POLICY_PATHS,
   ...DRAFTABLE_ROUTES.filter((r) => r.published).map((r) => r.path),

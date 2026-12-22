@@ -130,6 +130,11 @@ export const PUBLIC_PAGE_HEADS: Record<string, PageHead> = {
     description:
       "Vesugen is a short synthetic peptide (Lys-Glu-Asp) studied in blood vessel cells. What the laboratory and human research shows, and what it doesn't.",
   },
+  "/learn/revilab-ml-01-vs-ml-03": {
+    title: "Revilab ML 01 vs ML 03: Ingredients & Differences",
+    description:
+      "Revilab ML 01 vs ML 03: compare the peptide sequences, added nutrients, course length and label checks for both combination peptide bioregulator capsules.",
+  },
 };
 
 export const JOURNAL_TITLE = PUBLIC_PAGE_HEADS["/learn"].title;

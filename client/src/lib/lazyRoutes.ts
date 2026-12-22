@@ -36,6 +36,7 @@ export const loadArticleCytomaxesCytogensGlossary = () => import("@/pages/learn/
 export const loadArticleRegistrationVsCoa = () => import("@/pages/learn/RegistrationVsCoa");
 export const loadArticleHowToChooseRetailer = () => import("@/pages/learn/HowToChooseRetailer");
 export const loadArticleVesugenResearchSafety = () => import("@/pages/learn/VesugenResearchSafety");
+export const loadArticleRevilabMlComparison = () => import("@/pages/learn/RevilabMlComparison");
 
 export const Journal = lazyPage(loadJournal);
 export const Science = lazyPage(loadScience);
@@ -67,6 +68,7 @@ export const ArticleCytomaxesCytogensGlossary = lazyPage(loadArticleCytomaxesCyt
 export const ArticleRegistrationVsCoa = lazyPage(loadArticleRegistrationVsCoa);
 export const ArticleHowToChooseRetailer = lazyPage(loadArticleHowToChooseRetailer);
 export const ArticleVesugenResearchSafety = lazyPage(loadArticleVesugenResearchSafety);
+export const ArticleRevilabMlComparison = lazyPage(loadArticleRevilabMlComparison);
 
 const LEARN_ARTICLES: Record<string, () => Promise<unknown>> = {
   "/learn/what-are-khavinson-peptide-bioregulators": loadArticleKhavinsonPeptides,
@@ -81,6 +83,7 @@ const LEARN_ARTICLES: Record<string, () => Promise<unknown>> = {
   "/learn/registration-certificate-vs-certificate-of-analysis": loadArticleRegistrationVsCoa,
   "/learn/how-to-choose-a-peptide-bioregulator-retailer": loadArticleHowToChooseRetailer,
   "/learn/vesugen-research-safety": loadArticleVesugenResearchSafety,
+  "/learn/revilab-ml-01-vs-ml-03": loadArticleRevilabMlComparison,
 };
 
 const EXACT_LOADERS: Record<string, () => Promise<unknown>> = {
@@ -140,6 +143,7 @@ export const ALL_LAZY_IMPORTERS = [
   loadArticleRegistrationVsCoa,
   loadArticleHowToChooseRetailer,
   loadArticleVesugenResearchSafety,
+  loadArticleRevilabMlComparison,
 ];
 
 function normalizePath(pathname: string): string {
