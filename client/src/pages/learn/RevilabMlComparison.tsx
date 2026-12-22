@@ -6,6 +6,7 @@ import { requirePageHead } from "@/lib/seo/publicHeads";
 import { Link } from "wouter";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import LearnProductStrip from "@/components/learn/LearnProductStrip";
 import { ORGANIZATION_REF, JULIA_PERSON_REF } from "@/lib/seo";
 // Body text: Editorial approved draft (longevity-journal/revilab-ml-01-ml-03.md), 2026-12-22.
 const PATH = "/learn/revilab-ml-01-vs-ml-03";
@@ -299,6 +300,8 @@ export default function ArticleRevilabMlComparison() {
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-2">Where can I buy Revilab ML 01 and ML 03 in the U.S.?</h3>
 
             <p>Pure Fire Nutritional is an authorized U.S. retailer of Khavinson peptide bioregulators, including <Link href="/products/revilab-ml-01" className="text-orange-600 hover:underline">Revilab ML 01</Link> and <Link href="/products/revilab-ml-03" className="text-orange-600 hover:underline">Revilab ML 03</Link>. Wherever you buy, ask for the lot number, expiry date, and certificate of analysis for that exact lot.</p>
+
+            <LearnProductStrip productIds={["revilab-ml-01", "revilab-ml-03"]} />
 
             <hr className="my-10 border-gray-200" />
 
