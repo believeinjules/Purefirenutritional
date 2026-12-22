@@ -46,7 +46,7 @@ const FAQS = [
     a: "Current ML 01 and ML 03 ingredient lists include lactose. If you have a lactose or dairy sensitivity, check the label on your lot before use.",
   },
   {
-    q: "Where can I buy Revilab ML 01 and ML 03 in the USA?",
+    q: "Where can I buy Revilab ML 01 and ML 03 in the U.S.?",
     a: "Pure Fire Nutritional is an authorized U.S. retailer of Khavinson peptide bioregulators, including Revilab ML 01 and Revilab ML 03. Wherever you buy, ask for the lot number, expiry date, and certificate of analysis for that exact lot.",
   },
 ] as const;
@@ -296,7 +296,7 @@ export default function ArticleRevilabMlComparison() {
 
             <p>Current ML 01 and ML 03 ingredient lists include lactose. If you have a lactose or dairy sensitivity, check the label on your lot before use.</p>
 
-            <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-2">Where can I buy Revilab ML 01 and ML 03 in the USA?</h3>
+            <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-2">Where can I buy Revilab ML 01 and ML 03 in the U.S.?</h3>
 
             <p>Pure Fire Nutritional is an authorized U.S. retailer of Khavinson peptide bioregulators, including <Link href="/products/revilab-ml-01" className="text-orange-600 hover:underline">Revilab ML 01</Link> and <Link href="/products/revilab-ml-03" className="text-orange-600 hover:underline">Revilab ML 03</Link>. Wherever you buy, ask for the lot number, expiry date, and certificate of analysis for that exact lot.</p>
 
