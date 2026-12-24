@@ -7,6 +7,7 @@
  */
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { answerPeppy, sanitizeProfile, type PeppyDeps } from "../../../shared/peppy/respond.js";
+import { sanitizeCompareIds } from "../../../shared/compare.js";
 import {
   PEPPY_LIMITS,
   type PeppyHistoryTurn,
@@ -21,6 +22,7 @@ export interface ParsedPeppyRequest {
   message: string;
   history: PeppyHistoryTurn[];
   productId?: string;
+  compareProductIds?: string[];
   profile?: PeppyProfile;
 }
 
@@ -66,7 +68,14 @@ export function parsePeppyBody(
     typeof rec.productId === "string" && /^[a-z0-9-]{1,80}$/.test(rec.productId)
       ? rec.productId
       : undefined;
-  return { message, history, productId, profile: sanitizeProfile(rec.profile) };
+  const compareIds = sanitizeCompareIds(rec.compareProductIds);
+  return {
+    message,
+    history,
+    productId,
+    compareProductIds: compareIds.length >= 2 ? compareIds : undefined,
+    profile: sanitizeProfile(rec.profile),
+  };
 }
 
 export async function handlePeppy(

@@ -24,6 +24,8 @@ import {
   type ResearchSource,
 } from "./types.js";
 import { productAlternatives, productFamily, productResearch, productWhyFromCatalog, protocolLine } from "./engine.js";
+import { sanitizeCompareIds } from "../compare.js";
+import { composeCompareAnswer, mentionsAllComparedProducts } from "./compare-answer.js";
 
 /** Only short plain strings in known slots (the profile comes from the browser). */
 export function sanitizeProfile(p: unknown): PeppyProfile | undefined {
@@ -137,6 +139,7 @@ async function answerPeppyUnfiltered(
     message: string;
     history?: PeppyHistoryTurn[];
     productId?: string;
+    compareProductIds?: string[];
     usedSuggestions?: string[];
     profile?: PeppyProfile;
   },
@@ -182,14 +185,21 @@ async function answerPeppyUnfiltered(
     ...(req.usedSuggestions ?? []),
     ...history.filter(h => h.role === "user").map(h => h.content),
   ];
+  const compareIds = sanitizeCompareIds(req.compareProductIds);
+  const compareDraft =
+    compareIds.length >= 2 && !analysis.redFlag && analysis.safetyKind !== "disease"
+      ? composeCompareAnswer(req.message, compareIds, deps.catalog)
+      : null;
   // Related-question note on the draft too, so the LLM context can see it (re-applied after the rewrite).
-  const draft = applyRelatedTopics(composeFallback(analysis, deps.catalog, live, asked), analysis, deps.catalog);
+  const draft = compareDraft
+    ? compareDraft
+    : applyRelatedTopics(composeFallback(analysis, deps.catalog, live, asked), analysis, deps.catalog);
 
   const hardGuard =
     !!draft.gold ||
     !!analysis.redFlag ||
-    analysis.offTopic ||
-    analysis.greeting ||
+    (!compareDraft && analysis.offTopic) ||
+    (!compareDraft && analysis.greeting) ||
     analysis.shippingQuestion ||
     analysis.safetyKind === "pregnancy" ||
     analysis.safetyKind === "pediatric" ||
@@ -203,7 +213,7 @@ async function answerPeppyUnfiltered(
     ...analysis.topics.slice(0, 2).flatMap(t => t.sourceIds),
   ];
   const sources = pickSources(Array.from(new Set(ids)), live, 8);
-  const candidates = llmCandidates(analysis, deps.catalog, draft);
+  const candidates = compareDraft ? draft.products : llmCandidates(analysis, deps.catalog, draft);
   const ctx = buildLlmContext({
     analysis,
     sources,
@@ -213,6 +223,8 @@ async function answerPeppyUnfiltered(
     contextProductName: req.productId
       ? deps.catalog.get(req.productId)?.name
       : undefined,
+    compareProductIds: compareDraft ? compareIds : undefined,
+    catalog: deps.catalog,
   });
   try {
     const raw = await deps.callLlm(ctx);
@@ -224,7 +236,10 @@ async function answerPeppyUnfiltered(
       catalog: deps.catalog,
       draft,
     });
-    if (!validated) {
+    if (
+      !validated ||
+      (compareDraft && !mentionsAllComparedProducts(validated.response, compareIds, deps.catalog))
+    ) {
       meta.llm = "invalid";
       return { response: ensureProductNotes(draft), analysis, meta };
     }

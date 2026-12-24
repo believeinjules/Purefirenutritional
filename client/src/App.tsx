@@ -7,6 +7,9 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { CartProvider } from "./contexts/CartContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import { WishlistProvider } from "./contexts/WishlistContext";
+import { CompareProvider } from "./contexts/CompareContext";
+import CompareTray from "./components/compare/CompareTray";
+import CompareWithPepita from "./components/compare/CompareWithPepita";
 
 // Eager pages: home, shop (incl. category/list), PDP, cart, checkout.
 import Index from "./pages/Index";
@@ -171,6 +174,7 @@ function App() {
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
+              <CompareProvider>
               <TooltipProvider>
                 {/* Top offset keeps the add-to-cart toast (top-center) under the 80px sticky header. */}
                 <Toaster offset={{ top: 92 }} mobileOffset={{ top: 92 }} />
@@ -178,7 +182,10 @@ function App() {
                 <Router />
                 {/* Overlay only; popup code loads after mount. */}
                 <DailyFireLazy />
+                <CompareTray />
+                <CompareWithPepita />
               </TooltipProvider>
+              </CompareProvider>
             </WishlistProvider>
           </CartProvider>
         </AuthProvider>

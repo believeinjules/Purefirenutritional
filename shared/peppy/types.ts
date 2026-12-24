@@ -209,6 +209,8 @@ export interface PeppyRequestBody {
   history?: PeppyHistoryTurn[];
   /** Product page hand-off (/ai-assistant?product=...). */
   productId?: string;
+  /** Canonical product IDs (2–3) selected in Compare with Pepita. */
+  compareProductIds?: string[];
   goal?: "preventive" | "restorative";
   /** Slots remembered from earlier answers in this chat (fallback memory). */
   profile?: PeppyProfile;

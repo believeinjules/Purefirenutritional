@@ -15,6 +15,8 @@ import {
   AlertTriangle,
   ClipboardList,
   Loader2,
+  Scale,
+  Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +32,10 @@ import {
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { getProductById, products as catalogProducts } from "@/data/products";
+import { useCompare, MAX_COMPARE_ITEMS } from "@/contexts/CompareContext";
+import { BRAIN_PILOT_COMPARE_IDS } from "@shared/compare";
+import { isHiddenProduct } from "@shared/hidden-products";
+import { trackCompareEvent } from "@/lib/compareAnalytics";
 import type { ProtocolGoal, ProtocolSex } from "@/data/protocols";
 import {
   GOAL_TEXT,
@@ -106,6 +112,8 @@ const nextId = () => `m${++messageSeq}`;
 
 export default function AIAssistant() {
   const [showDisclaimer, setShowDisclaimer] = useState(false);
+  const { items: compareItems, productIds: compareIds, addProduct: addCompareProduct, setSelection: setCompareSelection, openCompare } = useCompare();
+  const [comparePick, setComparePick] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -320,6 +328,95 @@ export default function AIAssistant() {
               Curious about peptides, longevity, or how your body works? Ask Pepita AI Concierge. She’ll help you explore the science, understand your options, and find what’s relevant to you.
             </p>
           </div>
+
+
+          {/* Optional Compare with Pepita entry point (additive; conversational chat stays primary) */}
+          <Card
+            className="mb-4 border-[#7B1E2B]/20 bg-[#FAF7F2]/80"
+            data-testid="pepita-compare-entry"
+          >
+            <CardContent className="p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white">
+                    <Scale className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2 className="font-serif text-base font-bold text-stone-900">
+                      Compare with Pepita
+                    </h2>
+                    <p className="text-xs text-stone-600">
+                      Compare 2–3 formulations side by side using verified ingredients, live prices, and cited research.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="pepita-brain-pilot-btn"
+                    onClick={() => {
+                      setCompareSelection(
+                        BRAIN_PILOT_COMPARE_IDS.map(productId => ({ productId }))
+                      );
+                      trackCompareEvent({ name: "pepita_mode_open", mode: "compare" });
+                      openCompare("ai-assistant-brain-pilot");
+                    }}
+                    className="min-h-[36px] rounded-full bg-brand-gradient px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] focus-visible:ring-offset-2"
+                  >
+                    Compare brain formulations (Cerluten · Pinealon · Revilab ML 03)
+                  </button>
+                  {compareItems.length >= 2 && (
+                    <button
+                      type="button"
+                      data-testid="pepita-open-current-compare"
+                      onClick={() => {
+                        trackCompareEvent({ name: "pepita_mode_open", mode: "compare" });
+                        openCompare("ai-assistant-current");
+                      }}
+                      className="min-h-[36px] rounded-full border border-[#7B1E2B]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#7B1E2B] hover:bg-[#7B1E2B]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                    >
+                      Open current selection ({compareItems.length})
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-200/80 pt-3">
+                <label htmlFor="ai-compare-picker" className="text-xs font-medium text-stone-700">
+                  Or pick products ({compareItems.length}/{MAX_COMPARE_ITEMS}):
+                </label>
+                <select
+                  id="ai-compare-picker"
+                  value={comparePick}
+                  onChange={e => setComparePick(e.target.value)}
+                  className="min-h-[36px] flex-1 rounded-lg border border-stone-300 bg-white px-2.5 text-xs text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] sm:max-w-xs"
+                >
+                  <option value="">Choose a product to add…</option>
+                  {catalogProducts
+                    .filter(p => !isHiddenProduct(p) && !compareIds.includes(p.id))
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map(p => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} — ${p.priceUSD}
+                      </option>
+                    ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={!comparePick || compareItems.length >= MAX_COMPARE_ITEMS}
+                  onClick={() => {
+                    if (!comparePick) return;
+                    addCompareProduct(comparePick);
+                    setComparePick("");
+                  }}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 hover:border-[#7B1E2B] hover:text-[#7B1E2B] disabled:opacity-40"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Add to compare
+                </button>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Product context from the product page */}
           {contextProduct && (
