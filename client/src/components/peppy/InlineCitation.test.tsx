@@ -58,7 +58,12 @@ describe("InlineCitation inside PeppyAnswer", () => {
     fireEvent.click(citBtn);
     const popover = screen.getByTestId("inline-citation-popover-1");
     expect(popover.textContent).toContain("Peer-reviewed research");
-    expect(popover.textContent).toContain("Scope: Related peptide");
+    expect(popover.textContent).toContain("Evidence scope:");
+    expect(popover.textContent).toContain("Related biological research");
+    expect(popover.textContent).toContain("Study design:");
+    expect(popover.textContent).toContain("Systematic review");
+    expect(screen.queryByTestId("pepita-consult-line")).toBeNull();
+    expect(screen.queryByTestId("pepita-health-footer")).toBeNull();
     expect(popover.textContent).toContain("Peptide Regulation of Gene Expression");
     expect(popover.textContent).toContain("Khavinson VK et al.");
     expect(popover.textContent).toContain("PubMed 34834147");

@@ -31,7 +31,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { getProductById, products as catalogProducts } from "@/data/products";
 import { useCompare } from "@/contexts/CompareContext";
-import { BRAIN_PILOT_COMPARE_IDS } from "@shared/compare";
+import { BRAIN_PILOT_COMPARE_IDS, extractComparePriority } from "@shared/compare";
 import { trackCompareEvent } from "@/lib/compareAnalytics";
 import CompareProductPicker from "@/components/compare/CompareProductPicker";
 import type { ProtocolGoal, ProtocolSex } from "@/data/protocols";
@@ -110,7 +110,14 @@ const nextId = () => `m${++messageSeq}`;
 
 export default function AIAssistant() {
   const [showDisclaimer, setShowDisclaimer] = useState(false);
-  const { items: compareItems, productIds: compareIds, setSelection: setCompareSelection, openCompare } = useCompare();
+  const {
+    items: compareItems,
+    productIds: compareIds,
+    setSelection: setCompareSelection,
+    openCompare,
+    setConversationContext,
+    registerChatContinuation,
+  } = useCompare();
   const [comparePickerOpen, setComparePickerOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -218,7 +225,7 @@ export default function AIAssistant() {
   };
 
   const send = useCallback(
-    async (preset?: string) => {
+    async (preset?: string, compareProductIds?: string[]) => {
       const text = (preset ?? input)
         .replace(/\s+/g, " ")
         .trim()
@@ -229,6 +236,15 @@ export default function AIAssistant() {
         .map(m => ({ role: m.role, content: historyText(m) }));
       const nextProfile = extractProfile(text, profile);
       setProfile(nextProfile);
+      const detectedPriority = extractComparePriority(text);
+      const discussedIds = catalogProducts
+        .filter(p => text.toLowerCase().includes(p.name.toLowerCase()))
+        .map(p => p.id);
+      setConversationContext({
+        lastQuestion: text,
+        ...(detectedPriority ? { priority: detectedPriority } : {}),
+        ...(discussedIds.length > 0 ? { discussedProductIds: discussedIds } : {}),
+      });
       setMessages(prev => [...prev, { id: nextId(), role: "user", text }]);
       setInput("");
       setIsLoading(true);
@@ -237,6 +253,7 @@ export default function AIAssistant() {
         history,
         productId: contextProduct?.id,
         profile: nextProfile,
+        ...(compareProductIds && compareProductIds.length >= 2 ? { compareProductIds } : {}),
       });
       setMessages(prev => [
         ...prev,
@@ -247,8 +264,17 @@ export default function AIAssistant() {
         .getElementById(`${baseId}-input`)
         ?.focus({ preventScroll: true });
     },
-    [input, isLoading, messages, contextProduct?.id, baseId, profile]
+    [input, isLoading, messages, contextProduct?.id, baseId, profile, setConversationContext]
   );
+
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  useEffect(() => {
+    registerChatContinuation((question, productIds) => {
+      void sendRef.current(question, productIds);
+    });
+    return () => registerChatContinuation(null);
+  }, [registerChatContinuation]);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -644,8 +670,7 @@ export default function AIAssistant() {
 
           {/* Disclaimer Footer */}
           <p className="text-xs text-gray-500 text-center">
-            These statements have not been evaluated by the FDA. Always
-            consult a medical professional.{" "}
+            These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.{" "}
             <button
               type="button"
               onClick={() => setShowDisclaimer(true)}

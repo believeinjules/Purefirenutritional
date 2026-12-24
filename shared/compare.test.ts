@@ -82,7 +82,7 @@ describe("shared/compare — verified product & evidence foundation", () => {
     const take2 = buildPepitasTake([cerluten, pinealon], analyzeCompareOverlap([cerluten, pinealon]));
     const words2 = take2.trim().split(/\s+/).length;
     expect(words2).toBeGreaterThanOrEqual(28);
-    expect(words2).toBeLessThanOrEqual(52);
+    expect(words2).toBeLessThanOrEqual(95);
     expect(take2).toContain("Cerluten");
     expect(take2).toContain("Pinealon");
     expect(take2).not.toContain("Revilab ML 03");
@@ -91,7 +91,7 @@ describe("shared/compare — verified product & evidence foundation", () => {
     const take3 = buildPepitasTake([cerluten, pinealon, ml03], analyzeCompareOverlap([cerluten, pinealon, ml03]));
     const words3 = take3.trim().split(/\s+/).length;
     expect(words3).toBeGreaterThanOrEqual(28);
-    expect(words3).toBeLessThanOrEqual(52);
+    expect(words3).toBeLessThanOrEqual(95);
     expect(take3).toContain("Cerluten");
     expect(take3).toContain("Pinealon");
     expect(take3).toContain("Revilab ML 03");

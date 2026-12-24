@@ -53,7 +53,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
   const hasLearnMore = learnMore.length > 0 || answer.research.length > 0;
   const research = answer.research.slice(0, MAX_RESEARCH_LINKS);
   const medicalFirst = !!answer.safety && answer.safety.level !== "info";
-  const substantive = answer.showDisclaimer || urgent;
+  const medicalCaution = urgent || medicalFirst || answer.layout === "symptom";
   const facts = answer.dosingFacts;
   const protocols = urgent ? [] : (answer.protocols ?? []);
   const layout = urgent ? undefined : answer.layout;
@@ -65,7 +65,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
       <h2 id={headingId} className="sr-only">
         Pepita's answer
       </h2>
-      {substantive && (
+      {medicalCaution && (
         <p className="font-medium text-gray-900" data-testid="pepita-consult-line">{CONSULT_LINE}</p>
       )}
       {answer.safety && medicalFirst && layout !== "symptom" && <SafetyCallout notice={answer.safety} />}
@@ -221,7 +221,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
         </div>
       )}
 
-      {substantive && (layout === "symptom" ? (
+      {medicalCaution && (layout === "symptom" ? (
         <aside
           className="flex items-start gap-3 rounded-2xl bg-pink-50 px-4 py-3 text-xs leading-snug text-gray-700 ring-1 ring-pink-100"
           data-testid="pepita-health-footer"

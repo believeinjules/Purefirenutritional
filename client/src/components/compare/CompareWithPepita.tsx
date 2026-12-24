@@ -19,6 +19,7 @@ import {
   analyzeCompareOverlap,
   BRAIN_PILOT_COMPARE_IDS,
   buildCompareCostSummary,
+  buildCompareFollowUps,
   buildCompareRecord,
   buildPepitasTake,
   type CompareProductRecord,
@@ -71,6 +72,8 @@ export default function CompareWithPepita() {
     setVariant,
     setSelection,
     closeCompare,
+    conversationContext,
+    continueInChat,
   } = useCompare();
   const { addToCart } = useCart();
 
@@ -78,6 +81,9 @@ export default function CompareWithPepita() {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const researchAccRef = useRef<HTMLDivElement>(null);
   const pepitaInputRef = useRef<HTMLInputElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const cardsSectionRef = useRef<HTMLElement>(null);
+  const [showMobileSticky, setShowMobileSticky] = useState(false);
 
   const [catalog, setCatalog] = useState<Product[]>(staticProducts);
   const [differencesOnly, setDifferencesOnly] = useState(false);
@@ -196,19 +202,29 @@ export default function CompareWithPepita() {
   );
 
   const pepitasTake = useMemo(
-    () => buildPepitasTake(columns.map(c => c.record), overlap),
-    [columns, overlap]
+    () => buildPepitasTake(columns.map(c => c.record), overlap, conversationContext),
+    [columns, overlap, conversationContext]
   );
 
-  const mobileVisibleRecords = useMemo(() => {
-    if (columns.length <= 2) return columns.map(c => c.record);
-    return [columns[safeMobileIndices[0]].record, columns[safeMobileIndices[1]].record];
+  const mobileVisibleColumns = useMemo(() => {
+    if (columns.length <= 2) return columns;
+    return [columns[safeMobileIndices[0]], columns[safeMobileIndices[1]]];
   }, [columns, safeMobileIndices]);
+
+  const mobileVisibleRecords = useMemo(
+    () => mobileVisibleColumns.map(c => c.record),
+    [mobileVisibleColumns]
+  );
 
   const mobilePepitasTake = useMemo(() => {
     const mOverlap = analyzeCompareOverlap(mobileVisibleRecords);
-    return buildPepitasTake(mobileVisibleRecords, mOverlap);
-  }, [mobileVisibleRecords]);
+    return buildPepitasTake(mobileVisibleRecords, mOverlap, conversationContext);
+  }, [mobileVisibleRecords, conversationContext]);
+
+  const dynamicFollowUps = useMemo(
+    () => buildCompareFollowUps(columns.map(c => c.record), overlap),
+    [columns, overlap]
+  );
 
   const toggleAccordion = (id: AccordionId) => {
     setOpenAccordions(prev => ({ ...prev, [id]: !prev[id] }));
@@ -233,6 +249,11 @@ export default function CompareWithPepita() {
     async (question: string) => {
       const clean = question.trim();
       if (!clean || columns.length < 2 || qaLoading) return;
+      const ids = columns.map(c => c.product.id);
+      if (continueInChat(clean, ids)) {
+        setQaInput("");
+        return;
+      }
       setQaLoading(true);
       setQaError(null);
       const history: PeppyHistoryTurn[] = qaTurns.flatMap(t => [
@@ -260,7 +281,7 @@ export default function CompareWithPepita() {
         setQaInput("");
       }
     },
-    [columns, qaLoading, qaTurns]
+    [columns, qaLoading, qaTurns, continueInChat]
   );
 
   const onQaSubmit = (e: FormEvent) => {
@@ -634,7 +655,7 @@ export default function CompareWithPepita() {
                   Compare with Pepita
                 </h2>
                 <p className="hidden text-xs text-stone-600 sm:block">
-                  Editorial formulation guide — verified composition, live pricing, and research transparency.
+                  Compare formulations, ingredients and research.
                 </p>
               </div>
             </div>
@@ -652,8 +673,7 @@ export default function CompareWithPepita() {
                 }`}
               >
                 {differencesOnly && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-                <span className="hidden sm:inline">Show differences only</span>
-                <span className="sm:hidden">Differences</span>
+                <span>Differences only</span>
               </button>
 
               {columns.length < MAX_COMPARE_ITEMS && (
@@ -681,7 +701,38 @@ export default function CompareWithPepita() {
           </header>
 
           {/* Naturally Scrolling Editorial Body (no oversized sticky headers or footers) */}
-          <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-6 sm:py-6">
+          <div
+            ref={scrollContainerRef}
+            onScroll={() => {
+              const scroller = scrollContainerRef.current;
+              const cardsEl = cardsSectionRef.current;
+              if (!scroller || !cardsEl) return;
+              const scrollerTop = scroller.getBoundingClientRect().top;
+              const cardsBottom = cardsEl.getBoundingClientRect().bottom;
+              setShowMobileSticky(cardsBottom < scrollerTop + 12);
+            }}
+            className="relative flex-1 overflow-y-auto overflow-x-hidden px-4 py-3.5 sm:px-6 sm:py-6"
+          >
+            {/* Compact Mobile Sticky Product-Name Strip (only appears after scrolling past product cards) */}
+            {showMobileSticky && mobileVisibleColumns.length >= 2 && (
+              <div
+                data-testid="compare-mobile-sticky-header"
+                className="sticky -top-3.5 z-10 -mx-4 -mt-3.5 mb-3 border-b border-stone-200/90 bg-white/95 px-4 py-2 shadow-xs backdrop-blur-sm md:hidden"
+              >
+                <div className="grid grid-cols-2 gap-3">
+                  {mobileVisibleColumns.slice(0, 2).map(col => (
+                    <div key={col.product.id} className="flex min-w-0 items-baseline justify-between gap-1">
+                      <span className="truncate font-serif text-xs font-bold text-stone-900">
+                        {col.product.name}
+                      </span>
+                      <span className="shrink-0 text-[11px] font-semibold text-[#7B1E2B]">
+                        ${col.priceUSD}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             {columns.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-stone-300 bg-[#FAF7F2] p-8 text-center">
                 <p className="font-serif text-lg font-bold text-stone-900">
@@ -718,7 +769,7 @@ export default function CompareWithPepita() {
                     data-testid="compare-mobile-switcher"
                   >
                     <p className="mb-2 text-[11px] font-medium text-stone-600">
-                      Viewing 2 of 3 side by side — tap any product to swap:
+                      Select two to compare
                     </p>
                     <div className="grid grid-cols-3 gap-1.5">
                       {columns.map((col, idx) => {
@@ -746,17 +797,18 @@ export default function CompareWithPepita() {
 
                 {/* Editorial Product Headers (Larger photography, consistent hierarchy, zero gridlines) */}
                 <section
+                  ref={cardsSectionRef}
                   aria-label="Selected products"
-                  className={`grid grid-cols-2 gap-3 ${desktopGridCols} sm:gap-6`}
+                  className={`grid grid-cols-2 gap-2.5 ${desktopGridCols} sm:gap-6`}
                 >
                   {columns.map((col, idx) => (
                     <article
                       key={col.product.id}
                       data-testid={`compare-col-${col.product.id}`}
-                      className={`min-w-0 flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-3 sm:p-5 ${colVisibilityClass(idx)}`}
+                      className={`min-w-0 flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-2.5 sm:p-5 ${colVisibilityClass(idx)}`}
                     >
                       <div>
-                        <div className="relative flex justify-center rounded-xl bg-[#FAF7F2] p-2 sm:p-4">
+                        <div className="relative flex justify-center rounded-xl bg-[#FAF7F2] p-1.5 sm:p-4">
                           <Link
                             href={`/products/${col.product.id}`}
                             onClick={closeCompare}
@@ -765,7 +817,7 @@ export default function CompareWithPepita() {
                             <img
                               src={col.product.image}
                               alt={col.product.name}
-                              className="h-20 w-20 object-contain transition-transform duration-200 hover:scale-[1.03] sm:h-32 sm:w-32"
+                              className="h-16 w-16 object-contain transition-transform duration-200 hover:scale-[1.03] sm:h-32 sm:w-32"
                             />
                           </Link>
                           <button
@@ -1014,7 +1066,7 @@ export default function CompareWithPepita() {
                     </div>
 
                     <div className="mt-3 flex flex-wrap gap-1.5">
-                      {SUGGESTED_COMPARE_PROMPTS.map(prompt => (
+                      {dynamicFollowUps.map(prompt => (
                         <button
                           key={prompt}
                           type="button"

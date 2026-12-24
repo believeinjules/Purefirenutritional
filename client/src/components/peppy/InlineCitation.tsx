@@ -2,30 +2,90 @@ import { useEffect, useId, useRef, useState } from "react";
 import { BookOpen, ExternalLink, FileText, X } from "lucide-react";
 import type { PeppySourceCard, StudyType } from "@shared/peppy/types";
 
-const STUDY_TYPE_LABELS: Record<StudyType, string> = {
-  "systematic-review": "Systematic review",
-  rct: "Randomized human study",
-  clinical: "Human clinical study",
-  observational: "Observational human study",
-  review: "Scientific review",
-  animal: "Laboratory / animal model",
-  "in-vitro": "Laboratory / cell model",
-  guidance: "Regulatory guidance",
-  other: "Published study",
-};
+export type EvidenceScope =
+  | "Direct formulation research"
+  | "Ingredient or peptide research"
+  | "Related biological research";
 
-function classifySourceCategory(source: PeppySourceCard): "Peer-reviewed research" | "Regulatory / manufacturer documentation" {
-  if (source.kind === "pubmed" || /pubmed.ncbi.nlm.nih.gov|pmc.ncbi.nlm.nih.gov|doi.org/i.test(source.url)) {
+export type StudyDesignLabel =
+  | "Human randomized controlled trial"
+  | "Human observational study"
+  | "Other human clinical research"
+  | "Animal study"
+  | "In vitro or cellular study"
+  | "Systematic review"
+  | "Narrative review"
+  | "Mechanistic research"
+  | "Regulatory guidance";
+
+export function classifySourceCategory(
+  source: PeppySourceCard
+): "Peer-reviewed research" | "Regulatory / manufacturer documentation" {
+  if (
+    source.kind === "pubmed" ||
+    /pubmed\.ncbi\.nlm\.nih\.gov|pmc\.ncbi\.nlm\.nih\.gov|doi\.org/i.test(source.url)
+  ) {
     return "Peer-reviewed research";
   }
   return "Regulatory / manufacturer documentation";
 }
 
-function classifyResearchScope(source: PeppySourceCard): "Related peptide" | "Experimental formulation" | "Exact marketed product" {
-  if (source.studyType === "animal" || source.studyType === "in-vitro") {
-    return "Experimental formulation";
+/**
+ * Separate Evidence Scope from Study Design.
+ * Never classifies a general biological/gene-expression review as direct formulation research.
+ */
+export function classifyEvidenceScope(source: PeppySourceCard): EvidenceScope {
+  const combined = `${source.title} ${source.finding ?? ""}`;
+  if (
+    /\bfinished\s+oral\s+product\s+trial\b|\bmarketed\s+oral\s+formulation\s+trial\b/i.test(
+      combined
+    )
+  ) {
+    return "Direct formulation research";
   }
-  return "Related peptide";
+  if (
+    /\b(pinealon|cerluten|endoluten|vladonix|vesugen|ventfort|sigumir|cartalax|visoluten|epitalon|epithalon|epithalamin|cortexin|cortagen|vilon|livagen|prostamax|bronchogen|pancragen|cardiogen|chonluten|testagen|ovagen|crystagen|edr\b|aedg|keda|t-38|t-34|a-5|ac-5|aa-5|tripeptide|tetrapeptide|short\s+peptide)/i.test(
+      combined
+    )
+  ) {
+    // General gene-expression / broad biological mechanism reviews remain Related biological research
+    if (
+      (source.studyType === "review" || source.studyType === "systematic-review") &&
+      /\bgene\s+expression\b|\bepigenetic\b|\bpeptide\s+regulation\b|\bgeroprotect/i.test(
+        source.title
+      ) &&
+      !/\b(pinealon|cerluten|endoluten|epitalon|cortexin|vesugen|vladonix|edr)\b/i.test(
+        source.title
+      )
+    ) {
+      return "Related biological research";
+    }
+    return "Ingredient or peptide research";
+  }
+  return "Related biological research";
+}
+
+export function classifyStudyDesign(source: PeppySourceCard): StudyDesignLabel {
+  const map: Record<StudyType, StudyDesignLabel> = {
+    rct: "Human randomized controlled trial",
+    observational: "Human observational study",
+    clinical: "Other human clinical research",
+    animal: "Animal study",
+    "in-vitro": "In vitro or cellular study",
+    "systematic-review": "Systematic review",
+    review: "Narrative review",
+    guidance: "Regulatory guidance",
+    other: "Mechanistic research",
+  };
+  if (
+    source.studyType === "review" &&
+    /\bmechanis|\bgene\s+expression\b|\bepigenetic\b/i.test(
+      `${source.title}`
+    )
+  ) {
+    return "Mechanistic research";
+  }
+  return map[source.studyType] ?? "Mechanistic research";
 }
 
 function resolveFullTextUrl(source: PeppySourceCard): string | null {
@@ -45,18 +105,21 @@ export default function InlineCitation({ source, n }: InlineCitationProps) {
   const [pinned, setPinned] = useState(false);
   const [placeBelow, setPlaceBelow] = useState(true);
   const open = hovered || pinned;
-  const closeAll = () => { setHovered(false); setPinned(false); };
+  const closeAll = () => {
+    setHovered(false);
+    setPinned(false);
+  };
   const updatePlacement = () => {
     const rect = containerRef.current?.getBoundingClientRect();
-    if (rect) setPlaceBelow(rect.top < 340);
+    if (rect) setPlaceBelow(rect.top < 460);
   };
   const containerRef = useRef<HTMLSpanElement>(null);
   const closeTimer = useRef<number | null>(null);
   const headingId = useId();
 
   const category = classifySourceCategory(source);
-  const scope = classifyResearchScope(source);
-  const studyTypeLabel = STUDY_TYPE_LABELS[source.studyType] ?? "Published study";
+  const evidenceScope = classifyEvidenceScope(source);
+  const studyDesign = classifyStudyDesign(source);
   const fullTextUrl = resolveFullTextUrl(source);
   const doiUrl = source.doi
     ? source.doi.startsWith("http")
@@ -100,32 +163,43 @@ export default function InlineCitation({ source, n }: InlineCitationProps) {
         <span className="inline-flex rounded-full bg-[#7B1E2B]/10 px-2 py-0.5 text-[10px] font-semibold text-[#7B1E2B]">
           {category}
         </span>
-        <span className="inline-flex rounded-full border border-stone-200 bg-[#FAF7F2] px-2 py-0.5 text-[10px] font-medium text-stone-700">
-          Scope: {scope}
-        </span>
-        <span className="inline-flex rounded-full border border-stone-200 bg-white px-2 py-0.5 text-[10px] font-medium text-stone-600">
-          {studyTypeLabel}
-        </span>
       </div>
+
+      <dl className="grid grid-cols-1 gap-1 rounded-lg border border-stone-200/80 bg-[#FAF7F2] px-2.5 py-2 text-[11px]">
+        <div className="flex flex-wrap items-baseline gap-1">
+          <dt className="font-semibold text-stone-700">Evidence scope:</dt>
+          <dd className="text-stone-800" data-testid="citation-evidence-scope">
+            {evidenceScope}
+          </dd>
+        </div>
+        <div className="flex flex-wrap items-baseline gap-1">
+          <dt className="font-semibold text-stone-700">Study design:</dt>
+          <dd className="text-stone-800" data-testid="citation-study-design">
+            {studyDesign}
+          </dd>
+        </div>
+      </dl>
 
       <div>
-        <h4 id={headingId} className="font-serif text-sm font-bold leading-snug text-stone-900">
+        <h4 id={headingId} className="font-serif text-sm font-semibold leading-snug text-stone-900">
           {source.title}
         </h4>
-        {(source.authors || source.journal || source.year) && (
-          <p className="mt-1 text-[11px] text-stone-500">
-            {[source.authors, source.journal, source.year].filter(Boolean).join(" · ")}
-          </p>
-        )}
+        <p className="mt-1 text-[11px] text-stone-500">
+          {[source.authors, source.journal, source.year ? String(source.year) : null]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
       </div>
 
-      {source.finding && (
-        <p className="text-xs text-stone-800">{source.finding}</p>
+      {(source.finding) && (
+        <p className="text-xs leading-relaxed text-stone-700">
+          {source.finding}
+        </p>
       )}
 
       {source.limitation && (
-        <p className="rounded-lg bg-[#FAF7F2] px-2.5 py-1.5 text-[11px] text-stone-600">
-          <span className="font-semibold text-stone-800">Context: </span>
+        <p className="rounded-lg border border-stone-200/80 bg-[#FAF7F2] px-2.5 py-1.5 text-[11px] leading-snug text-stone-600">
+          <span className="font-semibold text-stone-700">Limitation: </span>
           {source.limitation}
         </p>
       )}
@@ -135,33 +209,34 @@ export default function InlineCitation({ source, n }: InlineCitationProps) {
           href={source.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-semibold text-[#7B1E2B] underline-offset-2 hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#7B1E2B] hover:underline"
         >
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
           {source.pmid ? `PubMed ${source.pmid}` : "View source"}
           <ExternalLink className="h-3 w-3" aria-hidden="true" />
         </a>
-        {doiUrl && doiUrl !== source.url && (
+
+        {doiUrl && (
           <a
             href={doiUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-medium text-stone-700 underline-offset-2 hover:text-[#7B1E2B] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 hover:text-[#7B1E2B] hover:underline"
           >
             DOI
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
           </a>
         )}
+
         {fullTextUrl && (
           <a
             href={fullTextUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-medium text-stone-700 underline-offset-2 hover:text-[#7B1E2B] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#7B1E2B] hover:underline"
           >
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            Full-text PDF / PMC
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            Full-text PDF
           </a>
         )}
       </div>
@@ -173,43 +248,40 @@ export default function InlineCitation({ source, n }: InlineCitationProps) {
       ref={containerRef}
       className="relative inline-block align-baseline"
       onMouseEnter={() => {
-        if (typeof window !== "undefined" && window.innerWidth >= 640) {
-          cancelClose();
-          updatePlacement();
-          setHovered(true);
-        }
+        cancelClose();
+        updatePlacement();
+        setHovered(true);
       }}
-      onMouseLeave={() => {
-        if (typeof window !== "undefined" && window.innerWidth >= 640) {
-          scheduleClose();
-        }
-      }}
+      onMouseLeave={scheduleClose}
     >
       <button
         type="button"
-        data-testid={`inline-citation-${n}`}
         aria-expanded={open}
-        aria-label={`View scientific reference ${n}: ${source.title}`}
+        aria-label={`Citation ${n}: ${source.title}`}
+        data-testid={`inline-citation-${n}`}
         onClick={e => {
           e.stopPropagation();
+          cancelClose();
           updatePlacement();
           setPinned(v => !v);
         }}
-        className="mx-0.5 inline-flex items-center rounded bg-[#7B1E2B]/10 px-1 py-0.5 align-super font-mono text-[10px] font-semibold leading-none text-[#7B1E2B] transition-colors hover:bg-[#7B1E2B]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+        className="mx-0.5 inline-flex items-center rounded bg-[#7B1E2B]/10 px-1 py-0 text-[11px] font-semibold leading-tight text-[#7B1E2B] align-super transition-colors hover:bg-[#7B1E2B]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
       >
         [{n}]
       </button>
 
       {open && (
         <>
-          {/* Desktop Popover (>= sm) */}
+          {/* Desktop positioned popover */}
           <div
             role="dialog"
             aria-labelledby={headingId}
             data-testid={`inline-citation-popover-${n}`}
             onMouseEnter={cancelClose}
             onMouseLeave={scheduleClose}
-            className={`hidden sm:block absolute left-1/2 z-50 w-80 -translate-x-1/2 rounded-xl border border-stone-200 bg-white p-3.5 shadow-xl ${placeBelow ? "top-full mt-2" : "bottom-full mb-2"}`}
+            className={`hidden sm:block absolute left-0 z-50 w-80 max-w-[85vw] rounded-xl border border-stone-200 bg-white p-3.5 shadow-xl ${
+              placeBelow ? "top-full mt-2" : "bottom-full mb-2"
+            }`}
           >
             <div className="mb-1 flex items-center justify-between">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">
@@ -217,9 +289,9 @@ export default function InlineCitation({ source, n }: InlineCitationProps) {
               </span>
               <button
                 type="button"
-                onClick={() => closeAll()}
+                onClick={closeAll}
                 aria-label="Close citation preview"
-                className="rounded-full p-0.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                className="rounded p-0.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -227,26 +299,26 @@ export default function InlineCitation({ source, n }: InlineCitationProps) {
             {previewBody}
           </div>
 
-          {/* Mobile Accessible Bottom Sheet (< sm) */}
+          {/* Mobile accessible bottom sheet */}
           <div
             className="fixed inset-0 z-50 flex items-end bg-black/45 sm:hidden"
-            onClick={() => closeAll()}
+            onClick={closeAll}
+            data-testid={`inline-citation-sheet-${n}`}
           >
             <div
               role="dialog"
               aria-modal="true"
               aria-labelledby={headingId}
-              data-testid={`inline-citation-sheet-${n}`}
               onClick={e => e.stopPropagation()}
-              className="max-h-[75vh] w-full overflow-y-auto rounded-t-2xl border-t border-stone-200 bg-white px-4 pb-6 pt-4 shadow-2xl"
+              className="w-full max-h-[80vh] overflow-y-auto rounded-t-2xl border-t border-stone-200 bg-white p-4 pb-6 shadow-2xl"
             >
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7B1E2B]">
-                  Reference [{n}]
+              <div className="mb-3 flex items-center justify-between border-b border-stone-100 pb-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#7B1E2B]">
+                  Scientific Reference [{n}]
                 </span>
                 <button
                   type="button"
-                  onClick={() => closeAll()}
+                  onClick={closeAll}
                   aria-label="Close citation sheet"
                   className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 text-stone-600"
                 >

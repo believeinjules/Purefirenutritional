@@ -8,7 +8,10 @@
 import {
   analyzeCompareOverlap,
   buildCompareCostSummary,
+  buildCompareFollowUps,
   buildCompareRecord,
+  buildPepitasTake,
+  extractComparePriority,
   type CompareProductRecord,
 } from "../compare.js";
 import { productFamily, protocolLine, productResearch, productAlternatives } from "./engine.js";
@@ -153,12 +156,14 @@ export function composeCompareAnswer(
     summary =
       `Key unknowns across ${namesList}: direct head-to-head human trials comparing these finished oral products do not exist, oral bioavailability in humans is not established, and different peptide code families (A, AC, AA) cannot be assumed equivalent.`;
   } else {
-    summary =
-      `${namesList} differ in formula family and composition: ` +
-      records
-        .map(r => `**${r.name}** (${r.family})`)
-        .join(", ") +
-      ". These formulations differ in composition, and direct comparative research is limited.";
+    const priority = extractComparePriority(message);
+    summary = buildPepitasTake(records, overlap, {
+      lastQuestion: message,
+      priority,
+    });
+    if (research.length > 0 && /research|stud|evidence|human|clinical|cytomax|cytogen|peptide/i.test(q) && !/\[\d+\]/.test(summary)) {
+      summary = `${summary} [1]`;
+    }
   }
 
   sections.push({
@@ -200,7 +205,7 @@ export function composeCompareAnswer(
     research,
     evidenceNote:
       "Related peptide research is largely preclinical and review-based; direct comparative human trials on finished oral formulations are limited.",
-    followUps: ["Would you like to compare package cost, research details, or what remains unknown?"],
+    followUps: buildCompareFollowUps(records, overlap),
     suggestions: [
       "Compare ingredients",
       "Explain formula types",
