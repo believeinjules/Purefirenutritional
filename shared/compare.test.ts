@@ -4,6 +4,7 @@ import {
   BRAIN_PILOT_COMPARE_IDS,
   buildCompareCostSummary,
   buildCompareRecord,
+  buildPepitasTake,
   isAllowedResearchUrl,
   parseIngredientIdentity,
   sanitizeCompareIds,
@@ -71,6 +72,23 @@ describe("shared/compare — verified product & evidence foundation", () => {
 
     const ml03Cost = buildCompareCostSummary(ml03, 168, "30 Capsules");
     expect(ml03Cost.verifiedCourseEstimate).toContain("$5.60/day");
+  });
+
+  it("builds a concise, honest Pepita's take without equating A-5, AC-5, and AA-5", () => {
+    const records = [
+      buildCompareRecord({ id: "cerluten", name: "Cerluten", priceUSD: 72 }),
+      buildCompareRecord({ id: "pinealon", name: "Pinealon", priceUSD: 72 }),
+      buildCompareRecord({ id: "revilab-ml-03", name: "Revilab ML 03", priceUSD: 168 }),
+    ];
+    const overlap = analyzeCompareOverlap(records);
+    const take = buildPepitasTake(records, overlap);
+    expect(take).toContain("Cerluten");
+    expect(take).toContain("Pinealon");
+    expect(take).toContain("Revilab ML 03");
+    expect(take).toContain("not confirmed equivalent");
+    expect(take).toContain(
+      "These formulations have different compositions, and direct comparative research is limited."
+    );
   });
 
   it("sanitizes compare IDs: deduplicates, caps at 3, and excludes hidden products", () => {

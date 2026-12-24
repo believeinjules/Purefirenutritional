@@ -669,3 +669,44 @@ export function sanitizeCompareIds(ids: unknown): string[] {
 }
 
 export const BRAIN_PILOT_COMPARE_IDS = ["cerluten", "pinealon", "revilab-ml-03"] as const;
+
+/**
+ * Deterministic 2–3 sentence editorial summary ("Pepita's take") built strictly from
+ * verified comparison records. Never invents facts or equates A, AC, and AA code families.
+ */
+export function buildPepitasTake(
+  records: CompareProductRecord[],
+  overlap: CompareOverlapAnalysis
+): string {
+  if (records.length < 2) return "";
+
+  const clauses = records.map(r => {
+    const codes = r.ingredients.map(i => i.code).filter(Boolean);
+    const codeSuffix = codes.length > 0 ? ` (${codes.join(", ")})` : "";
+    return `${r.name} is a ${r.formulaType.toLowerCase()} in the ${r.family} line${codeSuffix}`;
+  });
+
+  const sentence1 =
+    clauses.length === 2
+      ? `${clauses[0]}, while ${clauses[1]}.`
+      : `${clauses.slice(0, -1).join("; ")}; and ${clauses[clauses.length - 1]}.`;
+
+  let sentence2 = "";
+  if (overlap.confirmedSharedIngredients.length > 0) {
+    const shared = overlap.confirmedSharedIngredients
+      .slice(0, 2)
+      .map(s => s.ingredient)
+      .join(" and ");
+    sentence2 = `They share documented listed ingredient overlap (${shared}), though overall compositions remain distinct.`;
+  } else if (overlap.potentialFocusOverlap.hasOverlap) {
+    const sys = overlap.potentialFocusOverlap.sharedSystems.join(" and ").toLowerCase();
+    sentence2 = `Although they share a ${sys} focus, their documented peptide code families are distinct and not confirmed equivalent.`;
+  } else {
+    sentence2 = "Each targets a distinct documented composition and biological focus.";
+  }
+
+  const sentence3 =
+    "These formulations have different compositions, and direct comparative research is limited.";
+
+  return `${sentence1} ${sentence2} ${sentence3}`;
+}

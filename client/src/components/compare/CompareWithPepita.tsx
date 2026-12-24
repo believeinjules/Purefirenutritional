@@ -4,6 +4,7 @@ import {
   AlertCircle,
   BookOpen,
   Check,
+  ChevronDown,
   ExternalLink,
   Loader2,
   Plus,
@@ -19,6 +20,7 @@ import {
   BRAIN_PILOT_COMPARE_IDS,
   buildCompareCostSummary,
   buildCompareRecord,
+  buildPepitasTake,
   type CompareProductRecord,
 } from "@shared/compare";
 import { isHiddenProduct } from "@shared/hidden-products";
@@ -32,6 +34,7 @@ import { askPeppy } from "@/lib/peppyClient";
 import { trackCompareEvent } from "@/lib/compareAnalytics";
 import PeppyAnswer from "@/components/peppy/PeppyAnswer";
 import PepitaAvatar from "@/components/peppy/PepitaAvatar";
+import CompareProductPicker from "./CompareProductPicker";
 
 const SUGGESTED_COMPARE_PROMPTS = [
   "Compare ingredients",
@@ -41,6 +44,8 @@ const SUGGESTED_COMPARE_PROMPTS = [
   "Compare package cost",
   "What remains unknown?",
 ] as const;
+
+type AccordionId = "overlap" | "composition" | "research" | "directions" | "safety";
 
 interface ResolvedCompareColumn {
   product: Product;
@@ -62,7 +67,6 @@ export default function CompareWithPepita() {
     items,
     productIds,
     isOpen,
-    addProduct,
     removeProduct,
     setVariant,
     setSelection,
@@ -76,7 +80,17 @@ export default function CompareWithPepita() {
   const [catalog, setCatalog] = useState<Product[]>(staticProducts);
   const [differencesOnly, setDifferencesOnly] = useState(false);
   const [addedIds, setAddedIds] = useState<Record<string, boolean>>({});
-  const [pickerValue, setPickerValue] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [openAccordions, setOpenAccordions] = useState<Record<AccordionId, boolean>>({
+    overlap: false,
+    composition: false,
+    research: false,
+    directions: false,
+    safety: false,
+  });
+
+  // Mobile 2-of-3 side-by-side switcher state (keeps all 3 products in CompareContext)
+  const [mobilePair, setMobilePair] = useState<[number, number]>([0, 1]);
 
   // Pepita comparison Q&A state
   const [qaInput, setQaInput] = useState("");
@@ -93,15 +107,12 @@ export default function CompareWithPepita() {
       .then(live => {
         if (active && live.length > 0) setCatalog(live);
       })
-      .catch(() => {
-        // Static catalog fallback remains active.
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, [isOpen]);
 
-  // Escape to close + lock body scroll + focus close button on open
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -109,29 +120,21 @@ export default function CompareWithPepita() {
     closeBtnRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeCompare();
+      if (e.key === "Escape" && !pickerOpen) closeCompare();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen, closeCompare]);
+  }, [isOpen, pickerOpen, closeCompare]);
 
-  // Reset Q&A turns when selection changes so explanations always match current columns
   const selectionKey = productIds.join(",");
   useEffect(() => {
     setQaTurns([]);
     setQaError(null);
+    setMobilePair([0, 1]);
   }, [selectionKey]);
-
-  const selectableCatalog = useMemo(
-    () =>
-      catalog
-        .filter(p => !isHiddenProduct(p))
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    [catalog]
-  );
 
   const byId = useMemo(() => new Map(catalog.map(p => [p.id, p])), [catalog]);
 
@@ -146,7 +149,11 @@ export default function CompareWithPepita() {
           variants[0] ??
           null;
         const priceUSD = variant?.priceUSD ?? product.priceUSD;
-        const inStock = variant ? variant.inStock !== false : (variants.length > 0 ? variants.some(v => v.inStock !== false) : true);
+        const inStock = variant
+          ? variant.inStock !== false
+          : variants.length > 0
+          ? variants.some(v => v.inStock !== false)
+          : true;
         const record = buildCompareRecord({
           id: product.id,
           name: product.name,
@@ -163,10 +170,37 @@ export default function CompareWithPepita() {
       .filter((c): c is ResolvedCompareColumn => Boolean(c));
   }, [items, byId]);
 
+  // Keep mobilePair indices valid when columns change
+  const safeMobileIndices = useMemo<[number, number]>(() => {
+    if (columns.length <= 2) return [0, Math.min(1, Math.max(0, columns.length - 1))];
+    const [a, b] = mobilePair;
+    if (a >= 0 && a < columns.length && b >= 0 && b < columns.length && a !== b) {
+      return [a, b];
+    }
+    return [0, 1];
+  }, [columns.length, mobilePair]);
+
+  const handleMobileSwitch = (index: number) => {
+    if (columns.length < 3) return;
+    const [a, b] = safeMobileIndices;
+    if (index === a || index === b) return;
+    // Swap the tapped 3rd product into the second slot while keeping slot 1 pinned
+    setMobilePair([a, index]);
+  };
+
   const overlap = useMemo(
     () => analyzeCompareOverlap(columns.map(c => c.record)),
     [columns]
   );
+
+  const pepitasTake = useMemo(
+    () => buildPepitasTake(columns.map(c => c.record), overlap),
+    [columns, overlap]
+  );
+
+  const toggleAccordion = (id: AccordionId) => {
+    setOpenAccordions(prev => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const handleAddToCart = useCallback(
     (col: ResolvedCompareColumn) => {
@@ -207,7 +241,7 @@ export default function CompareWithPepita() {
         });
       } catch {
         setQaError(
-          "Pepita's live explanation is temporarily unavailable. The verified comparison table above remains complete and accurate."
+          "Pepita's live explanation is temporarily unavailable. The verified comparison guide above remains complete and accurate."
         );
       } finally {
         setQaLoading(false);
@@ -224,438 +258,564 @@ export default function CompareWithPepita() {
 
   if (!isOpen) return null;
 
-  const isBrainPilotActive =
-    productIds.length === 3 &&
-    BRAIN_PILOT_COMPARE_IDS.every(id => productIds.includes(id));
+  const desktopGridCols = columns.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2";
+  const isColumnVisibleOnMobile = (idx: number) =>
+    columns.length <= 2 || idx === safeMobileIndices[0] || idx === safeMobileIndices[1];
 
-  const rowValuesDiffer = (vals: string[]) => new Set(vals.map(v => v.trim().toLowerCase())).size > 1;
+  const colVisibilityClass = (idx: number) =>
+    isColumnVisibleOnMobile(idx) ? "block" : "hidden md:block";
 
-  const rows: Array<{
+  const valuesDiffer = (vals: string[]) =>
+    new Set(vals.map(v => v.trim().toLowerCase())).size > 1;
+
+  // Core glanceable editorial sections (no redundant family / bare price / bare stock rows)
+  const glanceableSections: Array<{
     key: string;
     label: string;
     differs: boolean;
     renderCell: (col: ResolvedCompareColumn) => React.ReactNode;
   }> = [
     {
-      key: "family",
-      label: "Formula family & type",
-      differs: rowValuesDiffer(columns.map(c => `${c.record.family}|${c.record.formulaType}`)),
-      renderCell: col => (
-        <div>
-          <p className="font-semibold text-stone-900">{col.record.family}</p>
-          <p className="mt-0.5 text-xs text-stone-600">{col.record.formulaType}</p>
-        </div>
-      ),
-    },
-    {
-      key: "cost",
-      label: "Package price & size",
-      differs: rowValuesDiffer(
-        columns.map(c => `${c.priceUSD}|${c.variant?.name ?? ""}`)
+      key: "core-composition",
+      label: "Core composition & peptide codes",
+      differs: valuesDiffer(
+        columns.map(c => c.record.ingredients.map(i => i.exactKey).join("|"))
       ),
       renderCell: col => {
-        const cost = buildCompareCostSummary(col.record, col.priceUSD, col.variant?.name);
+        const codes = col.record.ingredients.filter(i => i.code);
+        const extras = col.record.ingredients.filter(i => !i.code);
         return (
-          <div>
-            <p className="font-semibold text-stone-900">{cost.packagePriceLabel}</p>
-            <p className="mt-0.5 text-xs text-stone-600">{cost.perDoseNote}</p>
+          <div className="space-y-2 text-xs leading-relaxed text-stone-700 sm:text-sm">
+            {codes.length > 0 ? (
+              <div className="space-y-1.5">
+                {codes.map((ing, i) => (
+                  <div key={i} className="flex flex-wrap items-baseline gap-1.5">
+                    <span className="inline-flex rounded bg-[#7B1E2B]/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#7B1E2B]">
+                      {ing.code}
+                    </span>
+                    <span className="text-stone-800">{ing.raw}</span>
+                  </div>
+                ))}
+              </div>
+            ) : col.record.ingredients.length > 0 ? (
+              <p className="text-stone-800">
+                {col.record.ingredients.slice(0, 3).map(i => i.raw).join(", ")}
+              </p>
+            ) : (
+              <p className="text-stone-500">Not disclosed by manufacturer — see label.</p>
+            )}
+            {extras.length > 0 && (
+              <p className="text-xs text-stone-500">
+                + {extras.length} supportive nutrient{extras.length > 1 ? "s" : ""} (
+                {extras
+                  .slice(0, 2)
+                  .map(e => e.raw)
+                  .join(", ")}
+                {extras.length > 2 ? "…" : ""})
+              </p>
+            )}
           </div>
         );
       },
     },
     {
-      key: "availability",
-      label: "Availability",
-      differs: rowValuesDiffer(columns.map(c => (c.inStock ? "in-stock" : "out-of-stock"))),
+      key: "biological-focus",
+      label: "Biological focus",
+      differs: valuesDiffer(columns.map(c => c.record.biologicalAssociation)),
       renderCell: col => (
-        <span
-          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-            col.inStock
-              ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-              : "bg-stone-100 text-stone-600 border border-stone-200"
-          }`}
-        >
-          {col.inStock ? "In stock" : "Currently unavailable"}
-        </span>
-      ),
-    },
-    {
-      key: "ingredients",
-      label: "Documented ingredients & codes",
-      differs: rowValuesDiffer(
-        columns.map(c => c.record.ingredients.map(i => i.exactKey).join("|"))
-      ),
-      renderCell: col => (
-        <ul className="space-y-1 text-xs text-stone-700">
-          {col.record.ingredients.length > 0 ? (
-            col.record.ingredients.map((ing, idx) => (
-              <li key={idx} className="flex flex-wrap items-center gap-1.5">
-                {ing.code && (
-                  <span className="inline-flex rounded bg-[#7B1E2B]/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#7B1E2B]">
-                    {ing.code}
-                  </span>
-                )}
-                <span>{ing.raw}</span>
-              </li>
-            ))
-          ) : (
-            <li className="text-stone-500">Not disclosed by manufacturer — see product label.</li>
-          )}
-        </ul>
-      ),
-    },
-    {
-      key: "dosageForm",
-      label: "Dosage form",
-      differs: rowValuesDiffer(columns.map(c => c.record.dosageForm)),
-      renderCell: col => <span className="text-xs text-stone-700">{col.record.dosageForm}</span>,
-    },
-    {
-      key: "biologicalAssociation",
-      label: "Biological association",
-      differs: rowValuesDiffer(columns.map(c => c.record.biologicalAssociation)),
-      renderCell: col => (
-        <span className="text-xs font-medium text-stone-800">
+        <p className="text-xs font-medium leading-relaxed text-stone-800 sm:text-sm">
           {col.record.biologicalAssociation}
-        </span>
+        </p>
       ),
     },
     {
-      key: "directions",
-      label: "Label directions",
-      differs: rowValuesDiffer(columns.map(c => c.record.labelDirections)),
-      renderCell: col => (
-        <p className="text-xs leading-relaxed text-stone-700">{col.record.labelDirections}</p>
+      key: "dosage-context",
+      label: "Dosage form & course context",
+      differs: valuesDiffer(
+        columns.map(c => {
+          const cost = buildCompareCostSummary(c.record, c.priceUSD, c.variant?.name);
+          return `${c.record.dosageForm}|${cost.verifiedCourseEstimate ?? cost.perDoseNote}`;
+        })
       ),
+      renderCell: col => {
+        const cost = buildCompareCostSummary(col.record, col.priceUSD, col.variant?.name);
+        return (
+          <div className="space-y-1 text-xs leading-relaxed sm:text-sm">
+            <p className="font-medium text-stone-800">{col.record.dosageForm}</p>
+            <p className="text-xs text-stone-600">{cost.perDoseNote}</p>
+          </div>
+        );
+      },
     },
     {
-      key: "research",
+      key: "research-glance",
       label: "Research at a glance",
-      differs: rowValuesDiffer(
+      differs: valuesDiffer(
         columns.map(
           c =>
-            `${c.record.evidence.relatedResearchStatus}|${c.record.evidence.directOralEvidenceStatus}|${c.record.evidence.exactOralFormulation}`
+            `${c.record.evidence.relatedResearchStatus}|${c.record.evidence.directOralEvidenceStatus}`
         )
       ),
       renderCell: col => (
-        <div className="space-y-2 text-xs">
+        <div className="space-y-1.5 text-xs">
           <div className="flex flex-wrap gap-1.5">
-            <span className="inline-flex items-center rounded-md border border-stone-200 bg-[#FAF7F2] px-2 py-0.5 text-[11px] font-medium text-stone-800">
-              Related peptide research: {col.record.evidence.relatedResearchStatus}
+            <span className="inline-flex rounded-full border border-stone-200 bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-medium text-stone-800">
+              {col.record.evidence.relatedResearchStatus}
             </span>
-            <span className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50/70 px-2 py-0.5 text-[11px] font-medium text-amber-900">
-              Direct oral evidence: {col.record.evidence.directOralEvidenceStatus}
+            <span className="inline-flex rounded-full border border-amber-200/80 bg-amber-50/70 px-2.5 py-0.5 text-[11px] font-medium text-amber-900">
+              Direct oral: Limited
             </span>
           </div>
-          <p className="leading-relaxed text-stone-600">
-            {col.record.evidence.exactOralFormulation}
+          <p className="text-xs leading-relaxed text-stone-600">
+            {col.record.evidence.sources.length} cited PubMed reference
+            {col.record.evidence.sources.length === 1 ? "" : "s"} below.
           </p>
-          {col.record.evidence.sources.length > 0 && (
-            <div className="space-y-1 pt-1">
-              <p className="font-medium text-stone-800">Supporting citations:</p>
-              <ul className="space-y-1">
-                {col.record.evidence.sources.map(src => (
-                  <li key={src.id}>
-                    <a
-                      href={src.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() =>
-                        trackCompareEvent({
-                          name: "evidence_source_open",
-                          product_id: col.product.id,
-                          source_id: src.id,
-                        })
-                      }
-                      className="inline-flex items-start gap-1 text-[#7B1E2B] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
-                    >
-                      <BookOpen className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span>
-                        {src.title}
-                        {src.year ? ` (${src.year})` : ""}
-                      </span>
-                      <ExternalLink className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      ),
-    },
-    {
-      key: "cautions",
-      label: "Key cautions & unknowns",
-      differs: rowValuesDiffer(columns.map(c => c.record.cautionsAndUnknowns.join("|"))),
-      renderCell: col => (
-        <ul className="list-disc space-y-1 pl-4 text-xs text-stone-600">
-          {col.record.cautionsAndUnknowns.map((line, idx) => (
-            <li key={idx}>{line}</li>
-          ))}
-        </ul>
-      ),
-    },
-    {
-      key: "authenticity",
-      label: "Provenance & verification",
-      differs: false,
-      renderCell: col => (
-        <div className="flex flex-wrap gap-2 text-xs">
-          <Link
-            href={col.record.batchPassportPath}
-            onClick={closeCompare}
-            className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-stone-700 hover:border-[#7B1E2B]/40 hover:text-[#7B1E2B]"
-          >
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            Batch Passport
-          </Link>
-          <Link
-            href={col.record.authenticityPath}
-            onClick={closeCompare}
-            className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-stone-700 hover:border-[#7B1E2B]/40 hover:text-[#7B1E2B]"
-          >
-            Authorized U.S. Retailer
-          </Link>
         </div>
       ),
     },
   ];
 
-  const visibleRows = differencesOnly ? rows.filter(r => r.differs) : rows;
+  const visibleGlanceable = differencesOnly
+    ? glanceableSections.filter(s => s.differs)
+    : glanceableSections;
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-stretch justify-center bg-black/55 backdrop-blur-xs sm:p-4 md:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      data-testid="compare-with-pepita-dialog"
-    >
-      <div className="flex h-full w-full max-w-6xl flex-col overflow-hidden bg-white shadow-2xl sm:rounded-2xl">
-        {/* Top bar */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-[#FAF7F2] px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-gradient text-white shadow-xs">
-              <Scale className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 id={titleId} className="font-serif text-lg font-bold text-stone-900 sm:text-xl">
-                Compare with Pepita
-              </h2>
-              <p className="text-xs text-stone-600">
-                Verified composition, live pricing, and research transparency — up to {MAX_COMPARE_ITEMS} products.
+  // 5 Expandable Deep-Dive Sections
+  const totalSources = new Set(
+    columns.flatMap(c => c.record.evidence.sources.map(s => s.id))
+  ).size;
+
+  const overlapPreview =
+    overlap.confirmedSharedIngredients.length > 0
+      ? `${overlap.confirmedSharedIngredients.length} confirmed shared ingredient${overlap.confirmedSharedIngredients.length > 1 ? "s" : ""}`
+      : overlap.potentialFocusOverlap.hasOverlap
+      ? "Shared biological focus · not confirmed equivalent"
+      : "No documented overlap";
+
+  const accordionSections: Array<{
+    id: AccordionId;
+    title: string;
+    preview: string;
+    differs: boolean;
+    content: React.ReactNode;
+  }> = [
+    {
+      id: "overlap",
+      title: "Ingredient overlap & code distinctions",
+      preview: overlapPreview,
+      differs: true,
+      content: (
+        <div className="space-y-3" data-testid="compare-overlap-callout">
+          {overlap.confirmedSharedIngredients.length > 0 && (
+            <div className="rounded-xl border border-stone-200 bg-[#FAF7F2] p-3.5 text-xs text-stone-700 sm:text-sm">
+              <p className="font-semibold text-stone-900">Confirmed listed ingredient overlap</p>
+              <p className="mt-1">
+                Shared documented ingredient(s):{" "}
+                {overlap.confirmedSharedIngredients.map(i => i.ingredient).join(", ")}.
               </p>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {!isBrainPilotActive && (
-              <button
-                type="button"
-                data-testid="compare-load-brain-pilot"
-                onClick={() =>
-                  setSelection(BRAIN_PILOT_COMPARE_IDS.map(productId => ({ productId })))
-                }
-                className="min-h-[36px] rounded-full border border-[#7B1E2B]/30 bg-white px-3 py-1.5 text-xs font-medium text-[#7B1E2B] hover:bg-[#7B1E2B]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
-              >
-                Brain pilot: Cerluten · Pinealon · Revilab ML 03
-              </button>
-            )}
-
-            <button
-              type="button"
-              role="switch"
-              aria-checked={differencesOnly}
-              data-testid="compare-differences-toggle"
-              onClick={() => setDifferencesOnly(v => !v)}
-              className={`min-h-[36px] rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] ${
-                differencesOnly
-                  ? "border-[#7B1E2B] bg-[#7B1E2B] text-white"
-                  : "border-stone-300 bg-white text-stone-700 hover:border-stone-400"
-              }`}
-            >
-              Show differences only
-            </button>
-
-            <button
-              ref={closeBtnRef}
-              type="button"
-              onClick={closeCompare}
-              aria-label="Close Compare with Pepita"
-              data-testid="compare-close-btn"
-              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-        </header>
-
-        {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
-          {/* Add-product picker when fewer than 3 products selected */}
-          {columns.length < MAX_COMPARE_ITEMS && (
-            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-stone-200 bg-[#FAF7F2]/70 p-3">
-              <label htmlFor="compare-add-select" className="text-xs font-medium text-stone-700">
-                Add a product to compare ({columns.length}/{MAX_COMPARE_ITEMS}):
-              </label>
-              <select
-                id="compare-add-select"
-                value={pickerValue}
-                onChange={e => setPickerValue(e.target.value)}
-                className="min-h-[36px] flex-1 rounded-lg border border-stone-300 bg-white px-2.5 text-xs text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] sm:max-w-xs"
-              >
-                <option value="">Select a Pure Fire product…</option>
-                {selectableCatalog
-                  .filter(p => !productIds.includes(p.id))
-                  .map(p => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} — ${p.priceUSD}
-                    </option>
+          )}
+          {overlap.potentialFocusOverlap.hasOverlap ? (
+            <div className="rounded-xl border border-[#7B1E2B]/15 bg-[#FAF7F2] p-3.5">
+              <div className="flex items-start gap-2.5">
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#7B1E2B]"
+                  aria-hidden="true"
+                />
+                <div className="space-y-1.5 text-xs sm:text-sm">
+                  <p className="font-semibold text-stone-900">
+                    {overlap.potentialFocusOverlap.headline}
+                  </p>
+                  <p className="text-stone-700">{overlap.potentialFocusOverlap.note}</p>
+                  <ul className="space-y-1 pt-1 text-xs text-stone-600">
+                    {overlap.potentialFocusOverlap.pairs.map((pair, idx) => (
+                      <li key={idx}>• {pair.reason}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ) : (
+            overlap.confirmedSharedIngredients.length === 0 && (
+              <p className="text-xs text-stone-600 sm:text-sm">
+                No identical listed ingredients or overlapping biological system focus documented
+                across the selected formulations.
+              </p>
+            )
+          )}
+        </div>
+      ),
+    },
+    {
+      id: "composition",
+      title: "Detailed composition",
+      preview: `Full ingredient breakdown (${columns.length} formulations)`,
+      differs: valuesDiffer(
+        columns.map(c => c.record.ingredients.map(i => i.raw).join("|"))
+      ),
+      content: (
+        <div className={`grid grid-cols-2 gap-4 ${desktopGridCols} sm:gap-6`}>
+          {columns.map((col, idx) => (
+            <div key={col.product.id} className={`min-w-0 ${colVisibilityClass(idx)}`}>
+              <p className="mb-2 font-serif text-sm font-bold text-stone-900">
+                {col.product.name}
+              </p>
+              <ul className="space-y-1.5 text-xs leading-relaxed text-stone-700">
+                {col.record.ingredients.length > 0 ? (
+                  col.record.ingredients.map((ing, i) => (
+                    <li key={i} className="flex flex-wrap items-baseline gap-1.5">
+                      {ing.code && (
+                        <span className="inline-flex rounded bg-[#7B1E2B]/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#7B1E2B]">
+                          {ing.code}
+                        </span>
+                      )}
+                      <span>{ing.raw}</span>
+                    </li>
+                  ))
+                ) : (
+                  <li className="text-stone-500">Not disclosed by manufacturer — see label.</li>
+                )}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      id: "research",
+      title: "Scientific references & research status",
+      preview: `${totalSources} cited PubMed reference${totalSources === 1 ? "" : "s"}`,
+      differs: valuesDiffer(
+        columns.map(c => `${c.record.evidence.exactOralFormulation}|${c.record.evidence.relatedIngredient}`)
+      ),
+      content: (
+        <div className={`grid grid-cols-2 gap-4 ${desktopGridCols} sm:gap-6`}>
+          {columns.map((col, idx) => (
+            <div key={col.product.id} className={`min-w-0 space-y-2.5 text-xs ${colVisibilityClass(idx)}`}>
+              <p className="font-serif text-sm font-bold text-stone-900">{col.product.name}</p>
+              <p className="leading-relaxed text-stone-700">
+                <span className="font-semibold text-stone-900">Finished oral product: </span>
+                {col.record.evidence.exactOralFormulation}
+              </p>
+              <p className="leading-relaxed text-stone-600">
+                <span className="font-semibold text-stone-800">Related research: </span>
+                {col.record.evidence.relatedIngredient}
+              </p>
+              <p className="leading-relaxed text-stone-600">
+                <span className="font-semibold text-stone-800">Unestablished: </span>
+                {col.record.evidence.unestablished}
+              </p>
+              {col.record.evidence.sources.length > 0 && (
+                <ul className="space-y-1.5 pt-1">
+                  {col.record.evidence.sources.map(src => (
+                    <li key={src.id}>
+                      <a
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() =>
+                          trackCompareEvent({
+                            name: "evidence_source_open",
+                            product_id: col.product.id,
+                            source_id: src.id,
+                          })
+                        }
+                        className="inline-flex items-start gap-1 text-[#7B1E2B] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                      >
+                        <BookOpen className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span className="break-words">
+                          {src.title}
+                          {src.year ? ` (${src.year})` : ""}
+                        </span>
+                        <ExternalLink className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                      </a>
+                    </li>
                   ))}
-              </select>
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      id: "directions",
+      title: "Manufacturer label directions",
+      preview: columns.some(c => c.record.labelDirectionsVerified)
+        ? "Verified label directions where confirmed"
+        : "See product label for each bottle",
+      differs: valuesDiffer(columns.map(c => c.record.labelDirections)),
+      content: (
+        <div className={`grid grid-cols-2 gap-4 ${desktopGridCols} sm:gap-6`}>
+          {columns.map((col, idx) => (
+            <div key={col.product.id} className={`min-w-0 space-y-1 text-xs ${colVisibilityClass(idx)}`}>
+              <p className="font-serif text-sm font-bold text-stone-900">{col.product.name}</p>
+              <p className="leading-relaxed text-stone-700">{col.record.labelDirections}</p>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      id: "safety",
+      title: "Safety & authenticity documentation",
+      preview: "Cautions, Batch Passport & Authorized U.S. Retailer #296389",
+      differs: valuesDiffer(columns.map(c => c.record.cautionsAndUnknowns.join("|"))),
+      content: (
+        <div className={`grid grid-cols-2 gap-4 ${desktopGridCols} sm:gap-6`}>
+          {columns.map((col, idx) => (
+            <div key={col.product.id} className={`min-w-0 space-y-2.5 text-xs ${colVisibilityClass(idx)}`}>
+              <p className="font-serif text-sm font-bold text-stone-900">{col.product.name}</p>
+              <ul className="list-disc space-y-1 pl-4 text-stone-600">
+                {col.record.cautionsAndUnknowns.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                <Link
+                  href={col.record.batchPassportPath}
+                  onClick={closeCompare}
+                  className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700 hover:border-[#7B1E2B]/40 hover:text-[#7B1E2B]"
+                >
+                  <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                  Batch Passport
+                </Link>
+                <Link
+                  href={col.record.authenticityPath}
+                  onClick={closeCompare}
+                  className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700 hover:border-[#7B1E2B]/40 hover:text-[#7B1E2B]"
+                >
+                  Authorized Retailer #296389
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+  ];
+
+  const visibleAccordions = differencesOnly
+    ? accordionSections.filter(a => a.differs)
+    : accordionSections;
+
+  return (
+    <>
+      <div
+        className="fixed inset-0 z-50 flex items-stretch justify-center bg-black/55 backdrop-blur-xs sm:p-4 md:p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        data-testid="compare-with-pepita-dialog"
+      >
+        <div className="flex h-full w-full max-w-5xl flex-col overflow-hidden bg-[#FFFDF9] shadow-2xl sm:rounded-2xl">
+          {/* Compact Top Bar */}
+          <header className="flex items-center justify-between gap-2 border-b border-stone-200/80 bg-[#FAF7F2] px-4 py-2.5 sm:px-6 sm:py-3.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#7B1E2B]/10 text-[#7B1E2B]">
+                <Scale className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h2
+                  id={titleId}
+                  className="truncate font-serif text-base font-bold text-stone-900 sm:text-xl"
+                >
+                  Compare with Pepita
+                </h2>
+                <p className="hidden text-xs text-stone-600 sm:block">
+                  Editorial formulation guide — verified composition, live pricing, and research transparency.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
-                disabled={!pickerValue}
-                onClick={() => {
-                  if (!pickerValue) return;
-                  addProduct(pickerValue);
-                  setPickerValue("");
-                }}
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-[#7B1E2B] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
+                role="switch"
+                aria-checked={differencesOnly}
+                data-testid="compare-differences-toggle"
+                onClick={() => setDifferencesOnly(v => !v)}
+                className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] ${
+                  differencesOnly
+                    ? "border-[#7B1E2B] bg-[#7B1E2B] text-white"
+                    : "border-stone-300 bg-white text-stone-700 hover:border-[#7B1E2B]/50"
+                }`}
               >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Add
+                <span className="hidden sm:inline">Show differences only</span>
+                <span className="sm:hidden">Differences</span>
+              </button>
+
+              {columns.length < MAX_COMPARE_ITEMS && (
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(true)}
+                  className="hidden min-h-[34px] items-center gap-1 rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-medium text-stone-700 hover:border-[#7B1E2B]/50 hover:text-[#7B1E2B] sm:inline-flex"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Add product
+                </button>
+              )}
+
+              <button
+                ref={closeBtnRef}
+                type="button"
+                onClick={closeCompare}
+                aria-label="Close Compare with Pepita"
+                data-testid="compare-close-btn"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-          )}
+          </header>
 
-          {/* Neutral Overlap Callout (matches Julia's screenshot) */}
-          {columns.length >= 2 &&
-            (overlap.confirmedSharedIngredients.length > 0 ||
-              overlap.potentialFocusOverlap.hasOverlap) && (
-              <div
-                data-testid="compare-overlap-callout"
-                className="mb-4 rounded-xl border border-stone-200 bg-[#FAF7F2] p-3.5"
-              >
-                {overlap.confirmedSharedIngredients.length > 0 && (
-                  <div className="mb-2">
-                    <p className="text-xs font-semibold text-stone-900">
-                      Confirmed listed ingredient overlap
+          {/* Naturally Scrolling Editorial Body (no oversized sticky headers or footers) */}
+          <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-6 sm:py-6">
+            {columns.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-stone-300 bg-[#FAF7F2] p-8 text-center">
+                <p className="font-serif text-lg font-bold text-stone-900">
+                  Select 2 to 3 formulations to compare
+                </p>
+                <p className="mt-1 text-xs text-stone-600">
+                  Explore verified compositions, code distinctions, and published references side by side.
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelection(BRAIN_PILOT_COMPARE_IDS.map(productId => ({ productId })))
+                    }
+                    className="min-h-[38px] rounded-full bg-brand-gradient px-4 py-2 text-xs font-semibold text-white"
+                  >
+                    Compare Formulations (Brain Pilot)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPickerOpen(true)}
+                    className="min-h-[38px] rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-medium text-stone-700"
+                  >
+                    Choose Different Products
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {/* Mobile 2-of-3 Product Switcher (only shown < md when 3 products selected) */}
+                {columns.length === 3 && (
+                  <div
+                    className="rounded-xl border border-stone-200/80 bg-[#FAF7F2] p-2.5 md:hidden"
+                    data-testid="compare-mobile-switcher"
+                  >
+                    <p className="mb-2 text-[11px] font-medium text-stone-600">
+                      Viewing 2 of 3 side by side — tap any product to swap:
                     </p>
-                    <p className="mt-0.5 text-xs text-stone-700">
-                      Shared documented ingredient(s):{" "}
-                      {overlap.confirmedSharedIngredients.map(i => i.ingredient).join(", ")}.
-                    </p>
-                  </div>
-                )}
-                {overlap.potentialFocusOverlap.hasOverlap && (
-                  <div className="flex items-start gap-2.5">
-                    <AlertCircle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#7B1E2B]"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <p className="text-xs font-semibold text-stone-900">
-                        {overlap.potentialFocusOverlap.headline}
-                      </p>
-                      <p className="mt-0.5 text-xs text-stone-700">
-                        {overlap.potentialFocusOverlap.note}
-                      </p>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {columns.map((col, idx) => {
+                        const active = isColumnVisibleOnMobile(idx);
+                        return (
+                          <button
+                            key={col.product.id}
+                            type="button"
+                            aria-pressed={active}
+                            data-testid={`mobile-switch-${col.product.id}`}
+                            onClick={() => handleMobileSwitch(idx)}
+                            className={`flex min-h-[36px] min-w-0 items-center justify-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] ${
+                              active
+                                ? "border-[#7B1E2B] bg-[#7B1E2B] text-white"
+                                : "border-stone-300 bg-white text-stone-700 hover:border-[#7B1E2B]/50"
+                            }`}
+                          >
+                            <span className="truncate">{col.product.name}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
-              </div>
-            )}
 
-          {columns.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-8 text-center">
-              <p className="text-sm font-medium text-stone-800">
-                Select 2 to 3 products to compare side by side.
-              </p>
-              <button
-                type="button"
-                onClick={() =>
-                  setSelection(BRAIN_PILOT_COMPARE_IDS.map(productId => ({ productId })))
-                }
-                className="mt-3 min-h-[38px] rounded-full bg-brand-gradient px-4 py-2 text-xs font-semibold text-white"
-              >
-                Try brain pilot: Cerluten · Pinealon · Revilab ML 03
-              </button>
-            </div>
-          ) : (
-            /* Deterministic Verified Comparison Table (scrollable container keeps mobile overflow-x = 0) */
-            <div className="overflow-x-auto rounded-xl border border-stone-200">
-              <table
-                className="w-full min-w-[540px] border-collapse text-left"
-                data-testid="compare-verified-table"
-              >
-                <thead>
-                  <tr className="border-b border-stone-200 bg-[#FAF7F2]">
-                    <th
-                      scope="col"
-                      className="sticky left-0 z-10 w-36 bg-[#FAF7F2] p-3 align-bottom text-xs font-semibold uppercase tracking-wide text-stone-500 sm:w-48"
+                {/* Editorial Product Headers (Larger photography, consistent hierarchy, zero gridlines) */}
+                <section
+                  aria-label="Selected products"
+                  className={`grid grid-cols-2 gap-3 ${desktopGridCols} sm:gap-6`}
+                >
+                  {columns.map((col, idx) => (
+                    <article
+                      key={col.product.id}
+                      data-testid={`compare-col-${col.product.id}`}
+                      className={`min-w-0 flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-3 sm:p-5 ${colVisibilityClass(idx)}`}
                     >
-                      Verified Facts
-                    </th>
-                    {columns.map(col => (
-                      <th
-                        key={col.product.id}
-                        scope="col"
-                        data-testid={`compare-col-${col.product.id}`}
-                        className="min-w-[185px] border-l border-stone-200 p-3 align-top"
-                      >
-                        <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="relative flex justify-center rounded-xl bg-[#FAF7F2] p-3 sm:p-4">
                           <img
                             src={col.product.image}
                             alt={col.product.name}
-                            className="h-14 w-14 rounded-lg border border-stone-200 bg-white object-contain p-1"
+                            className="h-24 w-24 object-contain sm:h-32 sm:w-32"
                           />
                           <button
                             type="button"
                             onClick={() => removeProduct(col.product.id)}
                             aria-label={`Remove ${col.product.name}`}
-                            className="rounded-full p-1 text-stone-400 hover:bg-stone-200/70 hover:text-stone-700"
+                            className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-stone-400 hover:bg-white hover:text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
                           >
                             <X className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
 
-                        <p className="mt-2 font-serif text-base font-bold text-stone-900">
-                          {col.product.name}
-                        </p>
-                        <p className="text-sm font-semibold text-[#7B1E2B]">${col.priceUSD}</p>
+                        <div className="mt-3 sm:mt-4">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7B1E2B]">
+                            {col.record.family}
+                          </p>
+                          <h3 className="mt-0.5 font-serif text-base font-bold leading-snug text-stone-900 sm:text-xl">
+                            {col.product.name}
+                          </h3>
+                          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-stone-600 sm:text-xs">
+                            {col.record.formulaType}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 space-y-2.5 border-t border-stone-100 pt-3 sm:mt-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-1">
+                          <span className="text-base font-bold text-stone-900 sm:text-lg">
+                            ${col.priceUSD}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-800">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                col.inStock ? "bg-emerald-600" : "bg-stone-400"
+                              }`}
+                              aria-hidden="true"
+                            />
+                            {col.inStock ? "In stock" : "Unavailable"}
+                          </span>
+                        </div>
 
                         {col.product.variants && col.product.variants.length > 1 && (
-                          <div className="mt-2">
-                            <label
-                              htmlFor={`variant-${col.product.id}`}
-                              className="sr-only"
-                            >
+                          <div>
+                            <label htmlFor={`variant-${col.product.id}`} className="sr-only">
                               Size for {col.product.name}
                             </label>
                             <select
                               id={`variant-${col.product.id}`}
                               value={col.variant?.id ?? ""}
                               onChange={e => setVariant(col.product.id, e.target.value)}
-                              className="w-full rounded-md border border-stone-300 bg-white px-2 py-1 text-xs font-normal text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                              className="min-h-[34px] w-full rounded-lg border border-stone-300 bg-[#FAF7F2]/60 px-2 py-1 text-xs text-stone-800 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
                             >
                               {col.product.variants.map(v => (
                                 <option key={v.id} value={v.id}>
-                                  {v.name} — ${v.priceUSD}
+                                  {v.name}
                                 </option>
                               ))}
                             </select>
                           </div>
                         )}
 
-                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             disabled={!col.inStock}
                             data-testid={`compare-add-to-cart-${col.product.id}`}
                             onClick={() => handleAddToCart(col)}
-                            className="inline-flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-full bg-brand-gradient px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-95 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                            className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full bg-brand-gradient px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-95 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
                           >
                             {addedIds[col.product.id] ? (
                               <>
@@ -672,145 +832,220 @@ export default function CompareWithPepita() {
                           <Link
                             href={`/products/${col.product.id}`}
                             onClick={closeCompare}
-                            className="inline-flex min-h-[34px] items-center justify-center rounded-full border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:border-[#7B1E2B]/40 hover:text-[#7B1E2B]"
+                            className="inline-flex min-h-[36px] items-center justify-center rounded-full border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:border-[#7B1E2B]/50 hover:text-[#7B1E2B]"
                           >
                             View
                           </Link>
                         </div>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-200 bg-white">
-                  {visibleRows.map(row => (
-                    <tr key={row.key} data-testid={`compare-row-${row.key}`}>
-                      <th
-                        scope="row"
-                        className="sticky left-0 z-10 bg-white p-3 align-top text-xs font-semibold text-stone-800"
-                      >
-                        {row.label}
-                      </th>
-                      {columns.map(col => (
-                        <td
-                          key={col.product.id}
-                          className="border-l border-stone-200 p-3 align-top"
-                        >
-                          {row.renderCell(col)}
-                        </td>
-                      ))}
-                    </tr>
+                      </div>
+                    </article>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                </section>
 
-          {/* Pepita Comparison Explanation Panel */}
-          {columns.length >= 2 && (
-            <section
-              aria-label="Ask Pepita about these products"
-              data-testid="compare-pepita-panel"
-              className="mt-5 rounded-xl border border-stone-200 bg-[#FAF7F2]/60 p-4"
-            >
-              <div className="flex items-center gap-2.5">
-                <PepitaAvatar size={36} />
-                <div>
-                  <h3 className="flex items-center gap-1.5 font-serif text-base font-bold text-stone-900">
-                    <Sparkles className="h-4 w-4 text-[#7B1E2B]" aria-hidden="true" />
-                    Ask Pepita to explain the differences
-                  </h3>
-                  <p className="text-xs text-stone-600">
-                    Grounded in the exact verified records above — every selected product is included.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {SUGGESTED_COMPARE_PROMPTS.map(prompt => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    disabled={qaLoading}
-                    onClick={() => void askComparePepita(prompt)}
-                    className="min-h-[34px] rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-medium text-stone-700 transition-colors hover:border-[#7B1E2B] hover:text-[#7B1E2B] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                {/* Pepita's Take Editorial Summary */}
+                {columns.length >= 2 && pepitasTake && (
+                  <section
+                    aria-label="Pepita's take"
+                    data-testid="compare-pepitas-take"
+                    className="rounded-2xl border border-[#7B1E2B]/15 bg-[#FAF7F2] px-4 py-3.5 sm:px-6 sm:py-4"
                   >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-
-              {qaError && (
-                <div
-                  role="alert"
-                  className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
-                >
-                  {qaError}
-                </div>
-              )}
-
-              {qaTurns.length > 0 && (
-                <div className="mt-4 space-y-3">
-                  {qaTurns.map(turn => (
-                    <div key={turn.id} className="space-y-2">
-                      <div className="flex justify-end">
-                        <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#7B1E2B] px-3 py-2 text-xs font-medium text-white">
-                          {turn.question}
+                    <div className="flex items-start gap-3">
+                      <PepitaAvatar size={36} className="mt-0.5 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7B1E2B]">
+                          Pepita’s Take
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-stone-800 sm:text-sm">
+                          {pepitasTake}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-stone-200 bg-white p-3.5 text-sm shadow-xs">
-                        <PeppyAnswer
-                          answer={turn.answer}
-                          question={turn.question}
-                          onAsk={q => void askComparePepita(q)}
-                          disabled={qaLoading}
-                          headingId={`cmp-ans-${turn.id}`}
-                        />
+                    </div>
+                  </section>
+                )}
+
+                {/* Core Glanceable Comparison — Full-width Labels Above Aligned Values, Subtle Hairlines Only */}
+                <section aria-label="Core comparison" data-testid="compare-verified-table">
+                  {visibleGlanceable.map(row => (
+                    <div
+                      key={row.key}
+                      data-testid={`compare-row-${row.key}`}
+                      className="border-t border-stone-200/80 py-4 sm:py-5"
+                    >
+                      <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7B1E2B]/85">
+                        {row.label}
+                      </h4>
+                      <div className={`grid grid-cols-2 gap-4 ${desktopGridCols} sm:gap-6`}>
+                        {columns.map((col, idx) => (
+                          <div
+                            key={col.product.id}
+                            className={`min-w-0 ${colVisibilityClass(idx)}`}
+                          >
+                            {row.renderCell(col)}
+                          </div>
+                        ))}
                       </div>
                     </div>
                   ))}
-                </div>
-              )}
+                </section>
 
-              {qaLoading && (
-                <div className="mt-3 flex items-center gap-2 text-xs text-stone-600" role="status">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#7B1E2B] motion-reduce:animate-none" />
-                  Comparing verified product records…
-                </div>
-              )}
+                {/* 5 Expandable Deep-Dive Sections */}
+                <section aria-label="Detailed comparison sections" className="border-t border-stone-200/80">
+                  {visibleAccordions.map(sec => {
+                    const expanded = openAccordions[sec.id];
+                    return (
+                      <div
+                        key={sec.id}
+                        data-testid={`compare-accordion-${sec.id}`}
+                        className="border-b border-stone-200/80"
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={expanded}
+                          onClick={() => toggleAccordion(sec.id)}
+                          className="flex min-h-[48px] w-full items-center justify-between gap-3 py-3.5 text-left transition-colors hover:text-[#7B1E2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                        >
+                          <div className="min-w-0">
+                            <span className="block font-serif text-sm font-bold text-stone-900 sm:text-base">
+                              {sec.title}
+                            </span>
+                            <span className="mt-0.5 block truncate text-xs text-stone-500">
+                              {sec.preview}
+                            </span>
+                          </div>
+                          <ChevronDown
+                            className={`h-4 w-4 shrink-0 text-stone-500 transition-transform duration-200 ${
+                              expanded ? "rotate-180 text-[#7B1E2B]" : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        {expanded && (
+                          <div className="pb-5 pt-1">{sec.content}</div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </section>
 
-              <form onSubmit={onQaSubmit} className="mt-3 flex gap-2">
-                <label htmlFor="compare-pepita-input" className="sr-only">
-                  Ask Pepita about the selected products
-                </label>
-                <input
-                  id="compare-pepita-input"
-                  type="text"
-                  value={qaInput}
-                  onChange={e => setQaInput(e.target.value)}
-                  placeholder="Ask about ingredients, research, label directions, or package cost…"
-                  className="min-h-[40px] flex-1 rounded-full border border-stone-300 bg-white px-4 text-xs text-stone-900 placeholder:text-stone-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
-                />
-                <button
-                  type="submit"
-                  disabled={qaLoading || !qaInput.trim()}
-                  aria-label="Send comparison question"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-brand-gradient px-4 text-xs font-semibold text-white disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
-                >
-                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                  Ask
-                </button>
-              </form>
-            </section>
-          )}
+                {/* Pepita Comparison Q&A Panel */}
+                {columns.length >= 2 && (
+                  <section
+                    aria-label="Ask Pepita about these formulations"
+                    data-testid="compare-pepita-panel"
+                    className="rounded-2xl border border-stone-200/80 bg-[#FAF7F2]/80 p-4 sm:p-5"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <PepitaAvatar size={36} />
+                      <div>
+                        <h3 className="flex items-center gap-1.5 font-serif text-base font-bold text-stone-900">
+                          <Sparkles className="h-4 w-4 text-[#7B1E2B]" aria-hidden="true" />
+                          Ask Pepita about these formulations
+                        </h3>
+                        <p className="text-xs text-stone-600">
+                          Grounded in the verified records above — every selected product is included.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {SUGGESTED_COMPARE_PROMPTS.map(prompt => (
+                        <button
+                          key={prompt}
+                          type="button"
+                          disabled={qaLoading}
+                          onClick={() => void askComparePepita(prompt)}
+                          className="min-h-[34px] rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-medium text-stone-700 transition-colors hover:border-[#7B1E2B] hover:text-[#7B1E2B] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                        >
+                          {prompt}
+                        </button>
+                      ))}
+                    </div>
+
+                    {qaError && (
+                      <div
+                        role="alert"
+                        className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+                      >
+                        {qaError}
+                      </div>
+                    )}
+
+                    {qaTurns.length > 0 && (
+                      <div className="mt-4 space-y-3">
+                        {qaTurns.map(turn => (
+                          <div key={turn.id} className="space-y-2">
+                            <div className="flex justify-end">
+                              <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#7B1E2B] px-3 py-2 text-xs font-medium text-white">
+                                {turn.question}
+                              </p>
+                            </div>
+                            <div className="rounded-xl border border-stone-200 bg-white p-3.5 text-sm shadow-xs">
+                              <PeppyAnswer
+                                answer={turn.answer}
+                                question={turn.question}
+                                onAsk={q => void askComparePepita(q)}
+                                disabled={qaLoading}
+                                headingId={`cmp-ans-${turn.id}`}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {qaLoading && (
+                      <div
+                        className="mt-3 flex items-center gap-2 text-xs text-stone-600"
+                        role="status"
+                      >
+                        <Loader2 className="h-4 w-4 animate-spin text-[#7B1E2B] motion-reduce:animate-none" />
+                        Comparing verified product records…
+                      </div>
+                    )}
+
+                    <form onSubmit={onQaSubmit} className="mt-3 flex gap-2">
+                      <label htmlFor="compare-pepita-input" className="sr-only">
+                        Ask Pepita about the selected products
+                      </label>
+                      <input
+                        id="compare-pepita-input"
+                        type="text"
+                        value={qaInput}
+                        onChange={e => setQaInput(e.target.value)}
+                        placeholder="Ask about ingredients, research, label directions, or package cost…"
+                        className="min-h-[40px] min-w-0 flex-1 rounded-full border border-stone-300 bg-white px-4 text-xs text-stone-900 placeholder:text-stone-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={qaLoading || !qaInput.trim()}
+                        aria-label="Send comparison question"
+                        className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[#7B1E2B] px-4 text-xs font-semibold text-white hover:bg-[#651822] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                      >
+                        <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                        Ask
+                      </button>
+                    </form>
+                  </section>
+                )}
+
+                {/* Natural-scroll FDA & Privacy Footer (never crowds mobile viewport) */}
+                <footer className="border-t border-stone-200/80 pt-4 text-[11px] leading-relaxed text-stone-500">
+                  Educational information, not medical advice. Like other dietary supplements, these
+                  products are not subject to FDA premarket approval for effectiveness and are not
+                  intended to diagnose, treat, cure, or prevent any disease. Comparison selections
+                  stay on your device.
+                </footer>
+              </div>
+            )}
+          </div>
         </div>
-
-        {/* Consistent FDA & privacy footer */}
-        <footer className="border-t border-stone-200 bg-[#FAF7F2] px-4 py-2.5 text-[11px] leading-relaxed text-stone-500 sm:px-6">
-          Educational information, not medical advice. Like other dietary supplements, these products
-          are not subject to FDA premarket approval for effectiveness and are not intended to
-          diagnose, treat, cure, or prevent any disease. Comparison selections stay on your device.
-        </footer>
       </div>
-    </div>
+
+      <CompareProductPicker
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onLaunchCompare={() => setPickerOpen(false)}
+      />
+    </>
   );
 }

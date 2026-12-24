@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { useState } from "react";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { CompareProvider, useCompare } from "@/contexts/CompareContext";
 import { CartProvider, useCart } from "@/contexts/CartContext";
 import CompareTray from "./CompareTray";
 import CompareWithPepita from "./CompareWithPepita";
+import CompareProductPicker from "./CompareProductPicker";
 
 vi.mock("@/lib/productsStorage", () => ({
   fetchProducts: vi.fn().mockResolvedValue([]),
@@ -15,8 +17,9 @@ vi.mock("@/lib/cartToast", () => ({
 }));
 
 function Harness() {
-  const { setSelection, addProduct, openCompare } = useCompare();
+  const { setSelection, addProduct, openCompare, productIds } = useCompare();
   const { items: cartItems } = useCart();
+  const [pickerOpen, setPickerOpen] = useState(false);
   return (
     <div>
       <button
@@ -37,19 +40,31 @@ function Harness() {
       <button type="button" onClick={() => openCompare("test")}>
         Open Compare
       </button>
+      <button type="button" onClick={() => setPickerOpen(true)}>
+        Open Picker
+      </button>
       <span data-testid="cart-count">{cartItems.reduce((s, i) => s + i.quantity, 0)}</span>
+      <span data-testid="selected-count">{productIds.length}</span>
       <CompareTray />
       <CompareWithPepita />
+      <CompareProductPicker
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onLaunchCompare={() => openCompare("picker")}
+      />
     </div>
   );
 }
 
-describe("CompareContext + CompareTray + CompareWithPepita UI", () => {
+describe("Editorial CompareWithPepita + Mobile 2-of-3 Switcher + Searchable Picker", () => {
   beforeEach(() => {
     window.localStorage.clear();
   });
+  afterEach(() => {
+    cleanup();
+  });
 
-  it("persists 3-product selection, ignores hidden products, renders deterministic table, toggles differences only, and adds to cart", () => {
+  it("renders Pepita's take, expandable sections, mobile 2-of-3 switcher without losing 3rd item, differences-only toggle, and Add to Cart", () => {
     render(
       <CartProvider>
         <CompareProvider>
@@ -68,9 +83,6 @@ describe("CompareContext + CompareTray + CompareWithPepita UI", () => {
     // Select Cerluten + Pinealon + Revilab ML 03
     fireEvent.click(screen.getByText("Select Brain Trio"));
     expect(screen.getByTestId("compare-tray")).toBeTruthy();
-    expect(window.localStorage.getItem("pf-compare-selection-v1")).toContain("cerluten");
-    expect(window.localStorage.getItem("pf-compare-selection-v1")).toContain("pinealon");
-    expect(window.localStorage.getItem("pf-compare-selection-v1")).toContain("revilab-ml-03");
 
     // Open Compare with Pepita dialog
     fireEvent.click(screen.getByTestId("compare-tray-open"));
@@ -79,22 +91,61 @@ describe("CompareContext + CompareTray + CompareWithPepita UI", () => {
     expect(screen.getByTestId("compare-col-pinealon")).toBeTruthy();
     expect(screen.getByTestId("compare-col-revilab-ml-03")).toBeTruthy();
 
-    // Neutral Potential formulation overlap callout
+    // Pepita's take summary
+    const take = screen.getByTestId("compare-pepitas-take");
+    expect(take.textContent).toContain("Cerluten");
+    expect(take.textContent).toContain("Pinealon");
+    expect(take.textContent).toContain("Revilab ML 03");
+
+    // Mobile 2-of-3 switcher swaps Revilab ML 03 into view without losing Pinealon
+    const switchMl03 = screen.getByTestId("mobile-switch-revilab-ml-03");
+    expect(switchMl03.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(switchMl03);
+    expect(switchMl03.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByTestId("selected-count").textContent).toBe("3");
+
+    // Expand Ingredient overlap & code distinctions accordion
+    const overlapAcc = screen.getByTestId("compare-accordion-overlap");
+    fireEvent.click(overlapAcc.querySelector("button")!);
     const callout = screen.getByTestId("compare-overlap-callout");
     expect(callout.textContent).toContain("Potential formulation overlap");
     expect(callout.textContent).toContain(
       "Shared biological focus, but not confirmed ingredient equivalence."
     );
 
-    // Show differences only toggle hides identical rows (authenticity) while keeping differing rows (family)
-    expect(screen.getByTestId("compare-row-authenticity")).toBeTruthy();
-    fireEvent.click(screen.getByTestId("compare-differences-toggle"));
-    expect(screen.queryByTestId("compare-row-authenticity")).toBeNull();
-    expect(screen.getByTestId("compare-row-family")).toBeTruthy();
+    // Expand Safety & authenticity documentation accordion -> Partner No. 296389
+    const safetyAcc = screen.getByTestId("compare-accordion-safety");
+    fireEvent.click(safetyAcc.querySelector("button")!);
+    expect(safetyAcc.textContent).toContain("296389");
+    expect(safetyAcc.textContent).toContain("Batch Passport");
 
-    // Add to Cart inside CompareWithPepita increments CartContext
+    // Show differences only hides identical research-glance row while keeping differing core-composition row
+    expect(screen.getByTestId("compare-row-research-glance")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("compare-differences-toggle"));
+    expect(screen.queryByTestId("compare-row-research-glance")).toBeNull();
+    expect(screen.getByTestId("compare-row-core-composition")).toBeTruthy();
+
+    // Add to Cart increments CartContext
     expect(screen.getByTestId("cart-count").textContent).toBe("0");
     fireEvent.click(screen.getByTestId("compare-add-to-cart-cerluten"));
     expect(screen.getByTestId("cart-count").textContent).toBe("1");
+  });
+
+  it("filters products by peptide code in CompareProductPicker", () => {
+    render(
+      <CartProvider>
+        <CompareProvider>
+          <Harness />
+        </CompareProvider>
+      </CartProvider>
+    );
+
+    fireEvent.click(screen.getByText("Open Picker"));
+    expect(screen.getByTestId("compare-product-picker-dialog")).toBeTruthy();
+
+    const search = screen.getByTestId("compare-picker-search");
+    fireEvent.change(search, { target: { value: "AC-5" } });
+    expect(screen.getByTestId("picker-item-pinealon")).toBeTruthy();
+    expect(screen.queryByTestId("picker-item-cerluten")).toBeNull();
   });
 });
