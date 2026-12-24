@@ -36,7 +36,7 @@ describe("v5 answer quality (rules, not canned text)", () => {
     expect(ask("Chitomur for my bladder after ketamine use?").summary).toMatch(/urologist/);
   });
   it("prompt carries the v5 rules", () => {
-    for (const t of ["Never re-ask", "researchers have investigated", "intensive is not \"better\"", "Never infer sex", "theshortpeptide.com", "hasn't been evaluated by the FDA for treating medical conditions", "QUALITY EXAMPLES (style guidance only"])
+    for (const t of ["Never re-ask", "researchers have investigated", "intensive is not \"better\"", "Never infer sex", "theshortpeptide.com", "FDA evaluation is about regulation, not whether something works", "QUALITY EXAMPLES (style guidance only"])
       expect(PEPPY_SYSTEM_PROMPT).toContain(t);
   });
 });

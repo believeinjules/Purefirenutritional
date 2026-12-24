@@ -229,7 +229,7 @@ export function dosingAnswer(
   if (!label) {
     return {
       verified: false,
-      text: `I can't give you a schedule for ${name} yet, because its label directions haven't been verified for our site, and schedules really do differ between products (some aren't taken every day). Please follow the package insert that came with yours, and check it with your doctor.`,
+      text: `Follow the directions on your ${name} package. Schedules differ between products, and some aren't taken every day, so I won't guess a schedule here.`,
     };
   }
   const parts = [`The manufacturer's directions for ${name}: ${end(plainAudience(label))}`];

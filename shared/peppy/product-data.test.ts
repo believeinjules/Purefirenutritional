@@ -128,9 +128,10 @@ describe("no invented doses", () => {
     expect(r.summary).toMatch(/90-capsule pack lasts about 30 days/);
     expect(r.summary).toMatch(/manufacturer guidance, not results from clinical trials/);
   });
-  it("says plainly when not verified, with no numbers", () => {
+  it("points to the package directions, without internal verification wording, and gives no numbers when none are listed", () => {
     const r = ask("How should I take Rinolax?");
-    expect(r.summary).toMatch(/haven't been verified/);
+    expect(r.summary).toMatch(/^Follow the directions on your Rinolax package\./);
+    expect(r.summary).not.toMatch(/verified|unverified|doctor/i);
     expect(nums(r.summary)).toEqual([]);
   });
   it("LLM context carries only verified data and no catalog or template schedule", () => {

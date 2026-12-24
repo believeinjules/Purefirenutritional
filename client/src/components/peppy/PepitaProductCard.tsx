@@ -210,7 +210,7 @@ export default function PepitaProductCard({
           <div>
             <dt className="font-medium text-gray-900">Manufacturer directions</dt>
             <dd data-testid="pepita-card-directions">
-              {directions ?? "Not verified yet; see the label on the product page."}
+              {directions ?? "See the product label for directions."}
             </dd>
           </div>
           {suggestion.alternatives && suggestion.alternatives.length > 0 && (
