@@ -22,7 +22,7 @@ describe("Compare with Pepita — server/engine & prompt safeguards", () => {
     expect(fullText).toContain("Pinealon");
     expect(fullText).toContain("Revilab ML 03");
     expect(fullText).toContain(
-      "These formulations have different compositions, and direct comparative research is limited."
+      "These formulations differ in composition, and direct comparative research is limited."
     );
     expect(response.products.map(p => p.product.id)).toEqual([
       "cerluten",
@@ -97,12 +97,20 @@ describe("Compare with Pepita — server/engine & prompt safeguards", () => {
     }
   });
 
-  it("includes Julia's screenshot tone rules and the 3 approved nuanced wording phrases in PEPPY_SYSTEM_PROMPT", () => {
+  it("includes Julia's conversational rules and preferred scientific wording without unverified 'ongoing' claims", () => {
     expect(PEPPY_SYSTEM_PROMPT).toContain("Keep initial answers concise (~40–90 words)");
     expect(PEPPY_SYSTEM_PROMPT).toContain("Ask at most ONE clarifying question at a time");
-    expect(PEPPY_SYSTEM_PROMPT).toContain("Research into this formulation is ongoing.");
+    expect(PEPPY_SYSTEM_PROMPT).not.toContain("Research into this formulation is ongoing.");
+    expect(PEPPY_SYSTEM_PROMPT).toContain("Do not claim that research is ongoing unless that is verified.");
     expect(PEPPY_SYSTEM_PROMPT).toContain(
-      "These formulations have different compositions, and direct comparative research is limited."
+      "Most available research examines the associated peptide rather than this exact oral formulation."
+    );
+    expect(PEPPY_SYSTEM_PROMPT).toContain(
+      "These formulations differ in composition, and direct comparative research is limited."
+    );
+    expect(PEPPY_SYSTEM_PROMPT).toContain("Research has examined this peptide in laboratory models.");
+    expect(PEPPY_SYSTEM_PROMPT).toContain(
+      "The available studies do not establish whether combining these formulations offers additional benefits."
     );
     expect(PEPPY_SYSTEM_PROMPT).toContain(
       "Like other dietary supplements, it is not subject to FDA premarket approval for effectiveness."

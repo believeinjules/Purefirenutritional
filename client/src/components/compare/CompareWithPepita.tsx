@@ -76,6 +76,8 @@ export default function CompareWithPepita() {
 
   const titleId = useId();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const researchAccRef = useRef<HTMLDivElement>(null);
+  const pepitaInputRef = useRef<HTMLInputElement>(null);
 
   const [catalog, setCatalog] = useState<Product[]>(staticProducts);
   const [differencesOnly, setDifferencesOnly] = useState(false);
@@ -197,6 +199,16 @@ export default function CompareWithPepita() {
     () => buildPepitasTake(columns.map(c => c.record), overlap),
     [columns, overlap]
   );
+
+  const mobileVisibleRecords = useMemo(() => {
+    if (columns.length <= 2) return columns.map(c => c.record);
+    return [columns[safeMobileIndices[0]].record, columns[safeMobileIndices[1]].record];
+  }, [columns, safeMobileIndices]);
+
+  const mobilePepitasTake = useMemo(() => {
+    const mOverlap = analyzeCompareOverlap(mobileVisibleRecords);
+    return buildPepitasTake(mobileVisibleRecords, mOverlap);
+  }, [mobileVisibleRecords]);
 
   const toggleAccordion = (id: AccordionId) => {
     setOpenAccordions(prev => ({ ...prev, [id]: !prev[id] }));
@@ -630,16 +642,16 @@ export default function CompareWithPepita() {
             <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
-                role="switch"
-                aria-checked={differencesOnly}
+                aria-pressed={differencesOnly}
                 data-testid="compare-differences-toggle"
                 onClick={() => setDifferencesOnly(v => !v)}
-                className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] ${
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] ${
                   differencesOnly
-                    ? "border-[#7B1E2B] bg-[#7B1E2B] text-white"
+                    ? "border-[#7B1E2B] bg-[#7B1E2B] text-white shadow-sm"
                     : "border-stone-300 bg-white text-stone-700 hover:border-[#7B1E2B]/50"
                 }`}
               >
+                {differencesOnly && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                 <span className="hidden sm:inline">Show differences only</span>
                 <span className="sm:hidden">Differences</span>
               </button>
@@ -744,36 +756,50 @@ export default function CompareWithPepita() {
                       className={`min-w-0 flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-3 sm:p-5 ${colVisibilityClass(idx)}`}
                     >
                       <div>
-                        <div className="relative flex justify-center rounded-xl bg-[#FAF7F2] p-3 sm:p-4">
-                          <img
-                            src={col.product.image}
-                            alt={col.product.name}
-                            className="h-24 w-24 object-contain sm:h-32 sm:w-32"
-                          />
+                        <div className="relative flex justify-center rounded-xl bg-[#FAF7F2] p-2 sm:p-4">
+                          <Link
+                            href={`/products/${col.product.id}`}
+                            onClick={closeCompare}
+                            className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] rounded-lg"
+                          >
+                            <img
+                              src={col.product.image}
+                              alt={col.product.name}
+                              className="h-20 w-20 object-contain transition-transform duration-200 hover:scale-[1.03] sm:h-32 sm:w-32"
+                            />
+                          </Link>
                           <button
                             type="button"
                             onClick={() => removeProduct(col.product.id)}
                             aria-label={`Remove ${col.product.name}`}
-                            className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-stone-400 hover:bg-white hover:text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                            className="absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/85 text-stone-400 hover:bg-white hover:text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] sm:right-2 sm:top-2 sm:h-7 sm:w-7"
                           >
                             <X className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
 
-                        <div className="mt-3 sm:mt-4">
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7B1E2B]">
-                            {col.record.family}
+                        <div className="mt-2.5 sm:mt-4">
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#7B1E2B] sm:text-[11px]">
+                            <span className="sm:hidden">{col.record.shortFamily}</span>
+                            <span className="hidden sm:inline">{col.record.family}</span>
                           </p>
                           <h3 className="mt-0.5 font-serif text-base font-bold leading-snug text-stone-900 sm:text-xl">
-                            {col.product.name}
+                            <Link
+                              href={`/products/${col.product.id}`}
+                              onClick={closeCompare}
+                              className="hover:text-[#7B1E2B] hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                            >
+                              {col.product.name}
+                            </Link>
                           </h3>
-                          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-stone-600 sm:text-xs">
-                            {col.record.formulaType}
+                          <p className="mt-1 text-[11px] leading-snug text-stone-600 sm:text-xs sm:leading-relaxed">
+                            <span className="sm:hidden">{col.record.shortFormulaType}</span>
+                            <span className="hidden sm:inline">{col.record.formulaType}</span>
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-3 space-y-2.5 border-t border-stone-100 pt-3 sm:mt-4">
+                      <div className="mt-3 space-y-2 border-t border-stone-100 pt-2.5 sm:mt-4 sm:space-y-2.5 sm:pt-3">
                         <div className="flex flex-wrap items-baseline justify-between gap-1">
                           <span className="text-base font-bold text-stone-900 sm:text-lg">
                             ${col.priceUSD}
@@ -789,7 +815,7 @@ export default function CompareWithPepita() {
                           </span>
                         </div>
 
-                        {col.product.variants && col.product.variants.length > 1 && (
+                        {col.product.variants && col.product.variants.length > 1 ? (
                           <div>
                             <label htmlFor={`variant-${col.product.id}`} className="sr-only">
                               Size for {col.product.name}
@@ -798,7 +824,7 @@ export default function CompareWithPepita() {
                               id={`variant-${col.product.id}`}
                               value={col.variant?.id ?? ""}
                               onChange={e => setVariant(col.product.id, e.target.value)}
-                              className="min-h-[34px] w-full rounded-lg border border-stone-300 bg-[#FAF7F2]/60 px-2 py-1 text-xs text-stone-800 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                              className="h-9 w-full rounded-lg border border-stone-300 bg-[#FAF7F2]/60 px-2 text-xs text-stone-800 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
                             >
                               {col.product.variants.map(v => (
                                 <option key={v.id} value={v.id}>
@@ -807,42 +833,40 @@ export default function CompareWithPepita() {
                               ))}
                             </select>
                           </div>
+                        ) : (
+                          <div
+                            data-testid={`package-slot-${col.product.id}`}
+                            className="flex h-9 w-full items-center rounded-lg border border-stone-200/80 bg-[#FAF7F2]/60 px-2.5 text-xs font-medium text-stone-700"
+                          >
+                            {col.record.verifiedPackageLabel}
+                          </div>
                         )}
 
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <button
-                            type="button"
-                            disabled={!col.inStock}
-                            data-testid={`compare-add-to-cart-${col.product.id}`}
-                            onClick={() => handleAddToCart(col)}
-                            className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full bg-brand-gradient px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-95 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
-                          >
-                            {addedIds[col.product.id] ? (
-                              <>
-                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                Added
-                              </>
-                            ) : (
-                              <>
-                                <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
-                                Add to Cart
-                              </>
-                            )}
-                          </button>
-                          <Link
-                            href={`/products/${col.product.id}`}
-                            onClick={closeCompare}
-                            className="inline-flex min-h-[36px] items-center justify-center rounded-full border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:border-[#7B1E2B]/50 hover:text-[#7B1E2B]"
-                          >
-                            View
-                          </Link>
-                        </div>
+                        <button
+                          type="button"
+                          disabled={!col.inStock}
+                          data-testid={`compare-add-to-cart-${col.product.id}`}
+                          onClick={() => handleAddToCart(col)}
+                          className="inline-flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-brand-gradient px-3 text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-95 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                        >
+                          {addedIds[col.product.id] ? (
+                            <>
+                              <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              Added
+                            </>
+                          ) : (
+                            <>
+                              <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              Add to Cart
+                            </>
+                          )}
+                        </button>
                       </div>
                     </article>
                   ))}
                 </section>
 
-                {/* Pepita's Take Editorial Summary */}
+                {/* Pepita's Take Editorial Summary (synced to visible pair on mobile) */}
                 {columns.length >= 2 && pepitasTake && (
                   <section
                     aria-label="Pepita's take"
@@ -851,13 +875,54 @@ export default function CompareWithPepita() {
                   >
                     <div className="flex items-start gap-3">
                       <PepitaAvatar size={36} className="mt-0.5 shrink-0" />
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7B1E2B]">
                           Pepita’s Take
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed text-stone-800 sm:text-sm">
+                        <p
+                          data-testid="compare-pepitas-take-mobile"
+                          className="mt-1 text-xs leading-relaxed text-stone-800 md:hidden"
+                        >
+                          {mobilePepitasTake}
+                        </p>
+                        <p
+                          data-testid="compare-pepitas-take-desktop"
+                          className="mt-1 hidden text-sm leading-relaxed text-stone-800 md:block"
+                        >
                           {pepitasTake}
                         </p>
+                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-stone-200/80 pt-2.5 text-xs">
+                          <button
+                            type="button"
+                            data-testid="compare-explore-research-link"
+                            onClick={() => {
+                              setOpenAccordions(prev => ({ ...prev, research: true }));
+                              window.setTimeout(() => {
+                                researchAccRef.current?.scrollIntoView({
+                                  behavior: "smooth",
+                                  block: "start",
+                                });
+                              }, 40);
+                            }}
+                            className="font-medium text-[#7B1E2B] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                          >
+                            Explore the research
+                          </button>
+                          <button
+                            type="button"
+                            data-testid="compare-ask-pepita-link"
+                            onClick={() => {
+                              pepitaInputRef.current?.scrollIntoView({
+                                behavior: "smooth",
+                                block: "center",
+                              });
+                              pepitaInputRef.current?.focus();
+                            }}
+                            className="font-medium text-[#7B1E2B] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                          >
+                            Ask Pepita a question
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </section>
@@ -895,6 +960,7 @@ export default function CompareWithPepita() {
                     return (
                       <div
                         key={sec.id}
+                        ref={sec.id === "research" ? researchAccRef : undefined}
                         data-testid={`compare-accordion-${sec.id}`}
                         className="border-b border-stone-200/80"
                       >
@@ -939,10 +1005,10 @@ export default function CompareWithPepita() {
                       <div>
                         <h3 className="flex items-center gap-1.5 font-serif text-base font-bold text-stone-900">
                           <Sparkles className="h-4 w-4 text-[#7B1E2B]" aria-hidden="true" />
-                          Ask Pepita about these formulations
+                          Continue with Pepita
                         </h3>
                         <p className="text-xs text-stone-600">
-                          Grounded in the verified records above — every selected product is included.
+                          Selected products are automatically included in the conversation.
                         </p>
                       </div>
                     </div>
@@ -1008,11 +1074,12 @@ export default function CompareWithPepita() {
                         Ask Pepita about the selected products
                       </label>
                       <input
+                        ref={pepitaInputRef}
                         id="compare-pepita-input"
                         type="text"
                         value={qaInput}
                         onChange={e => setQaInput(e.target.value)}
-                        placeholder="Ask about ingredients, research, label directions, or package cost…"
+                        placeholder="Ask about these formulations..."
                         className="min-h-[40px] min-w-0 flex-1 rounded-full border border-stone-300 bg-white px-4 text-xs text-stone-900 placeholder:text-stone-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
                       />
                       <button

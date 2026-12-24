@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
-import type { PeppyProduct } from "@shared/peppy/types";
+import type { PeppyProduct, PeppySourceCard } from "@shared/peppy/types";
+import InlineCitation from "./InlineCitation";
 import { ProductMention } from "./ProductPreview";
 
 /** Names of the answer's (already hidden-filtered) products → link the first mention of each. */
@@ -47,15 +48,41 @@ function withMentions(
   return out;
 }
 
-/** Inline **bold** only — everything else is rendered as plain text (no HTML injection). */
-export function inline(text: string, m: Mentions | null = null): ReactNode[] {
+function withCitationsAndMentions(
+  text: string,
+  m: Mentions | null,
+  sources: readonly PeppySourceCard[] | undefined,
+  keyPrefix: string
+): ReactNode {
+  if (!sources || sources.length === 0 || !/\[\d+\]/.test(text)) {
+    return withMentions(text, m, keyPrefix);
+  }
+  return text.split(/(\[\d+\])/g).map((seg, idx) => {
+    const match = seg.match(/^\[(\d+)\]$/);
+    if (match) {
+      const n = Number(match[1]);
+      const src = sources[n - 1];
+      if (src) {
+        return <InlineCitation key={`${keyPrefix}-cit-${idx}-${n}`} source={src} n={n} />;
+      }
+    }
+    return <Fragment key={`${keyPrefix}-seg-${idx}`}>{withMentions(seg, m, `${keyPrefix}-${idx}`)}</Fragment>;
+  });
+}
+
+/** Inline **bold** + clickable numerical [1] citations — plain text only (no HTML injection). */
+export function inline(
+  text: string,
+  m: Mentions | null = null,
+  sources?: readonly PeppySourceCard[]
+): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
       <strong key={i} className="font-semibold text-gray-900">
-        {withMentions(part.slice(2, -2), m, String(i))}
+        {withCitationsAndMentions(part.slice(2, -2), m, sources, String(i))}
       </strong>
     ) : (
-      <Fragment key={i}>{withMentions(part, m, String(i))}</Fragment>
+      <Fragment key={i}>{withCitationsAndMentions(part, m, sources, String(i))}</Fragment>
     )
   );
 }

@@ -62,7 +62,7 @@ export function buildCompareSuggestions(
       : product.summary;
     const evidenceNote =
       rec?.evidence.exactOralFormulation ||
-      "Research into this formulation is ongoing; finished oral product trials are limited.";
+      "Most available research examines the associated peptide rather than this exact oral formulation.";
     return {
       product,
       why,
@@ -116,17 +116,17 @@ export function composeCompareAnswer(
           return `**${r.name}** (${r.family}): ${top}`;
         })
         .join("; ") +
-      ". These formulations have different compositions, and direct comparative research is limited.";
+      ". These formulations differ in composition, and direct comparative research is limited.";
   } else if (/formula|type|family|cytomax|cytogen|revilab/.test(q)) {
     summary =
       records
         .map(r => `**${r.name}** is a ${r.family} (${r.formulaType.toLowerCase()})`)
         .join("; ") +
-      ". These formulations have different compositions, and direct comparative research is limited.";
+      ". These formulations differ in composition, and direct comparative research is limited.";
   } else if (/research|evidence|study|studies|trial|clinical/.test(q)) {
     summary =
       `Research overview for ${namesList}: published work on related short peptides is primarily preclinical and review-based [1]. ` +
-      `Direct randomized human trials on these finished oral products are limited, and research into these formulations is ongoing.`;
+      `Most available research examines the associated peptide rather than these exact oral formulations [1].`;
   } else if (/overlap|same|duplicate|combin|stack/.test(q)) {
     if (overlap.confirmedSharedIngredients.length > 0) {
       const shared = overlap.confirmedSharedIngredients.map(s => s.ingredient).join(", ");
@@ -158,7 +158,7 @@ export function composeCompareAnswer(
       records
         .map(r => `**${r.name}** (${r.family})`)
         .join(", ") +
-      ". These formulations have different compositions, and direct comparative research is limited.";
+      ". These formulations differ in composition, and direct comparative research is limited.";
   }
 
   sections.push({

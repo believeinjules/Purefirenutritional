@@ -74,21 +74,28 @@ describe("shared/compare — verified product & evidence foundation", () => {
     expect(ml03Cost.verifiedCourseEstimate).toContain("$5.60/day");
   });
 
-  it("builds a concise, honest Pepita's take without equating A-5, AC-5, and AA-5", () => {
-    const records = [
-      buildCompareRecord({ id: "cerluten", name: "Cerluten", priceUSD: 72 }),
-      buildCompareRecord({ id: "pinealon", name: "Pinealon", priceUSD: 72 }),
-      buildCompareRecord({ id: "revilab-ml-03", name: "Revilab ML 03", priceUSD: 168 }),
-    ];
-    const overlap = analyzeCompareOverlap(records);
-    const take = buildPepitasTake(records, overlap);
-    expect(take).toContain("Cerluten");
-    expect(take).toContain("Pinealon");
-    expect(take).toContain("Revilab ML 03");
-    expect(take).toContain("not confirmed equivalent");
-    expect(take).toContain(
-      "These formulations have different compositions, and direct comparative research is limited."
-    );
+  it("builds a concise 30–50 word Pepita's Take for 2-product and 3-product sets without claiming ongoing research", () => {
+    const cerluten = buildCompareRecord({ id: "cerluten", name: "Cerluten", priceUSD: 72 });
+    const pinealon = buildCompareRecord({ id: "pinealon", name: "Pinealon", priceUSD: 72 });
+    const ml03 = buildCompareRecord({ id: "revilab-ml-03", name: "Revilab ML 03", priceUSD: 168 });
+
+    const take2 = buildPepitasTake([cerluten, pinealon], analyzeCompareOverlap([cerluten, pinealon]));
+    const words2 = take2.trim().split(/\s+/).length;
+    expect(words2).toBeGreaterThanOrEqual(28);
+    expect(words2).toBeLessThanOrEqual(52);
+    expect(take2).toContain("Cerluten");
+    expect(take2).toContain("Pinealon");
+    expect(take2).not.toContain("Revilab ML 03");
+    expect(take2).not.toMatch(/ongoing/i);
+
+    const take3 = buildPepitasTake([cerluten, pinealon, ml03], analyzeCompareOverlap([cerluten, pinealon, ml03]));
+    const words3 = take3.trim().split(/\s+/).length;
+    expect(words3).toBeGreaterThanOrEqual(28);
+    expect(words3).toBeLessThanOrEqual(52);
+    expect(take3).toContain("Cerluten");
+    expect(take3).toContain("Pinealon");
+    expect(take3).toContain("Revilab ML 03");
+    expect(take3).not.toMatch(/ongoing/i);
   });
 
   it("sanitizes compare IDs: deduplicates, caps at 3, and excludes hidden products", () => {

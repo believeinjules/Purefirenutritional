@@ -91,18 +91,27 @@ describe("Editorial CompareWithPepita + Mobile 2-of-3 Switcher + Searchable Pick
     expect(screen.getByTestId("compare-col-pinealon")).toBeTruthy();
     expect(screen.getByTestId("compare-col-revilab-ml-03")).toBeTruthy();
 
-    // Pepita's take summary
-    const take = screen.getByTestId("compare-pepitas-take");
-    expect(take.textContent).toContain("Cerluten");
-    expect(take.textContent).toContain("Pinealon");
-    expect(take.textContent).toContain("Revilab ML 03");
+    // Desktop Pepita's Take mentions all 3; mobile Pepita's Take initially mentions only Cerluten + Pinealon
+    const desktopTake = screen.getByTestId("compare-pepitas-take-desktop");
+    expect(desktopTake.textContent).toContain("Cerluten");
+    expect(desktopTake.textContent).toContain("Pinealon");
+    expect(desktopTake.textContent).toContain("Revilab ML 03");
 
-    // Mobile 2-of-3 switcher swaps Revilab ML 03 into view without losing Pinealon
+    const mobileTake = screen.getByTestId("compare-pepitas-take-mobile");
+    expect(mobileTake.textContent).toContain("Cerluten");
+    expect(mobileTake.textContent).toContain("Pinealon");
+    expect(mobileTake.textContent).not.toContain("Revilab ML 03");
+
+    // Revilab ML 03 has aligned read-only package slot
+    expect(screen.getByTestId("package-slot-revilab-ml-03").textContent).toContain("30 Capsules");
+
+    // Mobile 2-of-3 switcher swaps Revilab ML 03 into view AND updates mobile Pepita's Take without losing 3rd selection
     const switchMl03 = screen.getByTestId("mobile-switch-revilab-ml-03");
     expect(switchMl03.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(switchMl03);
     expect(switchMl03.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByTestId("selected-count").textContent).toBe("3");
+    expect(screen.getByTestId("compare-pepitas-take-mobile").textContent).toContain("Revilab ML 03");
 
     // Expand Ingredient overlap & code distinctions accordion
     const overlapAcc = screen.getByTestId("compare-accordion-overlap");

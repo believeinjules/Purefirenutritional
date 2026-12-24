@@ -617,7 +617,7 @@ export default function AIAssistant() {
                     value={input}
                     onChange={e => setInput(e.target.value)}
                     maxLength={PEPPY_LIMITS.maxMessageChars}
-                    placeholder="Ask about a symptom, peptide or product…"
+                    placeholder="Ask about a peptide, formulation, or research..."
                     className="h-11 flex-1 text-base sm:text-sm"
                     autoComplete="off"
                     enterKeyHint="send"

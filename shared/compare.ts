@@ -64,7 +64,10 @@ export interface CompareProductRecord {
   id: string;
   name: string;
   family: string;
+  shortFamily: string;
   formulaType: string;
+  shortFormulaType: string;
+  verifiedPackageLabel: string;
   manufacturer: string;
   dosageForm: string;
   ingredients: IngredientIdentity[];
@@ -261,7 +264,7 @@ function classifyFamilyAndType(
   name: string,
   ingredients: IngredientIdentity[],
   category?: string
-): { family: string; formulaType: string; dosageForm: string; manufacturer: string } {
+): { family: string; shortFamily: string; formulaType: string; shortFormulaType: string; verifiedPackageLabel: string; dosageForm: string; manufacturer: string } {
   const lowerId = id.toLowerCase();
   const lowerName = name.toLowerCase();
   const hasA = ingredients.some(i => i.codeFamily === "A");
@@ -272,7 +275,10 @@ function classifyFamilyAndType(
   if (lowerId.startsWith("revilab-ml")) {
     return {
       family: "Revilab ML",
+      shortFamily: "Revilab ML",
       formulaType: "Multi-component synthetic peptide + nutrient capsule",
+      shortFormulaType: "Multi-peptide + nutrients",
+      verifiedPackageLabel: "30 Capsules",
       dosageForm: "Capsules (30 count)",
       manufacturer: "Peptides (St. Petersburg Institute of Bioregulation and Gerontology)",
     };
@@ -280,7 +286,10 @@ function classifyFamilyAndType(
   if (lowerId.startsWith("revilab-sl")) {
     return {
       family: "Revilab SL",
+      shortFamily: "Revilab SL",
       formulaType: "Multi-component sublingual synthetic peptide drops",
+      shortFormulaType: "Sublingual peptide drops",
+      verifiedPackageLabel: "10 ml Drops",
       dosageForm: "Sublingual liquid drops",
       manufacturer: "Peptides (St. Petersburg Institute of Bioregulation and Gerontology)",
     };
@@ -288,7 +297,10 @@ function classifyFamilyAndType(
   if (lowerId.startsWith("prime-peptide") || hasIPH) {
     return {
       family: "Prime Peptide",
+      shortFamily: "Prime Peptide",
       formulaType: "IPH peptide complex + supportive nutrients",
+      shortFormulaType: "IPH peptide + nutrients",
+      verifiedPackageLabel: "Standard package",
       dosageForm: "Capsules",
       manufacturer: "Prime Peptide / Ideal Pharma Peptide",
     };
@@ -296,7 +308,10 @@ function classifyFamilyAndType(
   if (hasAC || ["pinealon", "vesugen", "cartalax", "chonluten", "crystagen", "ovagen", "bronchogen", "honluten"].includes(lowerId)) {
     return {
       family: "Khavinson Cytogen",
+      shortFamily: "Cytogen",
       formulaType: "Single-tissue synthesized short peptide complex",
+      shortFormulaType: "Synthetic short peptide",
+      verifiedPackageLabel: "20 or 60 Capsules",
       dosageForm: "Capsules (20 or 60 count)",
       manufacturer: "Peptides (St. Petersburg Institute of Bioregulation and Gerontology)",
     };
@@ -305,7 +320,10 @@ function classifyFamilyAndType(
     const isLingual = lowerName.includes("lingual") || lowerId.includes("lingual");
     return {
       family: isLingual ? "Khavinson Cytomax Lingual" : "Khavinson Cytomax",
+      shortFamily: isLingual ? "Cytomax Lingual" : "Cytomax",
       formulaType: "Single-tissue natural animal-derived peptide extract",
+      shortFormulaType: "Natural tissue extract",
+      verifiedPackageLabel: isLingual ? "10 ml Drops" : "20 or 60 Capsules",
       dosageForm: isLingual ? "Sublingual drops" : "Capsules (20 or 60 count)",
       manufacturer: "Peptides (St. Petersburg Institute of Bioregulation and Gerontology)",
     };
@@ -313,14 +331,20 @@ function classifyFamilyAndType(
   if (hasAA || lowerId.startsWith("mesotel")) {
     return {
       family: lowerId.startsWith("mesotel") ? "Mesotel" : "Revilab / Multi-component",
+      shortFamily: lowerId.startsWith("mesotel") ? "Mesotel" : "Multi-component",
       formulaType: "Multi-ingredient peptide & nutrient formula",
+      shortFormulaType: "Peptide + nutrient liquid",
+      verifiedPackageLabel: "Standard package",
       dosageForm: lowerId.startsWith("mesotel") ? "Liquid" : "Capsules",
       manufacturer: "Peptides",
     };
   }
   return {
     family: category || "Dietary supplement",
+    shortFamily: "Supplement",
     formulaType: "Nutritional formulation",
+    shortFormulaType: "Nutritional formula",
+    verifiedPackageLabel: "Standard package",
     dosageForm: "See product label",
     manufacturer: "See product label",
   };
@@ -382,7 +406,7 @@ function buildEvidenceRecord(
       relatedResearchStatus: "Preclinical & reviews",
       directOralEvidenceStatus: "Limited — no finished-product RCTs",
       exactOralFormulation:
-        "No independent published randomized human clinical trials evaluate Cerluten as a finished oral supplement. Research into this formulation is ongoing.",
+        "No independent published randomized human clinical trials evaluate Cerluten as a finished oral supplement. Most available research examines the associated peptide rather than this exact oral formulation.",
       relatedIngredient:
         "Organ-specific brain peptide extracts (Cytomax A-5) are discussed primarily in preclinical models and reviews from the originating St. Petersburg research group.",
       preclinical: "Cell and animal studies explore tissue-specific peptide signaling in nervous-system models.",
@@ -398,7 +422,7 @@ function buildEvidenceRecord(
       relatedResearchStatus: "Preclinical & reviews",
       directOralEvidenceStatus: "Limited — no finished-product RCTs",
       exactOralFormulation:
-        "No published randomized human trials evaluate Pinealon as a finished oral product. Research into this formulation is ongoing.",
+        "No published randomized human trials evaluate Pinealon as a finished oral product. Most available research examines the associated peptide rather than this exact oral formulation.",
       relatedIngredient:
         "Synthesized brain peptide complex AC-5 (arginine, glutamic acid, aspartic acid). Preclinical literature discusses the EDR tripeptide (Glu-Asp-Arg) in cell and animal neuroprotection models; the product label does not print a peptide sequence.",
       preclinical: "Cell and animal work investigates oxidative stress and neuroprotective pathways.",
@@ -414,7 +438,7 @@ function buildEvidenceRecord(
       relatedResearchStatus: "Preclinical & reviews",
       directOralEvidenceStatus: "Limited — no finished-product RCTs",
       exactOralFormulation:
-        "No published human clinical trials evaluate the finished Revilab ML 03 multi-ingredient capsule. Research into this formulation is ongoing.",
+        "No published human clinical trials evaluate the finished Revilab ML 03 multi-ingredient capsule. Most available research examines the associated peptide rather than this exact oral formulation.",
       relatedIngredient:
         "Combines synthetic peptide complexes (AA-5, AA-6, AA-7) with better-studied nutritional ingredients (astaxanthin, lutein/zeaxanthin, choline bitartrate, omega-3s, vitamins B1/B2/B6).",
       preclinical: "Short-peptide research is primarily preclinical/in-vitro; carotenoids and B vitamins have broader general nutrition literature.",
@@ -430,7 +454,7 @@ function buildEvidenceRecord(
     directOralEvidenceStatus: "Limited — no finished-product RCTs",
     exactOralFormulation:
       facts?.limitations ||
-      "Direct published human clinical evidence on this finished oral formulation is limited. Research into this formulation is ongoing.",
+      "Direct published human clinical evidence on this finished oral formulation is limited. Most available research examines the associated peptide rather than this exact oral formulation.",
     relatedIngredient:
       facts?.evidence ||
       "Related peptide bioregulator research consists primarily of preclinical studies and reviews from the originating research group.",
@@ -469,7 +493,7 @@ export function buildCompareRecord(product: CompareProductInput): CompareProduct
   const rawIngredients =
     (facts?.composition && facts.composition.length > 0 ? facts.composition : product.ingredients) ?? [];
   const ingredients = rawIngredients.map(parseIngredientIdentity);
-  const { family, formulaType, dosageForm, manufacturer } = classifyFamilyAndType(
+  const { family, shortFamily, formulaType, shortFormulaType, verifiedPackageLabel, dosageForm, manufacturer } = classifyFamilyAndType(
     product.id,
     product.name,
     ingredients,
@@ -508,7 +532,10 @@ export function buildCompareRecord(product: CompareProductInput): CompareProduct
     id: product.id,
     name: product.name,
     family,
+    shortFamily,
     formulaType,
+    shortFormulaType,
+    verifiedPackageLabel,
     manufacturer,
     dosageForm,
     ingredients,
@@ -671,8 +698,9 @@ export function sanitizeCompareIds(ids: unknown): string[] {
 export const BRAIN_PILOT_COMPARE_IDS = ["cerluten", "pinealon", "revilab-ml-03"] as const;
 
 /**
- * Deterministic 2–3 sentence editorial summary ("Pepita's take") built strictly from
- * verified comparison records. Never invents facts or equates A, AC, and AA code families.
+ * Deterministic ~30–50 word editorial insight ("Pepita's Take") built from the
+ * currently visible comparison records. Provides comparative guidance without
+ * repeating product descriptions, family labels, or peptide codes already displayed.
  */
 export function buildPepitasTake(
   records: CompareProductRecord[],
@@ -680,33 +708,53 @@ export function buildPepitasTake(
 ): string {
   if (records.length < 2) return "";
 
-  const clauses = records.map(r => {
-    const codes = r.ingredients.map(i => i.code).filter(Boolean);
-    const codeSuffix = codes.length > 0 ? ` (${codes.join(", ")})` : "";
-    return `${r.name} is a ${r.formulaType.toLowerCase()} in the ${r.family} line${codeSuffix}`;
-  });
+  const shortFocus = (systems: string[]) => {
+    if (systems.length === 0) return "overlapping";
+    const first = systems[0].toLowerCase();
+    if (first.includes("brain")) return "brain-associated";
+    if (first.includes("vascular")) return "vascular";
+    if (first.includes("retina")) return "visual";
+    if (first.includes("immune")) return "immune";
+    if (first.includes("pineal")) return "pineal";
+    return first.replace(/\s+system$/, "");
+  };
 
-  const sentence1 =
-    clauses.length === 2
-      ? `${clauses[0]}, while ${clauses[1]}.`
-      : `${clauses.slice(0, -1).join("; ")}; and ${clauses[clauses.length - 1]}.`;
+  const describeApproach = (r: CompareProductRecord) => {
+    const s = r.shortFormulaType.toLowerCase();
+    if (s.includes("natural")) return "a natural tissue extract";
+    if (s.includes("synthetic short")) return "a synthetic short peptide";
+    if (s.includes("multi-peptide")) return "a multi-peptide blend with supportive nutrients";
+    if (s.includes("sublingual")) return "a sublingual multi-peptide drop";
+    if (s.includes("iph")) return "an IPH peptide blend with nutrients";
+    return s;
+  };
 
-  let sentence2 = "";
-  if (overlap.confirmedSharedIngredients.length > 0) {
-    const shared = overlap.confirmedSharedIngredients
-      .slice(0, 2)
-      .map(s => s.ingredient)
-      .join(" and ");
-    sentence2 = `They share documented listed ingredient overlap (${shared}), though overall compositions remain distinct.`;
-  } else if (overlap.potentialFocusOverlap.hasOverlap) {
-    const sys = overlap.potentialFocusOverlap.sharedSystems.join(" and ").toLowerCase();
-    sentence2 = `Although they share a ${sys} focus, their documented peptide code families are distinct and not confirmed equivalent.`;
-  } else {
-    sentence2 = "Each targets a distinct documented composition and biological focus.";
+  const sharedFocus =
+    overlap.potentialFocusOverlap.sharedSystems.length > 0
+      ? shortFocus(overlap.potentialFocusOverlap.sharedSystems)
+      : null;
+
+  if (records.length === 2) {
+    const [a, b] = records;
+    const lead = sharedFocus
+      ? `Both formulations share a ${sharedFocus} biological focus.`
+      : `${a.name} and ${b.name} target different biological areas.`;
+    const contrast = `${a.name} contains ${describeApproach(a)}, while ${b.name} contains ${describeApproach(b)}.`;
+    const isOneCombo =
+      a.shortFormulaType.toLowerCase().includes("multi") !==
+      b.shortFormulaType.toLowerCase().includes("multi");
+    const guidance = isOneCombo
+      ? "Decide first whether you prefer a focused single-system formula or a broader combination."
+      : "Your preference for formulation type is a useful starting point when comparing them.";
+    return `${lead} ${contrast} ${guidance}`;
   }
 
-  const sentence3 =
-    "These formulations have different compositions, and direct comparative research is limited.";
-
-  return `${sentence1} ${sentence2} ${sentence3}`;
+  // 3 products (desktop)
+  const items = records.map(r => `${r.shortFormulaType.toLowerCase()} (${r.name})`);
+  const lead = sharedFocus
+    ? `All three share a ${sharedFocus} focus, spanning ${items[0]}, ${items[1]}, and ${items[2]}.`
+    : `These three span ${items[0]}, ${items[1]}, and ${items[2]}.`;
+  const guidance =
+    "Decide first whether you prefer a single-focus formulation or a broader combination formula.";
+  return `${lead} ${guidance}`;
 }

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { PeppyResponse } from "@shared/peppy/types";
 import { CONSULT_LINE, HEALTH_FOOTER, SYMPTOM_FOOTER, withoutGenericDoctorLines } from "@shared/peppy/product-notes";
 import { AlertTriangle, CalendarDays, FileText, Leaf, Pill, Sparkles, Stethoscope, Sun } from "lucide-react";
@@ -33,6 +34,7 @@ const MAX_RESEARCH_LINKS = 2;
  * investigated, manufacturer protocols) in a collapsed "Learn more". Always ends with the doctor line.
  */
 export default function PeppyAnswer({ answer, question, onAsk, disabled, headingId, onDoctorQuestions, onAnswerFollowUp }: Props) {
+  const [showAllSources, setShowAllSources] = useState(false);
   const urgent = answer.mode === "urgent";
   // A multi-turn related-question note is appended after RELATED_NOTE_SEPARATOR; show it in full
   // under the answer instead of letting the 3-sentence short answer cut it off.
@@ -42,7 +44,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
       : -1;
   const relatedNote = noteAt >= 0 ? answer.summary.slice(noteAt + RELATED_NOTE_SEPARATOR.length).trim() : "";
   const mainSummary = noteAt >= 0 ? answer.summary.slice(0, noteAt) : answer.summary;
-  const text = shortAnswer(withoutGenericDoctorLines(mainSummary), 3);
+  const text = shortAnswer(withoutGenericDoctorLines(mainSummary), 3, answer.research.length > 0);
   const cards = urgent ? [] : answerProducts(answer.products, question);
   const mentions = buildMentions(cards.map(c => c.product));
   // 0–2 contextual questions; no generic chips.
@@ -85,7 +87,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
       )}
 
       <p className="text-gray-900" data-testid="pepita-answer-text">
-        {inline(text, mentions)}
+        {inline(text, mentions, answer.research)}
       </p>
 
       {protocols.map(pr => <PepitaProtocol key={pr.id} protocol={pr} />)}
@@ -128,17 +130,27 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
 
       {curated && (accordions.length > 0 || research.length > 0) && <PepitaAccordions items={accordions} research={research} />}
 
-      {!curated && research.length > 0 && (
-        <details className="text-sm" data-testid="pepita-research-links">
-          <summary className="inline-flex min-h-[44px] cursor-pointer select-none items-center text-xs font-medium text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">
-            References ({research.length})
-          </summary>
-          <div className="flex flex-wrap items-center gap-1.5 pb-1">
-            {research.map((s, i) => (
-              <StudyCitation key={s.id} source={s} n={i + 1} />
-            ))}
-          </div>
-        </details>
+      {!curated && answer.research.length > 0 && (
+        <div className="text-sm" data-testid="pepita-research-links">
+          <button
+            type="button"
+            aria-expanded={showAllSources}
+            data-testid="pepita-toggle-sources"
+            onClick={() => setShowAllSources(v => !v)}
+            className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-[#7B1E2B] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+          >
+            {showAllSources
+              ? "Hide cited sources"
+              : `View ${answer.research.length} cited source${answer.research.length === 1 ? "" : "s"}`}
+          </button>
+          {showAllSources && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pb-1" data-testid="pepita-sources-list">
+              {answer.research.map((s, i) => (
+                <StudyCitation key={s.id} source={s} n={i + 1} />
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
       {!curated && hasLearnMore && (
@@ -150,7 +162,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
             {learnMore.map((sec, i) => (
               <div key={i}>
                 {sec.heading && <p className="font-medium text-gray-900">{sec.heading}</p>}
-                <p>{shortAnswer(sec.body, 12)}</p>
+                <p>{inline(shortAnswer(sec.body, 12, answer.research.length > 0), null, answer.research)}</p>
               </div>
             ))}
             {answer.research.length > 0 && (
