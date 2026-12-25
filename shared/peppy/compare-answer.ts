@@ -161,8 +161,8 @@ export function composeCompareAnswer(
       lastQuestion: message,
       priority,
     });
-    if (research.length > 0 && /research|stud|evidence|human|clinical|cytomax|cytogen|peptide/i.test(q) && !/\[\d+\]/.test(summary)) {
-      summary = `${summary} [1]`;
+    if (research.length > 0 && /research|stud|evidence|human|clinical|mechanis/i.test(q) && !/\[\d+\]/.test(summary)) {
+      summary = `${summary} Published reviews examine how short regulatory peptides interact with cellular pathways in laboratory models [1].`;
     }
   }
 

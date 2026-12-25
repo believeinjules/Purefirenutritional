@@ -85,12 +85,23 @@ describe("Section 16 Acceptance Spec — 12 Realistic Customer Questions", () =>
     expect(take).not.toMatch(/\bis clinically superior\b|\bsafer than synthetic\b/i);
   });
 
-  it("5. I want something with fewer ingredients.", () => {
+  it("5. I want something with fewer ingredients (distinguishes total ingredients vs defined peptide).", () => {
     const priority = extractComparePriority("I want something with fewer ingredients.");
     expect(priority).toBe("simplicity");
-    const take = buildPepitasTake(brainRecords, brainOverlap, { priority });
-    expect(take).toMatch(/Pinealon/i);
-    expect(take).toMatch(/fewer ingredients|simplicity/i);
+    const take3 = buildPepitasTake(brainRecords, brainOverlap, { priority });
+    expect(take3).toMatch(/Cerluten/i);
+    expect(take3).toMatch(/Pinealon/i);
+    expect(take3).toMatch(/fewer added ingredients|complete ingredient lists/i);
+    const take2 = buildPepitasTake(brainPair, pairOverlap, { priority });
+    expect(take2).toMatch(/peptide composition/i);
+    expect(take2).toMatch(/complete ingredient lists/i);
+  });
+
+  it("Never describes naturally derived Cerluten complex as a single-peptide formula", () => {
+    const take3 = buildPepitasTake(brainRecords, brainOverlap);
+    const take2 = buildPepitasTake(brainPair, pairOverlap);
+    expect(take3.toLowerCase()).not.toContain("single-peptide");
+    expect(take2.toLowerCase()).not.toContain("single-peptide");
   });
 
   it("6. Which has more human research?", () => {
@@ -166,6 +177,7 @@ describe("Section 16 Acceptance Spec — 12 Realistic Customer Questions", () =>
 
   it("System prompt enforces interpretive reasoning and forbids unverified 'ongoing' claims", () => {
     expect(PEPPY_SYSTEM_PROMPT).toContain("INTERPRETIVE REASONING");
+    expect(PEPPY_SYSTEM_PROMPT).toContain("CITATION-TO-STATEMENT ACCURACY");
     expect(PEPPY_SYSTEM_PROMPT).toContain("Do not claim that research is ongoing unless that is verified.");
     expect(PEPPY_SYSTEM_PROMPT).not.toContain('"Research into this formulation is ongoing."');
   });

@@ -32,7 +32,7 @@ export interface CompareSourceLink {
 }
 
 export interface CompareEvidenceRecord {
-  relatedResearchStatus: "Preclinical & reviews" | "Small human & preclinical" | "General nutrient research" | "Limited";
+  relatedResearchStatus: "Lab & review literature" | "Small human & preclinical" | "General nutrient research" | "Limited";
   directOralEvidenceStatus: "Limited — no finished-product RCTs" | "Small manufacturer studies only" | "Not disclosed";
   exactOralFormulation: string;
   relatedIngredient: string;
@@ -403,7 +403,7 @@ function buildEvidenceRecord(
 
   if (id === "cerluten") {
     return {
-      relatedResearchStatus: "Preclinical & reviews",
+      relatedResearchStatus: "Lab & review literature",
       directOralEvidenceStatus: "Limited — no finished-product RCTs",
       exactOralFormulation:
         "No independent published randomized human clinical trials evaluate Cerluten as a finished oral supplement. Most available research examines the associated peptide rather than this exact oral formulation.",
@@ -419,7 +419,7 @@ function buildEvidenceRecord(
 
   if (id === "pinealon") {
     return {
-      relatedResearchStatus: "Preclinical & reviews",
+      relatedResearchStatus: "Lab & review literature",
       directOralEvidenceStatus: "Limited — no finished-product RCTs",
       exactOralFormulation:
         "No published randomized human trials evaluate Pinealon as a finished oral product. Most available research examines the associated peptide rather than this exact oral formulation.",
@@ -435,7 +435,7 @@ function buildEvidenceRecord(
 
   if (id === "revilab-ml-03") {
     return {
-      relatedResearchStatus: "Preclinical & reviews",
+      relatedResearchStatus: "Lab & review literature",
       directOralEvidenceStatus: "Limited — no finished-product RCTs",
       exactOralFormulation:
         "No published human clinical trials evaluate the finished Revilab ML 03 multi-ingredient capsule. Most available research examines the associated peptide rather than this exact oral formulation.",
@@ -450,7 +450,7 @@ function buildEvidenceRecord(
   }
 
   return {
-    relatedResearchStatus: isBrain ? "Preclinical & reviews" : "Limited",
+    relatedResearchStatus: isBrain ? "Lab & review literature" : "Limited",
     directOralEvidenceStatus: "Limited — no finished-product RCTs",
     exactOralFormulation:
       facts?.limitations ||
@@ -777,11 +777,17 @@ export function buildPepitasTake(
 
   // Priority-adapted interpretive guidance (when customer expressed a clear preference)
   if (priority === "simplicity") {
-    const leadTarget = syntheticRec ?? focusedRecs[0] ?? records[0];
-    const contrastPart = multiRec
-      ? `rather than a multi-component blend like ${multiRec.name}`
-      : `compared with the other option here`;
-    return `Since you prefer fewer ingredients, I'd start by looking at ${leadTarget.name} ${contrastPart}. ${leadTarget.name} uses ${describeFormulationClearly(leadTarget)}, making it easier to see exactly what you're selecting without extra vitamins or secondary complexes. Comparative human outcomes between these formulations haven't been established, so ingredient simplicity is a sensible way to narrow your choice.`;
+    if (multiRec && focusedRecs.length > 0) {
+      const focusedNames = focusedRecs.map(r => r.name).join(" and ");
+      const distinction =
+        syntheticRec && naturalRec
+          ? `Between them, ${syntheticRec.name} uses a defined synthetic tripeptide while ${naturalRec.name} uses a naturally derived peptide complex.`
+          : `Review their full ingredient lists below to compare exact excipients.`;
+      return `If you prefer fewer added ingredients, ${focusedNames} avoid the extra vitamins and nutrients included in ${multiRec.name}. ${distinction} Check the complete ingredient lists below if total ingredient count is your deciding factor.`;
+    }
+    const [a, b] = records;
+    const definedPick = syntheticRec ? syntheticRec.name : b.name;
+    return `Their most meaningful difference is peptide composition rather than ingredient count. ${a.name} contains ${describeFormulationClearly(a)}, while ${b.name} contains ${describeFormulationClearly(b)}. If you prefer a more compositionally specific peptide, I'd lean toward ${definedPick}. If you're concerned about total ingredients, compare their complete ingredient lists below.`;
   }
 
   if (priority === "natural" && naturalRec) {
@@ -822,7 +828,7 @@ export function buildPepitasTake(
     if (isOneCombo) {
       const single = a.shortFormulaType.toLowerCase().includes("multi") ? b : a;
       const combo = a.shortFormulaType.toLowerCase().includes("multi") ? a : b;
-      return `What sets ${a.name} and ${b.name} apart is formulation scope. ${single.name} provides ${describeFormulationClearly(single)}, while ${combo.name} offers ${describeFormulationClearly(combo)}. If you want a focused single-peptide formula, start with ${single.name}; if you prefer a broader combination in one capsule, explore ${combo.name}. Comparative clinical superiority has not been established.`;
+      return `What sets ${a.name} and ${b.name} apart is formulation scope. ${single.name} provides ${describeFormulationClearly(single)}, while ${combo.name} offers ${describeFormulationClearly(combo)}. If you want a focused formulation without added vitamins and nutrients, start with ${single.name}; if you prefer a broader combination in one capsule, explore ${combo.name}. Comparative clinical superiority has not been established.`;
     }
 
     return `The most meaningful difference between ${a.name} and ${b.name} is peptide composition. ${a.name} contains ${describeFormulationClearly(a)}, while ${b.name} contains ${describeFormulationClearly(b)}. If you prefer a defined synthetic formulation, lean toward ${syntheticRec ? syntheticRec.name : b.name}; if you prefer a natural peptide complex, ${naturalRec ? naturalRec.name : a.name} is worth exploring. Direct comparative human research remains limited.`;
@@ -832,7 +838,7 @@ export function buildPepitasTake(
   const [r1, r2, r3] = records;
   const focusedPart =
     focusedRecs.length === 2
-      ? `If you prefer a simpler single-peptide formula, focus on ${focusedRecs[0].name} or ${focusedRecs[1].name}; if you want a multi-component formula, ${multiRec ? multiRec.name : r3.name} is worth exploring.`
+      ? `If you prefer a simpler formulation without added vitamins and nutrients, focus on ${focusedRecs[0].name} or ${focusedRecs[1].name}; if you want a multi-component formula, ${multiRec ? multiRec.name : r3.name} is worth exploring.`
       : `Decide first whether you prefer a natural tissue complex, a defined synthetic peptide, or a broader combination formula.`;
 
   return `What sets these three apart is their formulation approach. ${r1.name} offers ${describeFormulationClearly(r1)}, ${r2.name} provides ${describeFormulationClearly(r2)}, and ${r3.name} delivers ${describeFormulationClearly(r3)}. ${focusedPart} Direct comparative clinical research has not established one as superior.`;

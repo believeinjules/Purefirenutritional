@@ -86,9 +86,9 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
         </dl>
       )}
 
-      <p className="text-gray-900" data-testid="pepita-answer-text">
+      <div className="text-gray-900" data-testid="pepita-answer-text">
         {inline(text, mentions, answer.research)}
-      </p>
+      </div>
 
       {protocols.map(pr => <PepitaProtocol key={pr.id} protocol={pr} />)}
 

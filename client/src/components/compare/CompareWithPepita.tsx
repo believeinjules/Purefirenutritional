@@ -56,6 +56,13 @@ interface ResolvedCompareColumn {
   record: CompareProductRecord;
 }
 
+function formatDirectEvidenceLabel(status: string): string {
+  if (/finished[- ]product.*rct|human.*trial/i.test(status) && !/no finished|limited|none/i.test(status)) {
+    return "Finished product studied in humans";
+  }
+  return "Peptide studied; finished capsule not trialed";
+}
+
 function resolveSizeForCart(variant: ProductVariant | null): "20" | "60" | undefined {
   if (!variant) return undefined;
   if (/\b60\b/.test(variant.id) || /\b60\b/.test(variant.name)) return "60";
@@ -302,11 +309,32 @@ export default function CompareWithPepita() {
     new Set(vals.map(v => v.trim().toLowerCase())).size > 1;
 
   // Core glanceable editorial sections (no redundant family / bare price / bare stock rows)
+  const allDosageNotes = columns.map(
+    c => buildCompareCostSummary(c.record, c.priceUSD, c.variant?.name).perDoseNote
+  );
+  const sharedDosageNote =
+    allDosageNotes.length >= 2 && new Set(allDosageNotes).size === 1 ? allDosageNotes[0] : null;
+
+  const mobileDosageNotes = mobileVisibleColumns.map(
+    c => buildCompareCostSummary(c.record, c.priceUSD, c.variant?.name).perDoseNote
+  );
+  const mobileSharedDosageNote =
+    !sharedDosageNote && mobileDosageNotes.length >= 2 && new Set(mobileDosageNotes).size === 1
+      ? mobileDosageNotes[0]
+      : null;
+
+  const allResearchStatusKeys = columns.map(
+    c => `${c.record.evidence.relatedResearchStatus}|${formatDirectEvidenceLabel(c.record.evidence.directOralEvidenceStatus)}`
+  );
+  const hasSharedResearchStatus =
+    allResearchStatusKeys.length >= 2 && new Set(allResearchStatusKeys).size === 1;
+
   const glanceableSections: Array<{
     key: string;
     label: string;
     differs: boolean;
     renderCell: (col: ResolvedCompareColumn) => React.ReactNode;
+    sharedFooter?: React.ReactNode;
   }> = [
     {
       key: "core-composition",
@@ -375,10 +403,29 @@ export default function CompareWithPepita() {
         return (
           <div className="space-y-1 text-xs leading-relaxed sm:text-sm">
             <p className="font-medium text-stone-800">{col.record.dosageForm}</p>
-            <p className="text-xs text-stone-600">{cost.perDoseNote}</p>
+            {!sharedDosageNote && (
+              <p className={`text-xs text-stone-600 ${mobileSharedDosageNote ? "hidden md:block" : ""}`}>
+                {cost.perDoseNote}
+              </p>
+            )}
           </div>
         );
       },
+      sharedFooter: sharedDosageNote ? (
+        <p
+          data-testid="compare-shared-note-dosage-context"
+          className="mt-2.5 text-xs leading-relaxed text-stone-500"
+        >
+          {sharedDosageNote}
+        </p>
+      ) : mobileSharedDosageNote ? (
+        <p
+          data-testid="compare-shared-note-dosage-context"
+          className="mt-2.5 text-xs leading-relaxed text-stone-500 md:hidden"
+        >
+          {mobileSharedDosageNote}
+        </p>
+      ) : undefined,
     },
     {
       key: "research-glance",
@@ -386,25 +433,40 @@ export default function CompareWithPepita() {
       differs: valuesDiffer(
         columns.map(
           c =>
-            `${c.record.evidence.relatedResearchStatus}|${c.record.evidence.directOralEvidenceStatus}`
+            `${c.record.evidence.relatedResearchStatus}|${c.record.evidence.directOralEvidenceStatus}|${c.record.evidence.sources.length}`
         )
       ),
       renderCell: col => (
         <div className="space-y-1.5 text-xs">
-          <div className="flex flex-wrap gap-1.5">
-            <span className="inline-flex rounded-full border border-stone-200 bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-medium text-stone-800">
-              {col.record.evidence.relatedResearchStatus}
-            </span>
-            <span className="inline-flex rounded-full border border-amber-200/80 bg-amber-50/70 px-2.5 py-0.5 text-[11px] font-medium text-amber-900">
-              Direct oral: Limited
-            </span>
-          </div>
-          <p className="text-xs leading-relaxed text-stone-600">
+          {!hasSharedResearchStatus && (
+            <div className="flex flex-wrap gap-1.5">
+              <span className="inline-flex rounded-full border border-stone-200 bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-medium text-stone-800">
+                {col.record.evidence.relatedResearchStatus}
+              </span>
+              <span className="inline-flex rounded-full border border-amber-200/80 bg-amber-50/70 px-2.5 py-0.5 text-[11px] font-medium text-amber-900">
+                {formatDirectEvidenceLabel(col.record.evidence.directOralEvidenceStatus)}
+              </span>
+            </div>
+          )}
+          <p className="text-xs leading-relaxed text-stone-700">
             {col.record.evidence.sources.length} cited PubMed reference
             {col.record.evidence.sources.length === 1 ? "" : "s"} below.
           </p>
         </div>
       ),
+      sharedFooter: hasSharedResearchStatus && columns[0] ? (
+        <div
+          data-testid="compare-shared-note-research-glance"
+          className="mt-2.5 flex flex-wrap items-center gap-1.5"
+        >
+          <span className="inline-flex rounded-full border border-stone-200 bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-medium text-stone-800">
+            {columns[0].record.evidence.relatedResearchStatus}
+          </span>
+          <span className="inline-flex rounded-full border border-amber-200/80 bg-amber-50/70 px-2.5 py-0.5 text-[11px] font-medium text-amber-900">
+            {formatDirectEvidenceLabel(columns[0].record.evidence.directOralEvidenceStatus)}
+          </span>
+        </div>
+      ) : undefined,
     },
   ];
 
@@ -666,7 +728,7 @@ export default function CompareWithPepita() {
                 aria-pressed={differencesOnly}
                 data-testid="compare-differences-toggle"
                 onClick={() => setDifferencesOnly(v => !v)}
-                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] ${
+                className={`hidden sm:inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] ${
                   differencesOnly
                     ? "border-[#7B1E2B] bg-[#7B1E2B] text-white shadow-sm"
                     : "border-stone-300 bg-white text-stone-700 hover:border-[#7B1E2B]/50"
@@ -762,15 +824,31 @@ export default function CompareWithPepita() {
               </div>
             ) : (
               <div className="space-y-6">
-                {/* Mobile 2-of-3 Product Switcher (only shown < md when 3 products selected) */}
-                {columns.length === 3 && (
+                {/* Mobile 2-of-3 Product Switcher + compact Differences only toggle */}
+                {columns.length === 3 ? (
                   <div
                     className="rounded-xl border border-stone-200/80 bg-[#FAF7F2] p-2.5 md:hidden"
                     data-testid="compare-mobile-switcher"
                   >
-                    <p className="mb-2 text-[11px] font-medium text-stone-600">
-                      Select two to compare
-                    </p>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <p className="text-[11px] font-medium text-stone-600">
+                        Select two to compare
+                      </p>
+                      <button
+                        type="button"
+                        aria-pressed={differencesOnly}
+                        data-testid="compare-differences-toggle-mobile"
+                        onClick={() => setDifferencesOnly(v => !v)}
+                        className={`inline-flex min-h-[28px] shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] sm:hidden ${
+                          differencesOnly
+                            ? "border-[#7B1E2B] bg-[#7B1E2B] text-white shadow-xs"
+                            : "border-stone-300 bg-white text-stone-700 hover:border-[#7B1E2B]/50"
+                        }`}
+                      >
+                        {differencesOnly && <Check className="h-3 w-3" aria-hidden="true" />}
+                        <span>Differences only</span>
+                      </button>
+                    </div>
                     <div className="grid grid-cols-3 gap-1.5">
                       {columns.map((col, idx) => {
                         const active = isColumnVisibleOnMobile(idx);
@@ -792,6 +870,23 @@ export default function CompareWithPepita() {
                         );
                       })}
                     </div>
+                  </div>
+                ) : (
+                  <div className="flex justify-end sm:hidden">
+                    <button
+                      type="button"
+                      aria-pressed={differencesOnly}
+                      data-testid="compare-differences-toggle-mobile"
+                      onClick={() => setDifferencesOnly(v => !v)}
+                      className={`inline-flex min-h-[30px] items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] ${
+                        differencesOnly
+                          ? "border-[#7B1E2B] bg-[#7B1E2B] text-white shadow-xs"
+                          : "border-stone-300 bg-white text-stone-700 hover:border-[#7B1E2B]/50"
+                      }`}
+                    >
+                      {differencesOnly && <Check className="h-3 w-3" aria-hidden="true" />}
+                      <span>Differences only</span>
+                    </button>
                   </div>
                 )}
 
@@ -1001,6 +1096,7 @@ export default function CompareWithPepita() {
                           </div>
                         ))}
                       </div>
+                      {row.sharedFooter}
                     </div>
                   ))}
                 </section>
