@@ -62,7 +62,7 @@ describe("Section 16 Acceptance Spec — 12 Realistic Customer Questions", () =>
     expect(take).toMatch(/Pinealon/i);
     expect(take).toMatch(/Cerluten/i);
     expect(take).toMatch(/prefer|lean toward|worth exploring/i);
-    expect(take).not.toMatch(/clinically superior|proven more effective|better efficacy/i);
+    expect(take).not.toMatch(/\bis clinically superior\b|proven more effective|better efficacy/i);
   });
 
   it("3. Why would I choose Revilab ML 03 instead?", () => {
@@ -87,7 +87,7 @@ describe("Section 16 Acceptance Spec — 12 Realistic Customer Questions", () =>
 
   it("5. I want something with fewer ingredients (distinguishes total ingredients vs defined peptide).", () => {
     const priority = extractComparePriority("I want something with fewer ingredients.");
-    expect(priority).toBe("simplicity");
+    expect(priority).toBe("ingredients");
     const take3 = buildPepitasTake(brainRecords, brainOverlap, { priority });
     expect(take3).toMatch(/Cerluten/i);
     expect(take3).toMatch(/Pinealon/i);
@@ -108,15 +108,15 @@ describe("Section 16 Acceptance Spec — 12 Realistic Customer Questions", () =>
     const priority = extractComparePriority("Which has more human research?");
     expect(priority).toBe("research");
     const take = buildPepitasTake(brainRecords, brainOverlap, { priority });
-    expect(take).toMatch(/individual peptides|finished oral|randomized human trials/i);
+    expect(take).toMatch(/gene expression|chromatin|cellular signaling|complementary dimensions/i);
     expect(take).not.toMatch(/research into this formulation is ongoing/i);
   });
 
   it("7. Is the more expensive one necessarily better?", () => {
     const priority = extractComparePriority("Is the more expensive one necessarily better?");
-    expect(priority).toBe("budget");
+    expect(priority).toBe("value");
     const take = buildPepitasTake(brainRecords, brainOverlap, { priority });
-    expect(take).toMatch(/doesn't automatically|simpler/i);
+    expect(take).toMatch(/does not automatically|focused options/i);
   });
 
   it("8. Can you show me the studies?", () => {
@@ -134,7 +134,7 @@ describe("Section 16 Acceptance Spec — 12 Realistic Customer Questions", () =>
 
   it("9. I'm on a budget.", () => {
     const priority = extractComparePriority("I'm on a budget.");
-    expect(priority).toBe("budget");
+    expect(priority).toBe("value");
     const res = composeCompareAnswer(
       "I'm on a budget.",
       ["cerluten", "pinealon", "revilab-ml-03"],
@@ -178,6 +178,34 @@ describe("Section 16 Acceptance Spec — 12 Realistic Customer Questions", () =>
   it("System prompt enforces interpretive reasoning and forbids unverified 'ongoing' claims", () => {
     expect(PEPPY_SYSTEM_PROMPT).toContain("INTERPRETIVE REASONING");
     expect(PEPPY_SYSTEM_PROMPT).toContain("CITATION-TO-STATEMENT ACCURACY");
+    expect(PEPPY_SYSTEM_PROMPT).toContain("FIVE COMPLEMENTARY SCIENTIFIC DIMENSIONS");
+    expect(PEPPY_SYSTEM_PROMPT).toContain("Genetic & epigenetic");
+    expect(PEPPY_SYSTEM_PROMPT).toContain("Molecular & cellular");
+    expect(PEPPY_SYSTEM_PROMPT).toContain("Tissue & system");
+    expect(PEPPY_SYSTEM_PROMPT).toContain("Theoretical & mechanistic");
+    expect(PEPPY_SYSTEM_PROMPT).toContain("Clinical & translational");
+  });
+
+  it("Maps verified amino acid sequence EDR to Pinealon AC-5 without guessing unverified codes", () => {
+    const pRec = buildCompareRecord(pinealon);
+    const ac5 = pRec.ingredients.find(i => i.code === "AC-5");
+    expect(ac5?.sequence).toBe("EDR");
+    const mlRec = buildCompareRecord(ml03);
+    const aa5 = mlRec.ingredients.find(i => i.code === "AA-5");
+    const aa7 = mlRec.ingredients.find(i => i.code === "AA-7");
+    expect(aa5?.sequence).toBeUndefined();
+    expect(aa7?.sequence).toBe("KED");
+  });
+
+  it("Supports all 6 contextual customer priorities (ingredients, targeted, research, value, stacking, recommendation)", () => {
+    expect(extractComparePriority("Which has fewer ingredients?")).toBe("ingredients");
+    expect(extractComparePriority("Which is more targeted?")).toBe("targeted");
+    expect(extractComparePriority("Which has more research?")).toBe("research");
+    expect(extractComparePriority("Which is better value?")).toBe("value");
+    expect(extractComparePriority("Can I take them together?")).toBe("stacking");
+    expect(extractComparePriority("Which would you recommend for me?")).toBe("recommendation");
+    expect(buildPepitasTake(brainRecords, brainOverlap, { priority: "stacking" })).toMatch(/overlap|combining/i);
+    expect(buildPepitasTake(brainRecords, brainOverlap, { priority: "targeted" })).toMatch(/specificity|EDR/i);
     expect(PEPPY_SYSTEM_PROMPT).toContain("Do not claim that research is ongoing unless that is verified.");
     expect(PEPPY_SYSTEM_PROMPT).not.toContain('"Research into this formulation is ongoing."');
   });

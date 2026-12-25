@@ -17,6 +17,7 @@ export interface IngredientIdentity {
   code: string | null;
   codeFamily: IngredientCodeFamily | null;
   /** Canonical key used ONLY for exact-identity matching (never equates A, AC, AA). */
+  sequence?: string;
   exactKey: string;
 }
 
@@ -140,6 +141,26 @@ export function isAllowedResearchUrl(url: string): boolean {
   }
 }
 
+/**
+ * Verified amino-acid sequence shorthand mapped strictly from authoritative repo documentation
+ * (shared/peppy/topics.ts & revilab.test.ts). Unverified codes (e.g. AA-5, AA-6) are intentionally omitted.
+ */
+export const VERIFIED_CODE_SEQUENCES: Readonly<Record<string, string>> = {
+  "AC-2": "KED",
+  "AC-3": "EDL",
+  "AC-4": "AED",
+  "AC-5": "EDR",
+  "AC-6": "EDP",
+  "AC-7": "EDG",
+  "AA-1": "AEDG",
+  "AA-2": "EDP",
+  "AA-3": "KE",
+  "AA-7": "KED",
+  "AA-10": "EDL",
+  "AA-14": "AEDL",
+  "AA-15": "EDG",
+};
+
 /** Extract documented peptide code (A-5, AC-5, AA-5, IPH AGAP) without ever equating families. */
 export function parseIngredientIdentity(raw: string): IngredientIdentity {
   const cleaned = raw.trim();
@@ -155,6 +176,7 @@ export function parseIngredientIdentity(raw: string): IngredientIdentity {
       raw: cleaned,
       code,
       codeFamily,
+      sequence: VERIFIED_CODE_SEQUENCES[code],
       exactKey: `code:${code}`,
     };
   }
@@ -698,10 +720,15 @@ export function sanitizeCompareIds(ids: unknown): string[] {
 export const BRAIN_PILOT_COMPARE_IDS = ["cerluten", "pinealon", "revilab-ml-03"] as const;
 
 export type ComparePriority =
+  | "ingredients"
+  | "targeted"
+  | "research"
+  | "value"
+  | "stacking"
+  | "recommendation"
   | "simplicity"
   | "natural"
   | "synthetic"
-  | "research"
   | "budget"
   | "multi-component";
 
@@ -718,25 +745,34 @@ export interface CompareConversationContext {
 
 /**
  * Extract non-medical formulation preference signals from a customer's message.
- * Never infers preferences that weren't expressed and never stores medical history.
+ * Supports all 6 core contextual priorities plus origin/format preferences.
  */
 export function extractComparePriority(text: string): ComparePriority | null {
   const s = text.trim().toLowerCase();
   if (!s) return null;
-  if (/\b(fewer ingredients|simple|simpler|single[- ]ingredient|minimal|less complex|focused formula)\b/.test(s)) {
-    return "simplicity";
+  if (/\b(take them together|take both|together|combine|combining|stack|stacking|overlap|both)\b/.test(s)) {
+    return "stacking";
+  }
+  if (/\b(fewer ingredients|total ingredients|ingredient count|simple|simpler|single[- ]ingredient|minimal|less complex|focused formula)\b/.test(s)) {
+    return "ingredients";
+  }
+  if (/\b(more targeted|targeted|more specific|specificity|sequence|defined peptide|tripeptide|exact peptide)\b/.test(s)) {
+    return "targeted";
+  }
+  if (/\b(better value|value|budget|cheaper|less expensive|affordable|cost per serving|cost per capsule|price|more expensive)\b/.test(s)) {
+    return "value";
+  }
+  if (/\b(more research|human research|clinical trial|studies|study|evidence|peer[- ]reviewed|pubmed|epigenetic|gene expression|mechanis)\b/.test(s)) {
+    return "research";
+  }
+  if (/\b(recommend for me|would you recommend|best for me|which should i|which one for me)\b/.test(s)) {
+    return "recommendation";
   }
   if (/\b(natural|naturally derived|animal[- ]derived|tissue extract|cytomax)\b/.test(s)) {
     return "natural";
   }
-  if (/\b(synthetic|defined peptide|tripeptide|sequence|cytogen)\b/.test(s)) {
+  if (/\b(synthetic|cytogen)\b/.test(s)) {
     return "synthetic";
-  }
-  if (/\b(human research|clinical trial|studies|study|evidence|peer[- ]reviewed|pubmed|most research)\b/.test(s)) {
-    return "research";
-  }
-  if (/\b(budget|cheaper|less expensive|affordable|cost per serving|price|more expensive)\b/.test(s)) {
-    return "budget";
   }
   if (/\b(combination|multi[- ]component|broader|all[- ]in[- ]one|with vitamins|with nutrients|added nutrients)\b/.test(s)) {
     return "multi-component";
@@ -745,9 +781,9 @@ export function extractComparePriority(text: string): ComparePriority | null {
 }
 
 function describeFormulationClearly(r: CompareProductRecord): string {
-  if (r.id === "cerluten") return "a naturally derived brain peptide complex";
-  if (r.id === "pinealon") return "a defined synthetic tripeptide formulation";
-  if (r.id === "revilab-ml-03") return "a multi-peptide combination with added carotenoids, choline, omega-3s, and B vitamins";
+  if (r.id === "cerluten") return "a naturally derived complex of brain peptides";
+  if (r.id === "pinealon") return "a defined synthetic tripeptide, EDR";
+  if (r.id === "revilab-ml-03") return "synthetic brain, retinal, and vascular peptide complexes paired with carotenoids, choline, omega-3s, and B vitamins";
   const s = r.shortFormulaType.toLowerCase();
   if (s.includes("natural")) return "a naturally derived tissue peptide complex";
   if (s.includes("synthetic short")) return "a defined synthetic short-peptide formulation";
@@ -758,9 +794,9 @@ function describeFormulationClearly(r: CompareProductRecord): string {
 }
 
 /**
- * Context-aware ~45–90 word interpretive reasoning ("Pepita's Take") built from
- * the currently visible comparison records and optional live conversation context.
- * Answers: "What does this difference actually mean when I'm deciding between these products?"
+ * Substantive, non-circular, context-aware editorial reasoning ("Pepita's Take", ~50–90 words).
+ * Adapts to the customer's active priority and visible product set without rubber-stamping
+ * repetitive disclaimers or circular 'if you prefer X, pick X' phrasing.
  */
 export function buildPepitasTake(
   records: CompareProductRecord[],
@@ -775,73 +811,85 @@ export function buildPepitasTake(
   const multiRec = records.find(r => r.shortFormulaType.toLowerCase().includes("multi"));
   const focusedRecs = records.filter(r => !r.shortFormulaType.toLowerCase().includes("multi"));
 
-  // Priority-adapted interpretive guidance (when customer expressed a clear preference)
-  if (priority === "simplicity") {
+  if (priority === "ingredients" || priority === "simplicity") {
     if (multiRec && focusedRecs.length > 0) {
       const focusedNames = focusedRecs.map(r => r.name).join(" and ");
       const distinction =
         syntheticRec && naturalRec
-          ? `Between them, ${syntheticRec.name} uses a defined synthetic tripeptide while ${naturalRec.name} uses a naturally derived peptide complex.`
-          : `Review their full ingredient lists below to compare exact excipients.`;
-      return `If you prefer fewer added ingredients, ${focusedNames} avoid the extra vitamins and nutrients included in ${multiRec.name}. ${distinction} Check the complete ingredient lists below if total ingredient count is your deciding factor.`;
+          ? `Between them, ${syntheticRec.name} uses ${describeFormulationClearly(syntheticRec)} while ${naturalRec.name} uses ${describeFormulationClearly(naturalRec)}.`
+          : "Review their full ingredient lists below to compare exact excipients.";
+      return `If fewer added ingredients matter most, ${focusedNames} avoid the extra carotenoids, choline, omega-3s, and B vitamins included in ${multiRec.name}. ${distinction} Check the complete ingredient lists below to compare total excipient counts.`;
     }
     const [a, b] = records;
     const definedPick = syntheticRec ? syntheticRec.name : b.name;
-    return `Their most meaningful difference is peptide composition rather than ingredient count. ${a.name} contains ${describeFormulationClearly(a)}, while ${b.name} contains ${describeFormulationClearly(b)}. If you prefer a more compositionally specific peptide, I'd lean toward ${definedPick}. If you're concerned about total ingredients, compare their complete ingredient lists below.`;
+    return `Their most meaningful difference is peptide composition rather than ingredient count. ${a.name} provides ${describeFormulationClearly(a)}, while ${b.name} contains ${describeFormulationClearly(b)}. If you want a precisely identified peptide sequence, I'd lean toward ${definedPick}; if total ingredient count is your main concern, compare both complete ingredient lists below.`;
   }
 
-  if (priority === "natural" && naturalRec) {
-    const otherNames = records.filter(r => r.id !== naturalRec.id).map(r => r.name).join(" and ");
-    return `Given your preference for natural formulations, ${naturalRec.name} is the main option to explore here. It contains ${describeFormulationClearly(naturalRec)}, whereas ${otherNames} rely on synthesized peptide complexes. Neither approach has been shown clinically superior to the other, so choosing based on natural versus synthetic origin is a practical distinction.`;
-  }
-
-  if (priority === "synthetic" && syntheticRec) {
-    const otherNames = records.filter(r => r.id !== syntheticRec.id).map(r => r.name).join(" and ");
-    return `If you prefer a defined synthetic formulation, I'd lean toward ${syntheticRec.name}. It provides ${describeFormulationClearly(syntheticRec)}, giving you a more compositionally specific profile than ${otherNames}. Direct comparative clinical studies haven't established one formulation type as more effective, so compositional specificity is the clearest reason to favor it.`;
+  if (priority === "targeted" || priority === "synthetic") {
+    const target = syntheticRec ?? focusedRecs[0] ?? records[0];
+    const others = records.filter(r => r.id !== target.id).map(r => r.name).join(" and ");
+    return `For compositional specificity, I'd lean toward ${target.name}. It provides ${describeFormulationClearly(target)}, giving a precisely identified sequence rather than the broader peptide mixture or multi-nutrient profile in ${others}. Neither approach has been established as clinically superior, so sequence specificity is the clearest distinction.`;
   }
 
   if (priority === "research") {
     const names = records.map(r => r.name).join(", ");
-    return `If research is your deciding factor across ${names}, look beyond paper counts to what was actually studied. Most published work examines individual peptides in laboratory or small observational models rather than finished oral supplements. None of these products has independent finished-product randomized human trials, so compare them by formulation type and ingredient transparency.`;
+    return `Evaluating research across ${names} means looking across complementary dimensions: experimental work explores how short regulatory peptides interact with gene expression, chromatin, and cellular signaling, while tissue-extract literature examines organ-specific physiological pathways. Distinguish laboratory and peptide-sequence findings from finished oral capsule trials when weighing what matters most to you.`;
   }
 
-  if (priority === "budget") {
+  if (priority === "value" || priority === "budget") {
     const simpler = focusedRecs.length > 0 ? focusedRecs.map(r => r.name).join(" and ") : records[0].name;
     const multiPart = multiRec
-      ? `${multiRec.name} includes additional peptides and nutrients, which raises package complexity, but more ingredients doesn't automatically make it a better fit.`
-      : `Higher price or a larger ingredient list doesn't automatically mean stronger results.`;
-    return `Given a focus on budget, I'd compare the simpler formulations first (${simpler}). ${multiPart} Check the verified package sizes and bottle label schedules side by side before deciding whether extra components matter to you.`;
+      ? `${multiRec.name} combines multiple peptide complexes with added nutrients, which raises package cost, though more ingredients does not automatically make it a better fit.`
+      : "A higher package price does not automatically translate to greater biological relevance.";
+    return `When comparing value, start with the focused options (${simpler}) and weigh cost per capsule alongside your bottle's verified label schedule. ${multiPart}`;
+  }
+
+  if (priority === "stacking") {
+    const names = records.map(r => r.name).join(" and ");
+    const overlapNote = overlap.potentialFocusOverlap.hasOverlap
+      ? "They share a related biological focus across distinct peptide code families (not confirmed equivalent ingredients)."
+      : "They target distinct biological systems with no confirmed duplicate peptide complexes.";
+    return `Before combining ${names}, review ingredient overlap carefully. ${overlapNote} Available studies do not establish whether combining these formulations provides additional benefits, so starting with one formulation at a time is often the clearer way to assess how it fits your routine.`;
+  }
+
+  if (priority === "recommendation") {
+    const interest = context?.wellnessInterest ? ` around ${context.wellnessInterest}` : "";
+    const lead = syntheticRec && naturalRec
+      ? `Between ${naturalRec.name} (${describeFormulationClearly(naturalRec)}) and ${syntheticRec.name} (${describeFormulationClearly(syntheticRec)}), choose based on whether you want a natural tissue complex or a defined tripeptide.`
+      : `Compare the formulation approaches below to match your goals${interest}.`;
+    const extra = multiRec ? ` Consider ${multiRec.name} if you want added nutritional co-factors in one capsule.` : "";
+    return `To narrow the best fit${interest}, start with formulation approach and any personal ingredient or medical considerations. ${lead}${extra}`;
+  }
+
+  if (priority === "natural" && naturalRec) {
+    const otherNames = records.filter(r => r.id !== naturalRec.id).map(r => r.name).join(" and ");
+    return `Given your interest in natural peptide complexes, ${naturalRec.name} is the most relevant option here. It provides ${describeFormulationClearly(naturalRec)}, whereas ${otherNames} use synthesized peptide complexes. Neither origin has been established as clinically superior, making natural versus synthetic composition a practical deciding point.`;
   }
 
   if (priority === "multi-component" && multiRec) {
     const others = focusedRecs.map(r => r.name).join(" or ");
-    return `If you're looking for a broader multi-component formula, ${multiRec.name} is the most relevant option here. It pairs multiple synthetic peptide complexes with added nutritional ingredients, whereas ${others || "the simpler formulas"} stay focused on a single peptide complex. Direct studies haven't shown that combining components delivers greater benefits, so choose it for convenience and scope.`;
+    return `If you're looking for a multi-component formula, ${multiRec.name} is the most relevant option here. It pairs ${describeFormulationClearly(multiRec)}, whereas ${others || "the focused formulas"} omit added vitamins and carotenoids. Choose it for convenience and combined nutritional scope rather than assumed clinical superiority.`;
   }
 
   // General catalog comparison (no prior customer preference)
   if (records.length === 2) {
     const [a, b] = records;
-    const isOneCombo =
-      a.shortFormulaType.toLowerCase().includes("multi") !==
-      b.shortFormulaType.toLowerCase().includes("multi");
-
+    const isOneCombo = a.shortFormulaType.toLowerCase().includes("multi") !== b.shortFormulaType.toLowerCase().includes("multi");
     if (isOneCombo) {
       const single = a.shortFormulaType.toLowerCase().includes("multi") ? b : a;
       const combo = a.shortFormulaType.toLowerCase().includes("multi") ? a : b;
-      return `What sets ${a.name} and ${b.name} apart is formulation scope. ${single.name} provides ${describeFormulationClearly(single)}, while ${combo.name} offers ${describeFormulationClearly(combo)}. If you want a focused formulation without added vitamins and nutrients, start with ${single.name}; if you prefer a broader combination in one capsule, explore ${combo.name}. Comparative clinical superiority has not been established.`;
+      return `What sets ${a.name} and ${b.name} apart is compositional focus versus multi-component breadth. ${single.name} provides ${describeFormulationClearly(single)}, while ${combo.name} offers ${describeFormulationClearly(combo)}. Start with ${single.name} if you want a focused formulation without added vitamins and nutrients, or explore ${combo.name} for a broader combination in one capsule.`;
     }
-
-    return `The most meaningful difference between ${a.name} and ${b.name} is peptide composition. ${a.name} contains ${describeFormulationClearly(a)}, while ${b.name} contains ${describeFormulationClearly(b)}. If you prefer a defined synthetic formulation, lean toward ${syntheticRec ? syntheticRec.name : b.name}; if you prefer a natural peptide complex, ${naturalRec ? naturalRec.name : a.name} is worth exploring. Direct comparative human research remains limited.`;
+    return `The most meaningful difference between ${a.name} and ${b.name} is the specificity of their peptide composition. ${a.name} provides ${describeFormulationClearly(a)}, while ${b.name} contains ${describeFormulationClearly(b)}. If you're looking for a formulation with a precisely identified peptide sequence, I'd lean toward ${syntheticRec ? syntheticRec.name : b.name}. If you're interested in a naturally derived peptide complex, ${naturalRec ? naturalRec.name : a.name} is the more relevant option. Neither has been established as clinically superior to the other.`;
   }
 
   // 3 products (desktop)
   const [r1, r2, r3] = records;
   const focusedPart =
     focusedRecs.length === 2
-      ? `If you prefer a simpler formulation without added vitamins and nutrients, focus on ${focusedRecs[0].name} or ${focusedRecs[1].name}; if you want a multi-component formula, ${multiRec ? multiRec.name : r3.name} is worth exploring.`
-      : `Decide first whether you prefer a natural tissue complex, a defined synthetic peptide, or a broader combination formula.`;
-
-  return `What sets these three apart is their formulation approach. ${r1.name} offers ${describeFormulationClearly(r1)}, ${r2.name} provides ${describeFormulationClearly(r2)}, and ${r3.name} delivers ${describeFormulationClearly(r3)}. ${focusedPart} Direct comparative clinical research has not established one as superior.`;
+      ? `Start with ${focusedRecs[0].name} or ${focusedRecs[1].name} if you want a focused formulation without added vitamins and nutrients, or explore ${multiRec ? multiRec.name : r3.name} for a broader combination.`
+      : "Decide first whether you want a natural tissue complex, a defined synthetic peptide, or a broader combination formula.";
+  return `What sets these three apart is compositional specificity versus multi-component breadth. ${r1.name} provides ${describeFormulationClearly(r1)}, ${r2.name} contains ${describeFormulationClearly(r2)}, and ${r3.name} delivers ${describeFormulationClearly(r3)}. ${focusedPart}`;
 }
 
 /**

@@ -3,9 +3,11 @@ import { BookOpen, ExternalLink, FileText, X } from "lucide-react";
 import type { PeppySourceCard, StudyType } from "@shared/peppy/types";
 
 export type EvidenceScope =
-  | "Direct formulation research"
-  | "Ingredient or peptide research"
-  | "Related biological research";
+  | "Exact peptide research"
+  | "Peptide complex research"
+  | "Individual ingredient research"
+  | "Finished formulation research"
+  | "Related biological or mechanistic research";
 
 export type StudyDesignLabel =
   | "Human randomized controlled trial"
@@ -36,33 +38,26 @@ export function classifySourceCategory(
  */
 export function classifyEvidenceScope(source: PeppySourceCard): EvidenceScope {
   const combined = `${source.title} ${source.finding ?? ""}`;
-  if (
-    /\bfinished\s+oral\s+product\s+trial\b|\bmarketed\s+oral\s+formulation\s+trial\b/i.test(
-      combined
-    )
-  ) {
-    return "Direct formulation research";
+  if (/\bfinished\s+oral\s+product\s+trial\b|\bmarketed\s+oral\s+formulation\s+trial\b/i.test(combined)) {
+    return "Finished formulation research";
   }
   if (
-    /\b(pinealon|cerluten|endoluten|vladonix|vesugen|ventfort|sigumir|cartalax|visoluten|epitalon|epithalon|epithalamin|cortexin|cortagen|vilon|livagen|prostamax|bronchogen|pancragen|cardiogen|chonluten|testagen|ovagen|crystagen|edr\b|aedg|keda|t-38|t-34|a-5|ac-5|aa-5|tripeptide|tetrapeptide|short\s+peptide)/i.test(
-      combined
-    )
+    (source.studyType === "review" || source.studyType === "systematic-review") &&
+    /\bgene\s+expression\b|\bepigenetic\b|\bpeptide\s+regulation\b|\bgeroprotect/i.test(source.title) &&
+    !/\b(pinealon|cerluten|endoluten|epitalon|cortexin|vesugen|vladonix|edr|aedg|ked)\b/i.test(source.title)
   ) {
-    // General gene-expression / broad biological mechanism reviews remain Related biological research
-    if (
-      (source.studyType === "review" || source.studyType === "systematic-review") &&
-      /\bgene\s+expression\b|\bepigenetic\b|\bpeptide\s+regulation\b|\bgeroprotect/i.test(
-        source.title
-      ) &&
-      !/\b(pinealon|cerluten|endoluten|epitalon|cortexin|vesugen|vladonix|edr)\b/i.test(
-        source.title
-      )
-    ) {
-      return "Related biological research";
-    }
-    return "Ingredient or peptide research";
+    return "Related biological or mechanistic research";
   }
-  return "Related biological research";
+  if (/\b(pinealon|edr|epitalon|epithalon|aedg|vesugen|ked\b|cartalax|aed\b|ovagen|edl\b|chonluten|edg\b|crystagen|edp\b|vilon|tripeptide|tetrapeptide)\b/i.test(combined)) {
+    return "Exact peptide research";
+  }
+  if (/\b(cerluten|cortexin|endoluten|epithalamin|vladonix|ventfort|sigumir|visoluten|svetinorm|peptide\s+complex|tissue\s+extract|cytomax)\b/i.test(combined)) {
+    return "Peptide complex research";
+  }
+  if (/\b(astaxanthin|lutein|zeaxanthin|choline|omega-3|resveratrol|vitamin\s+b|coenzyme)\b/i.test(combined)) {
+    return "Individual ingredient research";
+  }
+  return "Related biological or mechanistic research";
 }
 
 export function classifyStudyDesign(source: PeppySourceCard): StudyDesignLabel {

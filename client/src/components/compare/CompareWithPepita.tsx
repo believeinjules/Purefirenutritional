@@ -323,12 +323,6 @@ export default function CompareWithPepita() {
       ? mobileDosageNotes[0]
       : null;
 
-  const allResearchStatusKeys = columns.map(
-    c => `${c.record.evidence.relatedResearchStatus}|${formatDirectEvidenceLabel(c.record.evidence.directOralEvidenceStatus)}`
-  );
-  const hasSharedResearchStatus =
-    allResearchStatusKeys.length >= 2 && new Set(allResearchStatusKeys).size === 1;
-
   const glanceableSections: Array<{
     key: string;
     label: string;
@@ -351,8 +345,11 @@ export default function CompareWithPepita() {
               <div className="space-y-1.5">
                 {codes.map((ing, i) => (
                   <div key={i} className="flex flex-wrap items-baseline gap-1.5">
-                    <span className="inline-flex rounded bg-[#7B1E2B]/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#7B1E2B]">
-                      {ing.code}
+                    <span
+                      data-testid={`peptide-code-badge-${ing.code}`}
+                      className="inline-flex rounded bg-[#7B1E2B]/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#7B1E2B]"
+                    >
+                      {ing.sequence ? `${ing.code} / ${ing.sequence}` : ing.code}
                     </span>
                     <span className="text-stone-800">{ing.raw}</span>
                   </div>
@@ -437,36 +434,21 @@ export default function CompareWithPepita() {
         )
       ),
       renderCell: col => (
-        <div className="space-y-1.5 text-xs">
-          {!hasSharedResearchStatus && (
-            <div className="flex flex-wrap gap-1.5">
-              <span className="inline-flex rounded-full border border-stone-200 bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-medium text-stone-800">
-                {col.record.evidence.relatedResearchStatus}
-              </span>
-              <span className="inline-flex rounded-full border border-amber-200/80 bg-amber-50/70 px-2.5 py-0.5 text-[11px] font-medium text-amber-900">
-                {formatDirectEvidenceLabel(col.record.evidence.directOralEvidenceStatus)}
-              </span>
-            </div>
-          )}
-          <p className="text-xs leading-relaxed text-stone-700">
+        <div className="space-y-1.5 text-xs" data-testid={`compare-research-badges-${col.product.id}`}>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="inline-flex rounded-full border border-stone-200 bg-[#FAF7F2] px-2 py-0.5 text-[11px] font-medium text-stone-800">
+              {col.record.evidence.relatedResearchStatus}
+            </span>
+            <span className="inline-flex rounded-full border border-amber-200/80 bg-amber-50/70 px-2 py-0.5 text-[11px] font-medium leading-snug text-amber-900">
+              {formatDirectEvidenceLabel(col.record.evidence.directOralEvidenceStatus)}
+            </span>
+          </div>
+          <p className="text-xs leading-relaxed text-stone-600">
             {col.record.evidence.sources.length} cited PubMed reference
             {col.record.evidence.sources.length === 1 ? "" : "s"} below.
           </p>
         </div>
       ),
-      sharedFooter: hasSharedResearchStatus && columns[0] ? (
-        <div
-          data-testid="compare-shared-note-research-glance"
-          className="mt-2.5 flex flex-wrap items-center gap-1.5"
-        >
-          <span className="inline-flex rounded-full border border-stone-200 bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-medium text-stone-800">
-            {columns[0].record.evidence.relatedResearchStatus}
-          </span>
-          <span className="inline-flex rounded-full border border-amber-200/80 bg-amber-50/70 px-2.5 py-0.5 text-[11px] font-medium text-amber-900">
-            {formatDirectEvidenceLabel(columns[0].record.evidence.directOralEvidenceStatus)}
-          </span>
-        </div>
-      ) : undefined,
     },
   ];
 
@@ -903,16 +885,16 @@ export default function CompareWithPepita() {
                       className={`min-w-0 flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-2.5 sm:p-5 ${colVisibilityClass(idx)}`}
                     >
                       <div>
-                        <div className="relative flex justify-center rounded-xl bg-[#FAF7F2] p-1.5 sm:p-4">
+                        <div className="relative flex h-[76px] items-center justify-center overflow-hidden rounded-xl bg-[#FAF7F2] p-0.5 sm:h-[160px] sm:p-1.5">
                           <Link
                             href={`/products/${col.product.id}`}
                             onClick={closeCompare}
-                            className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B] rounded-lg"
+                            className="flex items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
                           >
                             <img
                               src={col.product.image}
                               alt={col.product.name}
-                              className="h-16 w-16 object-contain transition-transform duration-200 hover:scale-[1.03] sm:h-32 sm:w-32"
+                              className="h-[72px] w-[72px] scale-[1.18] object-contain transition-transform duration-200 hover:scale-[1.22] sm:h-[146px] sm:w-[146px]"
                             />
                           </Link>
                           <button
@@ -1020,10 +1002,15 @@ export default function CompareWithPepita() {
                     data-testid="compare-pepitas-take"
                     className="rounded-2xl border border-[#7B1E2B]/15 bg-[#FAF7F2] px-4 py-3.5 sm:px-6 sm:py-4"
                   >
-                    <div className="flex items-start gap-3">
-                      <PepitaAvatar size={36} className="mt-0.5 shrink-0" />
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
+                      <div className="flex items-center gap-2 sm:block">
+                        <PepitaAvatar size={32} className="shrink-0 sm:mt-0.5 sm:h-9 sm:w-9" />
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E1F33] sm:hidden">
+                          Pepita’s Take
+                        </p>
+                      </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7B1E2B]">
+                        <p className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E1F33] sm:block">
                           Pepita’s Take
                         </p>
                         <p
@@ -1083,7 +1070,7 @@ export default function CompareWithPepita() {
                       data-testid={`compare-row-${row.key}`}
                       className="border-t border-stone-200/80 py-4 sm:py-5"
                     >
-                      <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7B1E2B]/85">
+                      <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6E1F33]">
                         {row.label}
                       </h4>
                       <div className={`grid grid-cols-2 gap-4 ${desktopGridCols} sm:gap-6`}>

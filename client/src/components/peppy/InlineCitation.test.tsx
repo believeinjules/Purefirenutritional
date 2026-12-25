@@ -59,7 +59,7 @@ describe("InlineCitation inside PeppyAnswer", () => {
     const popover = screen.getByTestId("inline-citation-popover-1");
     expect(popover.textContent).toContain("Peer-reviewed research");
     expect(popover.textContent).toContain("Evidence scope:");
-    expect(popover.textContent).toContain("Related biological research");
+    expect(popover.textContent).toContain("Related biological or mechanistic research");
     expect(popover.textContent).toContain("Study design:");
     expect(popover.textContent).toContain("Systematic review");
     expect(screen.queryByTestId("pepita-consult-line")).toBeNull();
