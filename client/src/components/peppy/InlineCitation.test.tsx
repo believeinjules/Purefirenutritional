@@ -1,31 +1,48 @@
 // @vitest-environment jsdom
-import { describe, expect, it, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import PeppyAnswer from "./PeppyAnswer";
-import type { PeppyResponse } from "@shared/peppy/types";
+import { parseInlineCitations } from "./RichText";
+import type { PeppyResponse, PeppySourceCard } from "@shared/peppy/types";
+
+const source1: PeppySourceCard = {
+  id: "pmid:34834147",
+  kind: "pubmed",
+  title: "Peptide Regulation of Gene Expression: A Systematic Review.",
+  authors: "Khavinson VK et al.",
+  journal: "Molecules",
+  year: "2021",
+  pmid: "34834147",
+  doi: "10.3390/molecules26227053",
+  url: "https://pubmed.ncbi.nlm.nih.gov/34834147/",
+  studyType: "systematic-review",
+  finding: "Summarizes preclinical and mechanistic literature on short regulatory peptides.",
+  limitation: "Reviews primarily laboratory and originating-group work; oral human clinical evidence is limited.",
+  origin: "curated",
+};
+
+const source2: PeppySourceCard = {
+  id: "pmid:39518916",
+  kind: "pubmed",
+  title: "Short Peptide EDR in Experimental Neuroprotection Models.",
+  authors: "Linkova NS et al.",
+  journal: "Biomedicines",
+  year: "2024",
+  pmid: "39518916",
+  url: "https://pubmed.ncbi.nlm.nih.gov/39518916/",
+  studyType: "animal",
+  finding: "Examines EDR tripeptide signaling in neuronal oxidative-stress models.",
+  limitation: "Preclinical laboratory models; does not establish oral human clinical outcomes.",
+  origin: "curated",
+};
 
 const sampleAnswer: PeppyResponse = {
-  mode: "fallback",
+  mode: "llm",
+  level: "show",
   summary:
-    "Most available research examines the associated peptide in laboratory models rather than this exact oral formulation [1].",
+    "Experimental research explores how short peptides interact with [[cellular gene-expression and neuroprotective pathways|1,2]], providing mechanistic context alongside tissue-extract literature.",
   sections: [],
-  research: [
-    {
-      id: "pmid:34834147",
-      kind: "pubmed",
-      title: "Peptide Regulation of Gene Expression: A Systematic Review.",
-      authors: "Khavinson VK et al.",
-      journal: "Molecules",
-      year: "2021",
-      pmid: "34834147",
-      doi: "10.3390/molecules26227053",
-      url: "https://pubmed.ncbi.nlm.nih.gov/34834147/",
-      studyType: "systematic-review",
-      finding: "Summarizes preclinical and mechanistic literature on short regulatory peptides.",
-      limitation: "Reviews primarily laboratory and originating-group work; oral human clinical evidence is limited.",
-      origin: "curated",
-    },
-  ],
+  research: [source1, source2],
   followUps: [],
   suggestions: [],
   products: [],
@@ -33,10 +50,10 @@ const sampleAnswer: PeppyResponse = {
   topics: ["brain"],
 };
 
-describe("InlineCitation inside PeppyAnswer", () => {
+describe("Universal contextual inline scientific hyperlinks", () => {
   afterEach(() => cleanup());
 
-  it("renders subtle clickable [1] inline citation, opens research preview, and hides full bibliography by default", () => {
+  it("renders editorial burgundy inline hyperlink with zero visible [1] numbers, supports multi-study cards, and keeps bibliography collapsed by default", () => {
     render(
       <PeppyAnswer
         answer={sampleAnswer}
@@ -45,31 +62,44 @@ describe("InlineCitation inside PeppyAnswer", () => {
       />
     );
 
-    // Inline [1] button rendered inside answer text
-    const citBtn = screen.getByTestId("inline-citation-1");
-    expect(citBtn.textContent).toBe("[1]");
+    const ansText = screen.getByTestId("pepita-answer-text");
+    expect(ansText.textContent).not.toMatch(/\[\d+\]/);
+
+    const linkBtn = screen.getByTestId("inline-citation-link-1");
+    expect(linkBtn.textContent).toBe("cellular gene-expression and neuroprotective pathways");
 
     // Full bibliography hidden by default
     expect(screen.queryByTestId("pepita-sources-list")).toBeNull();
     const toggleBtn = screen.getByTestId("pepita-toggle-sources");
-    expect(toggleBtn.textContent).toContain("View 1 cited source");
+    expect(toggleBtn.textContent).toContain("View 2 cited sources");
 
-    // Clicking [1] opens desktop popover + mobile sheet with verified fields
-    fireEvent.click(citBtn);
-    const popover = screen.getByTestId("inline-citation-popover-1");
-    expect(popover.textContent).toContain("Peer-reviewed research");
-    expect(popover.textContent).toContain("Evidence scope:");
-    expect(popover.textContent).toContain("Related biological or mechanistic research");
-    expect(popover.textContent).toContain("Study design:");
-    expect(popover.textContent).toContain("Systematic review");
+    // Clicking opens persistent card with BOTH supporting studies
+    fireEvent.click(linkBtn);
+    const card = screen.getByTestId("inline-citation-card-1");
+    expect(card.textContent).toContain("2 supporting references");
+    expect(card.textContent).toContain("Related biological or mechanistic research");
+    expect(card.textContent).toContain("Exact peptide research");
+    expect(card.textContent).toContain("PubMed 34834147");
+    expect(card.textContent).toContain("PubMed 39518916");
     expect(screen.queryByTestId("pepita-consult-line")).toBeNull();
     expect(screen.queryByTestId("pepita-health-footer")).toBeNull();
-    expect(popover.textContent).toContain("Peptide Regulation of Gene Expression");
-    expect(popover.textContent).toContain("Khavinson VK et al.");
-    expect(popover.textContent).toContain("PubMed 34834147");
 
     // Expanding cited sources toggle shows the list
     fireEvent.click(toggleBtn);
     expect(screen.getByTestId("pepita-sources-list")).toBeTruthy();
+  });
+
+  it("defensively converts legacy [1] and [1,2] markers into contextual phrase links with zero visible bracketed numbers", () => {
+    const segs = parseInlineCitations(
+      "Research examines short regulatory peptides in laboratory models [1][2].",
+      [source1, source2]
+    );
+    const renderedText = segs.map(s => (s.type === "text" ? s.text : s.phrase)).join("");
+    expect(renderedText).not.toMatch(/\[\d/);
+    const citSeg = segs.find(s => s.type === "citation");
+    expect(citSeg).toBeTruthy();
+    if (citSeg && citSeg.type === "citation") {
+      expect(citSeg.sources.map(s => s.id)).toEqual(["pmid:34834147", "pmid:39518916"]);
+    }
   });
 });

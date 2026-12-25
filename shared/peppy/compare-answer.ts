@@ -161,8 +161,9 @@ export function composeCompareAnswer(
       lastQuestion: message,
       priority,
     });
-    if (research.length > 0 && /research|stud|evidence|human|clinical|mechanis/i.test(q) && !/\[\d+\]/.test(summary)) {
-      summary = `${summary} Published reviews examine how short regulatory peptides interact with cellular pathways in laboratory models [1].`;
+    if (research.length > 0 && /research|stud|evidence|human|clinical|mechanis/i.test(q) && !/\[\[/.test(summary)) {
+      const refNums = research.length >= 2 ? "1,2" : "1";
+      summary = `${summary} Published reviews examine how [[short regulatory peptides interact with cellular pathways in laboratory models|${refNums}]].`;
     }
   }
 

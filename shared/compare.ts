@@ -741,6 +741,8 @@ export interface CompareConversationContext {
   priority?: ComparePriority | null;
   wellnessInterest?: string;
   discussedProductIds?: string[];
+  /** When true (e.g. inside CompareWithPepita UI), embeds [[phrase|1]] editorial links backed by verified record sources. */
+  includeInlineLinks?: boolean;
 }
 
 /**
@@ -833,7 +835,8 @@ export function buildPepitasTake(
 
   if (priority === "research") {
     const names = records.map(r => r.name).join(", ");
-    return `Evaluating research across ${names} means looking across complementary dimensions: experimental work explores how short regulatory peptides interact with gene expression, chromatin, and cellular signaling, while tissue-extract literature examines organ-specific physiological pathways. Distinguish laboratory and peptide-sequence findings from finished oral capsule trials when weighing what matters most to you.`;
+    const mechPhrase = context?.includeInlineLinks ? "[[gene expression, chromatin, and cellular signaling|1]]" : "gene expression, chromatin, and cellular signaling";
+    return `Evaluating research across ${names} means looking across complementary dimensions: experimental work explores how short regulatory peptides interact with ${mechPhrase}, while tissue-extract literature examines organ-specific physiological pathways. Distinguish laboratory and peptide-sequence findings from finished oral capsule trials when weighing what matters most to you.`;
   }
 
   if (priority === "value" || priority === "budget") {
@@ -880,7 +883,8 @@ export function buildPepitasTake(
       const combo = a.shortFormulaType.toLowerCase().includes("multi") ? a : b;
       return `What sets ${a.name} and ${b.name} apart is compositional focus versus multi-component breadth. ${single.name} provides ${describeFormulationClearly(single)}, while ${combo.name} offers ${describeFormulationClearly(combo)}. Start with ${single.name} if you want a focused formulation without added vitamins and nutrients, or explore ${combo.name} for a broader combination in one capsule.`;
     }
-    return `The most meaningful difference between ${a.name} and ${b.name} is the specificity of their peptide composition. ${a.name} provides ${describeFormulationClearly(a)}, while ${b.name} contains ${describeFormulationClearly(b)}. If you're looking for a formulation with a precisely identified peptide sequence, I'd lean toward ${syntheticRec ? syntheticRec.name : b.name}. If you're interested in a naturally derived peptide complex, ${naturalRec ? naturalRec.name : a.name} is the more relevant option. Neither has been established as clinically superior to the other.`;
+    const resClause = context?.includeInlineLinks && records.some(r => r.evidence.sources.length > 0) ? ", studied in [[experimental peptide research|1]]" : "";
+    return `The most meaningful difference between ${a.name} and ${b.name} is the specificity of their peptide composition. ${a.name} provides ${describeFormulationClearly(a)}, while ${b.name} contains ${describeFormulationClearly(b)}${resClause}. If you're looking for a formulation with a precisely identified peptide sequence, I'd lean toward ${syntheticRec ? syntheticRec.name : b.name}. If you're interested in a naturally derived peptide complex, ${naturalRec ? naturalRec.name : a.name} is the more relevant option. Neither has been established as clinically superior to the other.`;
   }
 
   // 3 products (desktop)
@@ -889,7 +893,8 @@ export function buildPepitasTake(
     focusedRecs.length === 2
       ? `Start with ${focusedRecs[0].name} or ${focusedRecs[1].name} if you want a focused formulation without added vitamins and nutrients, or explore ${multiRec ? multiRec.name : r3.name} for a broader combination.`
       : "Decide first whether you want a natural tissue complex, a defined synthetic peptide, or a broader combination formula.";
-  return `What sets these three apart is compositional specificity versus multi-component breadth. ${r1.name} provides ${describeFormulationClearly(r1)}, ${r2.name} contains ${describeFormulationClearly(r2)}, and ${r3.name} delivers ${describeFormulationClearly(r3)}. ${focusedPart}`;
+  const bioClause = context?.includeInlineLinks && records.some(r => r.evidence.sources.length > 0) ? " across [[experimental peptide bioregulation research|1,2]]" : "";
+  return `What sets these three apart is compositional specificity versus multi-component breadth${bioClause}. ${r1.name} provides ${describeFormulationClearly(r1)}, ${r2.name} contains ${describeFormulationClearly(r2)}, and ${r3.name} delivers ${describeFormulationClearly(r3)}. ${focusedPart}`;
 }
 
 /**

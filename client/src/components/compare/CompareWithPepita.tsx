@@ -25,7 +25,9 @@ import {
   type CompareProductRecord,
 } from "@shared/compare";
 import { isHiddenProduct } from "@shared/hidden-products";
-import type { PeppyHistoryTurn, PeppyResponse } from "@shared/peppy/types";
+import type { PeppyHistoryTurn, PeppyResponse, PeppySourceCard } from "@shared/peppy/types";
+import { RESEARCH_REGISTRY } from "@shared/peppy/research-registry";
+import { inline } from "@/components/peppy/RichText";
 import { useCompare, MAX_COMPARE_ITEMS } from "@/contexts/CompareContext";
 import { useCart } from "@/contexts/CartContext";
 import { products as staticProducts, type Product, type ProductVariant } from "@/data/products";
@@ -61,6 +63,30 @@ function formatDirectEvidenceLabel(status: string): string {
     return "Finished product studied in humans";
   }
   return "Peptide studied; finished capsule not trialed";
+}
+
+const REGISTRY_BY_ID = new Map(RESEARCH_REGISTRY.map(s => [s.id, s]));
+
+function collectTakeSources(records: readonly CompareProductRecord[]): PeppySourceCard[] {
+  const seen = new Set<string>();
+  const out: PeppySourceCard[] = [];
+  for (const r of records) {
+    for (const src of r.evidence.sources) {
+      if (seen.has(src.id)) continue;
+      const full = REGISTRY_BY_ID.get(src.id);
+      if (!full) continue;
+      seen.add(src.id);
+      out.push({
+        ...full,
+        finding: full.finding || "Published study or review related to short regulatory peptides.",
+        limitation:
+          full.limitation ||
+          "Primarily laboratory, mechanistic, or originating-group literature; finished oral capsule trials are limited.",
+      });
+      if (out.length >= 4) return out;
+    }
+  }
+  return out;
 }
 
 function resolveSizeForCart(variant: ProductVariant | null): "20" | "60" | undefined {
@@ -208,9 +234,18 @@ export default function CompareWithPepita() {
     [columns]
   );
 
+  const desktopTakeSources = useMemo(
+    () => collectTakeSources(columns.map(c => c.record)),
+    [columns]
+  );
+
   const pepitasTake = useMemo(
-    () => buildPepitasTake(columns.map(c => c.record), overlap, conversationContext),
-    [columns, overlap, conversationContext]
+    () =>
+      buildPepitasTake(columns.map(c => c.record), overlap, {
+        ...conversationContext,
+        includeInlineLinks: desktopTakeSources.length > 0,
+      }),
+    [columns, overlap, conversationContext, desktopTakeSources]
   );
 
   const mobileVisibleColumns = useMemo(() => {
@@ -223,10 +258,18 @@ export default function CompareWithPepita() {
     [mobileVisibleColumns]
   );
 
+  const mobileTakeSources = useMemo(
+    () => collectTakeSources(mobileVisibleRecords),
+    [mobileVisibleRecords]
+  );
+
   const mobilePepitasTake = useMemo(() => {
     const mOverlap = analyzeCompareOverlap(mobileVisibleRecords);
-    return buildPepitasTake(mobileVisibleRecords, mOverlap, conversationContext);
-  }, [mobileVisibleRecords, conversationContext]);
+    return buildPepitasTake(mobileVisibleRecords, mOverlap, {
+      ...conversationContext,
+      includeInlineLinks: mobileTakeSources.length > 0,
+    });
+  }, [mobileVisibleRecords, conversationContext, mobileTakeSources]);
 
   const dynamicFollowUps = useMemo(
     () => buildCompareFollowUps(columns.map(c => c.record), overlap),
@@ -1013,18 +1056,18 @@ export default function CompareWithPepita() {
                         <p className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E1F33] sm:block">
                           Pepita’s Take
                         </p>
-                        <p
+                        <div
                           data-testid="compare-pepitas-take-mobile"
                           className="mt-1 text-xs leading-relaxed text-stone-800 md:hidden"
                         >
-                          {mobilePepitasTake}
-                        </p>
-                        <p
+                          {inline(mobilePepitasTake, null, mobileTakeSources)}
+                        </div>
+                        <div
                           data-testid="compare-pepitas-take-desktop"
                           className="mt-1 hidden text-sm leading-relaxed text-stone-800 md:block"
                         >
-                          {pepitasTake}
-                        </p>
+                          {inline(pepitasTake, null, desktopTakeSources)}
+                        </div>
                         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-stone-200/80 pt-2.5 text-xs">
                           <button
                             type="button"

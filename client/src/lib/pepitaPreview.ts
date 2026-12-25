@@ -176,7 +176,11 @@ export function conciseParagraphs(summary: string): string[] {
  * with no [n] markers and no report-style "Here's what X is…" opener.
  */
 export function shortAnswer(summary: string, max = 6, keepCitations = false): string {
-  const stripped = keepCitations ? summary : summary.replace(/\s?\[\d+(?:\s*,\s*\d+)*\]/g, "");
+  const stripped = keepCitations
+    ? summary
+    : summary
+        .replace(/\[\[([^|\]]+)\|\d+(?:\s*,\s*\d+)*\]\]/g, "$1")
+        .replace(/\s?\[\d+(?:\s*,\s*\d+)*\]/g, "");
   const text = stripped
     .replace(/^[-•*]\s+/gm, "")
     .replace(/\s+/g, " ")
