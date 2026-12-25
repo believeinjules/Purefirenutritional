@@ -28,6 +28,8 @@ export interface ResearchSource {
   pmid?: string;
   doi?: string;
   url: string;
+  /** Verified open-access PMC / publisher full-text URL (never guessed). */
+  fullTextUrl?: string;
   studyType: StudyType;
   /** One-line plain-English summary of what the source found. */
   finding?: string;

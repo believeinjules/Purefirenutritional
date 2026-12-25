@@ -18,6 +18,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2021",
     pmid: "34834147",
     url: "https://pubmed.ncbi.nlm.nih.gov/34834147/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8619776/",
     studyType: "systematic-review",
     finding:
       "Summarises cell, animal and some human work proposing that 2–7 amino-acid peptides enter cell nuclei and influence gene expression.",
@@ -102,6 +103,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2019",
     pmid: "31598715",
     url: "https://pubmed.ncbi.nlm.nih.gov/31598715/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6847403/",
     studyType: "in-vitro",
     finding:
       "Computer modelling found a small set of dipeptides that could bind specific DNA sequences.",
@@ -120,6 +122,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2022",
     pmid: "35887081",
     url: "https://pubmed.ncbi.nlm.nih.gov/35887081/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9323678/",
     studyType: "review",
     finding:
       "Reviews how di- and tripeptides can be carried into cells by PEPT1/PEPT2 and LAT transporters — relevant to whether oral short peptides are absorbed.",
@@ -277,6 +280,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2013",
     pmid: "23691095",
     url: "https://pubmed.ncbi.nlm.nih.gov/23691095/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3656905/",
     studyType: "systematic-review",
     finding:
       "Meta-analysis of 19 placebo-controlled trials (1,683 people): melatonin cut time to fall asleep by about 7 minutes and added about 8 minutes of sleep.",
@@ -295,6 +299,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2021",
     pmid: "33575961",
     url: "https://pubmed.ncbi.nlm.nih.gov/33575961/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7877506/",
     studyType: "clinical",
     finding:
       "Adding injectable Thymalin to standard hospital care was associated with faster falls in inflammation markers.",
@@ -313,6 +318,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2022",
     pmid: "35408963",
     url: "https://pubmed.ncbi.nlm.nih.gov/35408963/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8999041/",
     studyType: "in-vitro",
     finding:
       "Five Khavinson peptides (including Epitalon and Thymalin) changed proliferation and inflammatory signalling in a human immune cell line.",
@@ -330,6 +336,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2023",
     pmid: "37686182",
     url: "https://pubmed.ncbi.nlm.nih.gov/37686182/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10488166/",
     studyType: "in-vitro",
     finding:
       "Modelling and cell work on the KE and EW dipeptides in Thymalin and immune/inflammatory gene activity.",
@@ -347,6 +354,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2020",
     pmid: "33237528",
     url: "https://pubmed.ncbi.nlm.nih.gov/33237528/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7686446/",
     studyType: "in-vitro",
     finding:
       "Thymalin pushed human blood stem cells toward mature T-cell markers in culture.",
@@ -364,6 +372,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2020",
     pmid: "33396470",
     url: "https://pubmed.ncbi.nlm.nih.gov/33396470/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7795577/",
     studyType: "review",
     finding:
       "Reviews cell and animal work suggesting the EDR peptide (Pinealon) supports neurons, plus limited reports in older adults.",
@@ -381,6 +390,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2024",
     pmid: "39518916",
     url: "https://pubmed.ncbi.nlm.nih.gov/39518916/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11546785/",
     studyType: "in-vitro",
     finding:
       "EDR, KED and AEDG peptides reduced age-related changes in neurons made from older donors' skin cells.",
@@ -501,6 +511,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2022",
     pmid: "36611900",
     url: "https://pubmed.ncbi.nlm.nih.gov/36611900/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9818427/",
     studyType: "review",
     finding:
       "Reviews ageing-related inflammation in heart and vessel cells and where vascular peptides might act.",
@@ -585,6 +596,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2023",
     pmid: "37176122",
     url: "https://pubmed.ncbi.nlm.nih.gov/37176122/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10179481/",
     studyType: "review",
     finding:
       "Reviews peptides that steer stem cells toward cartilage cells (mostly growth-factor and matrix-derived peptides).",
@@ -710,6 +722,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2012",
     pmid: "22777991",
     url: "https://pubmed.ncbi.nlm.nih.gov/22777991/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3414597/",
     studyType: "rct",
     finding:
       "198 non-anaemic women with fatigue and ferritin under 50 µg/L: 12 weeks of iron reduced fatigue more than placebo.",
@@ -1146,6 +1159,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2023",
     pmid: "36979488",
     url: "https://pubmed.ncbi.nlm.nih.gov/36979488/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10046148/",
     studyType: "other",
     finding:
       "Computer modelling study suggesting that 26 ultrashort peptides, including several AA-series sequences, could fit the binding sites of the LAT and PEPT cell transporters.",
@@ -1297,6 +1311,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2026",
     pmid: "41596351",
     url: "https://pubmed.ncbi.nlm.nih.gov/41596351/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12840775/",
     studyType: "systematic-review",
     finding:
       "Systematic review of 15 human studies (2020–2025) in which astaxanthin generally lowered oxidative-stress and inflammation markers and raised antioxidant capacity.",
@@ -1382,6 +1397,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2026",
     pmid: "41958938",
     url: "https://pubmed.ncbi.nlm.nih.gov/41958938/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13056839/",
     studyType: "review",
     finding:
       "Review of taxifolin (dihydroquercetin), the flavonoid used in the Revilab SL base, covering its antioxidant and other pharmacological research.",
@@ -1399,6 +1415,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2026",
     pmid: "42292819",
     url: "https://pubmed.ncbi.nlm.nih.gov/42292819/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13253302/",
     studyType: "review",
     finding:
       "Review of risk factors for licorice-related pseudohyperaldosteronism, with low potassium and raised blood pressure, linked to licorice's effect on an enzyme that regulates cortisol.",
@@ -1450,6 +1467,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2025",
     pmid: "39858482",
     url: "https://pubmed.ncbi.nlm.nih.gov/39858482/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11762834/",
     studyType: "review",
     finding:
       "Review of cosmetic peptides, grouped as signal, carrier, neurotransmitter-inhibitor and enzyme-inhibitor peptides, and their proposed actions on skin.",
@@ -1467,6 +1485,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     year: "2026",
     pmid: "42943243",
     url: "https://pubmed.ncbi.nlm.nih.gov/42943243/",
+    fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13708198/",
     studyType: "review",
     finding:
       "Review of synthetic cosmetic peptides and their proposed mechanisms, noting limits from stability, skin penetration and limited clinical evidence.",

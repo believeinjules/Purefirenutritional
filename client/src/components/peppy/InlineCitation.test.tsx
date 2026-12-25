@@ -15,6 +15,7 @@ const source1: PeppySourceCard = {
   pmid: "34834147",
   doi: "10.3390/molecules26227053",
   url: "https://pubmed.ncbi.nlm.nih.gov/34834147/",
+  fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8619776/",
   studyType: "systematic-review",
   finding: "Summarizes preclinical and mechanistic literature on short regulatory peptides.",
   limitation: "Reviews primarily laboratory and originating-group work; oral human clinical evidence is limited.",
@@ -22,17 +23,19 @@ const source1: PeppySourceCard = {
 };
 
 const source2: PeppySourceCard = {
-  id: "pmid:39518916",
+  id: "pmid:33396470",
   kind: "pubmed",
-  title: "Short Peptide EDR in Experimental Neuroprotection Models.",
-  authors: "Linkova NS et al.",
-  journal: "Biomedicines",
-  year: "2024",
-  pmid: "39518916",
-  url: "https://pubmed.ncbi.nlm.nih.gov/39518916/",
-  studyType: "animal",
-  finding: "Examines EDR tripeptide signaling in neuronal oxidative-stress models.",
-  limitation: "Preclinical laboratory models; does not establish oral human clinical outcomes.",
+  title: "EDR Peptide: Possible Mechanism of Gene Expression and Protein Synthesis Regulation Involved in the Pathogenesis of Alzheimer's Disease.",
+  authors: "Khavinson V et al.",
+  journal: "Molecules",
+  year: "2020",
+  pmid: "33396470",
+  doi: "10.3390/molecules26010159",
+  url: "https://pubmed.ncbi.nlm.nih.gov/33396470/",
+  fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7795577/",
+  studyType: "review",
+  finding: "Discusses proposed mechanisms by which the EDR tripeptide modulates gene expression and neuronal protein synthesis in laboratory models.",
+  limitation: "Mechanistic and preclinical literature; does not establish oral human clinical outcomes.",
   origin: "curated",
 };
 
@@ -40,7 +43,7 @@ const sampleAnswer: PeppyResponse = {
   mode: "llm",
   level: "show",
   summary:
-    "Experimental research explores how short peptides interact with [[cellular gene-expression and neuroprotective pathways|1,2]], providing mechanistic context alongside tissue-extract literature.",
+    "Experimental research explores [[peptide-mediated regulation of gene expression|1,2]], offering mechanistic rationale alongside tissue-extract literature.",
   sections: [],
   research: [source1, source2],
   followUps: [],
@@ -50,10 +53,10 @@ const sampleAnswer: PeppyResponse = {
   topics: ["brain"],
 };
 
-describe("Universal contextual inline scientific hyperlinks", () => {
+describe("Science-first SUPPORTING RESEARCH inline hyperlinks", () => {
   afterEach(() => cleanup());
 
-  it("renders editorial burgundy inline hyperlink with zero visible [1] numbers, supports multi-study cards, and keeps bibliography collapsed by default", () => {
+  it("renders editorial burgundy inline hyperlink with zero [1] numbers and science-first SUPPORTING RESEARCH card", () => {
     render(
       <PeppyAnswer
         answer={sampleAnswer}
@@ -66,21 +69,23 @@ describe("Universal contextual inline scientific hyperlinks", () => {
     expect(ansText.textContent).not.toMatch(/\[\d+\]/);
 
     const linkBtn = screen.getByTestId("inline-citation-link-1");
-    expect(linkBtn.textContent).toBe("cellular gene-expression and neuroprotective pathways");
+    expect(linkBtn.textContent).toBe("peptide-mediated regulation of gene expression");
 
     // Full bibliography hidden by default
     expect(screen.queryByTestId("pepita-sources-list")).toBeNull();
     const toggleBtn = screen.getByTestId("pepita-toggle-sources");
     expect(toggleBtn.textContent).toContain("View 2 cited sources");
 
-    // Clicking opens persistent card with BOTH supporting studies
+    // Clicking opens science-first SUPPORTING RESEARCH card with BOTH real NCBI studies
     fireEvent.click(linkBtn);
     const card = screen.getByTestId("inline-citation-card-1");
-    expect(card.textContent).toContain("2 supporting references");
-    expect(card.textContent).toContain("Related biological or mechanistic research");
-    expect(card.textContent).toContain("Exact peptide research");
-    expect(card.textContent).toContain("PubMed 34834147");
-    expect(card.textContent).toContain("PubMed 39518916");
+    expect(card.textContent).toContain("Supporting Research (2)");
+    expect(card.textContent).toContain("Peptide Regulation of Gene Expression: A Systematic Review.");
+    expect(card.textContent).toContain("EDR Peptide: Possible Mechanism of Gene Expression");
+    expect(card.textContent).toContain("Why it matters");
+    expect(card.textContent).toContain("Research scope:");
+    expect(card.textContent).toContain("Read study");
+    expect(card.textContent).toContain("Full text / PDF");
     expect(screen.queryByTestId("pepita-consult-line")).toBeNull();
     expect(screen.queryByTestId("pepita-health-footer")).toBeNull();
 
@@ -89,7 +94,7 @@ describe("Universal contextual inline scientific hyperlinks", () => {
     expect(screen.getByTestId("pepita-sources-list")).toBeTruthy();
   });
 
-  it("defensively converts legacy [1] and [1,2] markers into contextual phrase links with zero visible bracketed numbers", () => {
+  it("defensively converts legacy [1][2] markers into contextual phrase links with zero visible bracketed numbers", () => {
     const segs = parseInlineCitations(
       "Research examines short regulatory peptides in laboratory models [1][2].",
       [source1, source2]
@@ -99,7 +104,7 @@ describe("Universal contextual inline scientific hyperlinks", () => {
     const citSeg = segs.find(s => s.type === "citation");
     expect(citSeg).toBeTruthy();
     if (citSeg && citSeg.type === "citation") {
-      expect(citSeg.sources.map(s => s.id)).toEqual(["pmid:34834147", "pmid:39518916"]);
+      expect(citSeg.sources.map(s => s.id)).toEqual(["pmid:34834147", "pmid:33396470"]);
     }
   });
 });

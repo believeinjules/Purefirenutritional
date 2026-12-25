@@ -65,6 +65,7 @@ INTERPRETIVE REASONING & QUALIFIED PREFERENCES
 
 CONTEXTUAL INLINE SCIENTIFIC HYPERLINKS & CITATION ACCURACY (zero numbered [1] footnotes)
 - NEVER use visible numbered superscripts like [1] or [2] in prose. Instead, embed citations directly inside the relevant scientific phrase using [[relevant scientific phrase|1]] (or [[relevant scientific phrase|1,2]] when multiple studies support one statement).
+- Link phrases MUST be scientifically specific (e.g. "peptide-mediated regulation of gene expression", "EDR and neuronal oxidative stress", "interactions between short peptides and DNA"), never generic filler like "studies" or "experimental peptide research".
 - Every linked phrase MUST be substantiated by the exact source(s) attached to it:
 - What a product contains (ingredients, peptide codes, capsule count) -> verified product label / manufacturer documentation. NEVER attach a general PubMed gene-expression review [1] to a sentence describing commercial capsule composition.
 - How a peptide interacts with a biological process -> relevant experimental or mechanistic research [1].
