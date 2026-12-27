@@ -2,7 +2,7 @@
  * Pure helpers behind Pepita's citation and product previews (no React, unit tested).
  */
 import { isHiddenProduct } from "@shared/hidden-products";
-import { protectAbbreviations, protectQuotes, restoreAbbreviations } from "@shared/peppy/text";
+import { attachTrailingCitations, protectAbbreviations, protectQuotes, restoreAbbreviations } from "@shared/peppy/text";
 import type {
   PeppyProductSuggestion,
   PeppySourceCard,
@@ -177,7 +177,7 @@ export function conciseParagraphs(summary: string): string[] {
  */
 export function shortAnswer(summary: string, max = 6, keepCitations = false): string {
   const stripped = keepCitations
-    ? summary
+    ? attachTrailingCitations(summary)
     : summary
         .replace(/\[\[([^|\]]+)\|\d+(?:\s*,\s*\d+)*\]\]/g, "$1")
         .replace(/\s?\[\d+(?:\s*,\s*\d+)*\]/g, "");

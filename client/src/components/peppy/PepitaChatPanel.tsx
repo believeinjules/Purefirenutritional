@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { Loader2, Send, X, ExternalLink } from "lucide-react";
 import PepitaAvatar from "@/components/peppy/PepitaAvatar";
 import PeppyAnswer from "@/components/peppy/PeppyAnswer";
+import { stripCitationMarkers } from "@shared/peppy/citations";
 import { askPeppy } from "@/lib/peppyClient";
 import { extractProfile } from "@shared/peppy/profile";
 import { askPeppyHref } from "@/components/guidance/AskPeppyButton";
@@ -19,7 +20,7 @@ const nextId = () => `w${++seq}`;
 function historyText(m: Msg): string {
   if (m.role === "user") return m.text;
   const a = m.answer;
-  return [a.summary, ...(a.products.length ? [`Products shown: ${a.products.map((p) => p.product.name).join(", ")}`] : []), ...a.sections.map((s) => `${s.heading ? `${s.heading}: ` : ""}${s.body}`)]
+  return [stripCitationMarkers(a.summary), ...(a.products.length ? [`Products shown: ${a.products.map((p) => p.product.name).join(", ")}`] : []), ...a.sections.map((s) => `${s.heading ? `${s.heading}: ` : ""}${s.body}`)]
     .join("\n")
     .slice(0, PEPPY_LIMITS.maxHistoryChars);
 }

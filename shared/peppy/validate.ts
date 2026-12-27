@@ -16,6 +16,7 @@ import {
 } from "./claims.js";
 import type { Analysis } from "./engine.js";
 import { clampText, normalizeForMatch, sentenceChunks, withoutLinks } from "./text.js";
+import { normalizeCitationText, stripCitationMarkers } from "./citations.js";
 import {
   PEPPY_LIMITS,
   type AnswerSection,
@@ -39,7 +40,7 @@ const NUM = /\d+(?:[.,]\d+)?(?:\s*[–-]\s*\d+)?/g;
 export function numbersAreVerified(text: string, mentioned: { id: string; name: string }[]): boolean {
   const pool = mentioned.map(p => `${p.name} ${JSON.stringify(verifiedFacts(p.id))}`).join(" ");
   const allowed = new Set((pool.match(NUM) ?? []).map(n => n.replace(/\s/g, "")));
-  return (text.replace(/\[\d+\]/g, "").match(NUM) ?? []).every(n => allowed.has(n.replace(/\s/g, "")));
+  return (stripCitationMarkers(text).match(NUM) ?? []).every(n => allowed.has(n.replace(/\s/g, "")));
 }
 
 export function parseLlmJson(raw: string): Record<string, unknown> | null {
@@ -111,8 +112,10 @@ export function validateLlmAnswer(input: {
   summaryClean.text = summaryScoped.text;
   if (summaryClean.text.length < 20) return null;
   // No invented doses: in a dosing turn every number must come from a verified product field.
+  let summaryFromDraft = false;
   if (analysis.intent === "dosage" && !numbersAreVerified(summaryClean.text, analysis.mentioned)) {
     summaryClean.text = draft.summary;
+    summaryFromDraft = true;
     report.removedSentences += 1;
   }
 
@@ -183,11 +186,23 @@ export function validateLlmAnswer(input: {
   // Inline [n] markers refer to positions in the model's sourceIds; renumber them to
   // the validated list and drop any that point at a rejected or missing source.
   const rawIds = arr(data.sourceIds).map(str);
-  const summaryText = remapCitationMarkers(summaryClean.text, n => {
-    const src = byId.get(rawIds[n - 1] ?? "");
-    const at = src && research.length ? finalResearch.indexOf(src) : -1;
-    return at >= 0 ? at + 1 : null;
-  });
+  const fromModel = (text: string) =>
+    normalizeCitationText(
+      remapCitationMarkers(text, n => {
+        const src = byId.get(rawIds[n - 1] ?? "");
+        const at = src && research.length ? finalResearch.indexOf(src) : -1;
+        return at >= 0 ? at + 1 : null;
+      }),
+      finalResearch
+    );
+  // Draft markers index the draft's own research list.
+  const fromDraft = (text: string) =>
+    remapCitationMarkers(text, n => {
+      const id = draft.research[n - 1]?.id;
+      const at = id ? finalResearch.findIndex(s => s.id === id) : -1;
+      return at >= 0 ? at + 1 : null;
+    });
+  const summaryText = summaryFromDraft ? fromDraft(summaryClean.text) : fromModel(summaryClean.text);
 
   // Products: candidates only, guards respected, claim-filtered copy.
   const products: PeppyProductSuggestion[] = [];
@@ -277,9 +292,11 @@ export function validateLlmAnswer(input: {
   return {
     response: {
       mode: "llm",
-      summary: withoutLinks(summaryText) || draft.summary,
-      sections: plainSections(sections),
-      learnMore: learnMore.length ? plainSections(learnMore) : draft.learnMore,
+      summary: withoutLinks(summaryText) || fromDraft(draft.summary),
+      sections: plainSections(sections).map(s => ({ ...s, body: stripCitationMarkers(s.body) })),
+      learnMore: learnMore.length
+        ? plainSections(learnMore).map(s => ({ ...s, body: fromModel(s.body) }))
+        : draft.learnMore?.map(s => ({ ...s, body: fromDraft(s.body) })),
       research: finalResearch,
       evidenceNote: evidenceNote ? withoutLinks(evidenceNote) : evidenceNote,
       safety: draft.safety,
@@ -299,6 +316,7 @@ export function remapCitationMarkers(
   map: (n: number) => number | null
 ): string {
   return text
+    .replace(/\[\[([^|\]]+)\|\s*(\d+(?:\s*,\s*\d+)*)\s*\]\]/g, "$1 [$2]")
     .replace(/\s?\[(\d+(?:\s*,\s*\d+)*)\]/g, (whole, nums: string) => {
       const kept = Array.from(
         new Set(

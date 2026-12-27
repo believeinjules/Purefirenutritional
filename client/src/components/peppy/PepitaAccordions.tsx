@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { BookOpen, ChevronDown, CircleHelp, FileText, Info, ShieldCheck, Stethoscope } from "lucide-react";
 import type { AnswerAccordion, PeppySourceCard } from "@shared/peppy/types";
 import { EVIDENCE_CATEGORY } from "@/lib/pepitaPreview";
+import { stripCitationMarkers } from "@shared/peppy/citations";
 import { KindLabel } from "./PepitaProtocol";
 
 const ICONS = { info: Info, book: BookOpen, shield: ShieldCheck, help: CircleHelp, doctor: Stethoscope } as const;
@@ -49,7 +50,7 @@ export default function PepitaAccordions({ items, research = [] }: { items: Answ
                     ))}
                   </ul>
                 ) : (
-                  <p>{a.body}</p>
+                  <p>{stripCitationMarkers(a.body)}</p>
                 )}
               </div>
             )}

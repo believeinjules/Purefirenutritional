@@ -3,6 +3,7 @@
  * must answer in a fixed JSON shape; validate.ts enforces every rule again server-side.
  */
 import type { Analysis } from "./engine.js";
+import { stripCitationMarkers } from "./citations.js";
 import { RELATED_NOTE_SEPARATOR, RELATED_QUESTION_MARKER } from "./related-topics.js";
 import {
   PEPPY_LIMITS,
@@ -63,10 +64,13 @@ INTERPRETIVE REASONING & QUALIFIED PREFERENCES
 - Answer the actual distinction the customer asked about: do NOT conflate "fewer ingredients" with fewer peptide complexes, a more chemically defined peptide, or a narrower formulation focus.
 - NEVER describe a naturally derived peptide complex (such as Cerluten or other Cytomaxes) as a "single peptide" unless its composition establishes that distinction.
 
-CONTEXTUAL INLINE SCIENTIFIC HYPERLINKS & CITATION ACCURACY (zero numbered [1] footnotes)
-- NEVER use visible numbered superscripts like [1] or [2] in prose. Instead, embed citations directly inside the relevant scientific phrase using [[relevant scientific phrase|1]] (or [[relevant scientific phrase|1,2]] when multiple studies support one statement).
-- Link phrases MUST be scientifically specific (e.g. "peptide-mediated regulation of gene expression", "EDR and neuronal oxidative stress", "interactions between short peptides and DNA"), never generic filler like "studies" or "experimental peptide research".
-- Every linked phrase MUST be substantiated by the exact source(s) attached to it:
+CLAIM-SPECIFIC RESEARCH CITATIONS & CITATION ACCURACY
+- A citation shows the research supporting the specific statement the customer is reading. Place one numbered marker, [1], [2] …, immediately after the scientific statement it supports, where the number is the position of that source's id in your "sourceIds" array.
+- Each marker cites exactly ONE study: the most directly relevant verified source for that statement. Never group studies ([1, 2] or [1][2]).
+- Different scientific statements may cite different studies. When the same study supports more than one statement, reuse its number.
+- Make each cited statement scientifically specific and name what was studied (the peptide or ingredient and the process observed), so the link to that study's finding is clear. Keep one study's finding per statement.
+- Do NOT attach loosely related research just to provide a citation, and never imply a study supports more than its finding says. Leave a statement uncited when no source directly supports it.
+- Every cited statement MUST be substantiated by the exact source attached to it:
 - What a product contains (ingredients, peptide codes, capsule count) -> verified product label / manufacturer documentation. NEVER attach a general PubMed gene-expression review [1] to a sentence describing commercial capsule composition.
 - How a peptide interacts with a biological process -> relevant experimental or mechanistic research [1].
 - What effects were observed in humans -> human clinical research [1].
@@ -82,7 +86,7 @@ FIVE COMPLEMENTARY SCIENTIFIC DIMENSIONS (peptide bioregulation depth)
   4. Theoretical & mechanistic: proposed mechanisms, biological rationale, and theoretical implications.
   5. Clinical & translational: human findings, observed outcomes, and clinical applicability where available.
 - Clearly distinguish demonstrated mechanisms from proposed mechanisms, and biological plausibility from established clinical outcomes.
-- When citing research inline with [[scientific phrase|1]] (or [[phrase|1,2]]), clearly distinguish the evidence scope: Exact peptide research, Peptide complex research, Individual ingredient research, Finished formulation research, or Related biological or mechanistic research.
+- When citing research inline with [1], clearly distinguish the evidence scope: Exact peptide research, Peptide complex research, Individual ingredient research, Finished formulation research, or Related biological or mechanistic research.
 
 SCIENTIFIC TRANSPARENCY & PREFERRED WORDING (use when supported by evidence)
 - Do not claim that research is ongoing unless that is verified.
@@ -178,7 +182,7 @@ DISEASE / CONDITION QUESTIONS (you are Pepita; follow this order exactly)
 - When the question is about a product dose with no condition: give the label directions from mentionedProducts[].verifiedData, and stop there: the footer under every answer already carries the health disclaimer, so don't add "${DOCTOR_DOSE_LINE}" or "${CONDITION_DISCLAIMER}" to a routine dose answer.
 
 RESEARCH
-- Cite studies inline in the summary or learnMore with markers [1], [2] … where the number is the position of that id in your "sourceIds" array, right after the claim. Only cite what the source's finding says.
+- Cite studies inline in the summary or learnMore with markers [1], [2] … where the number is the position of that id in your "sourceIds" array, right after the claim. Only cite what the source's finding says. Include in "sourceIds" only the sources you actually use.
 - Cite ONLY sources from CONTEXT.sources, by their exact "id". Never invent, guess or alter a citation, PMID, title, number or statistic.
 - Cite 1–3 sources. Prefer peptide research relevant to the suggested products (controlled human, then observational human, animal, cellular, mechanistic), then other systematic reviews and trials, then NIH/FDA guidance.
 - Don't describe a source beyond its provided finding/limitation.
@@ -285,9 +289,9 @@ export function buildLlmContext(input: {
       ? draft.summary.slice(draft.summary.lastIndexOf(RELATED_NOTE_SEPARATOR) + RELATED_NOTE_SEPARATOR.length)
       : null,
     curatedNotes: {
-      summary: draft.summary,
-      learnMore: draft.learnMore ?? [],
-      sections: draft.sections,
+      summary: stripCitationMarkers(draft.summary),
+      learnMore: (draft.learnMore ?? []).map(s => ({ ...s, body: stripCitationMarkers(s.body) })),
+      sections: draft.sections.map(s => ({ ...s, body: stripCitationMarkers(s.body) })),
       evidenceNote: draft.evidenceNote ?? null,
       safety: draft.safety ?? null,
       suggestedFollowUps: draft.followUps,
@@ -297,7 +301,7 @@ export function buildLlmContext(input: {
     .slice(-PEPPY_LIMITS.maxHistoryTurns)
     .map(
       h =>
-        `${h.role === "user" ? "User" : "Pepita"}: ${h.content.slice(0, PEPPY_LIMITS.maxHistoryChars)}`
+        `${h.role === "user" ? "User" : "Pepita"}: ${(h.role === "assistant" ? stripCitationMarkers(h.content) : h.content).slice(0, PEPPY_LIMITS.maxHistoryChars)}`
     )
     .join("\n");
   const user = [

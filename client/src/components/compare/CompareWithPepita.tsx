@@ -22,11 +22,13 @@ import {
   buildCompareFollowUps,
   buildCompareRecord,
   buildPepitasTake,
+  compareCitationSources,
+  compareResearchClaims,
   type CompareProductRecord,
 } from "@shared/compare";
 import { isHiddenProduct } from "@shared/hidden-products";
-import type { PeppyHistoryTurn, PeppyResponse, PeppySourceCard } from "@shared/peppy/types";
-import { RESEARCH_REGISTRY } from "@shared/peppy/research-registry";
+import type { PeppyHistoryTurn, PeppyResponse } from "@shared/peppy/types";
+import { createCitationNumbering, resolveCitations } from "@shared/peppy/citations";
 import { inline } from "@/components/peppy/RichText";
 import { useCompare, MAX_COMPARE_ITEMS } from "@/contexts/CompareContext";
 import { useCart } from "@/contexts/CartContext";
@@ -63,30 +65,6 @@ function formatDirectEvidenceLabel(status: string): string {
     return "Finished product studied in humans";
   }
   return "Peptide studied; finished capsule not trialed";
-}
-
-const REGISTRY_BY_ID = new Map(RESEARCH_REGISTRY.map(s => [s.id, s]));
-
-function collectTakeSources(records: readonly CompareProductRecord[]): PeppySourceCard[] {
-  const seen = new Set<string>();
-  const out: PeppySourceCard[] = [];
-  for (const r of records) {
-    for (const src of r.evidence.sources) {
-      if (seen.has(src.id)) continue;
-      const full = REGISTRY_BY_ID.get(src.id);
-      if (!full) continue;
-      seen.add(src.id);
-      out.push({
-        ...full,
-        finding: full.finding || "Published study or review related to short regulatory peptides.",
-        limitation:
-          full.limitation ||
-          "Primarily laboratory, mechanistic, or originating-group literature; finished oral capsule trials are limited.",
-      });
-      if (out.length >= 4) return out;
-    }
-  }
-  return out;
 }
 
 function resolveSizeForCart(variant: ProductVariant | null): "20" | "60" | undefined {
@@ -235,7 +213,7 @@ export default function CompareWithPepita() {
   );
 
   const desktopTakeSources = useMemo(
-    () => collectTakeSources(columns.map(c => c.record)),
+    () => compareCitationSources(columns.map(c => c.record)),
     [columns]
   );
 
@@ -259,7 +237,7 @@ export default function CompareWithPepita() {
   );
 
   const mobileTakeSources = useMemo(
-    () => collectTakeSources(mobileVisibleRecords),
+    () => compareCitationSources(mobileVisibleRecords),
     [mobileVisibleRecords]
   );
 
@@ -499,6 +477,27 @@ export default function CompareWithPepita() {
     ? glanceableSections.filter(s => s.differs)
     : glanceableSections;
 
+  // One citation numbering across Pepita's Take and the research section.
+  const citationContext = { numbering: createCitationNumbering() };
+  const desktopTakeBody = inline(pepitasTake, null, desktopTakeSources, citationContext);
+  const mobileTakeBody = inline(mobilePepitasTake, null, mobileTakeSources, citationContext);
+  const researchClaims = new Map(
+    columns.map(col => {
+      const ownIds = new Set(col.record.evidence.sources.map(s => s.id));
+      const ownSources = desktopTakeSources.filter(s => ownIds.has(s.id));
+      const related = resolveCitations(col.record.evidence.relatedIngredient, ownSources, { autoCite: true });
+      const relatedCited = related.some(s => s.type === "citation");
+      const claims = relatedCited ? [] : compareResearchClaims(col.record, desktopTakeSources, { max: 2 });
+      return [
+        col.product.id,
+        {
+          related: inline(col.record.evidence.relatedIngredient, null, ownSources, { ...citationContext, autoCite: true }),
+          claims: claims.length ? inline(claims.join(" "), null, desktopTakeSources, citationContext) : null,
+        },
+      ] as const;
+    })
+  );
+
   // 5 Expandable Deep-Dive Sections
   const totalSources = new Set(
     columns.flatMap(c => c.record.evidence.sources.map(s => s.id))
@@ -618,8 +617,13 @@ export default function CompareWithPepita() {
               </p>
               <p className="leading-relaxed text-stone-600">
                 <span className="font-semibold text-stone-800">Related research: </span>
-                {col.record.evidence.relatedIngredient}
+                {researchClaims.get(col.product.id)?.related}
               </p>
+              {researchClaims.get(col.product.id)?.claims && (
+                <p className="leading-relaxed text-stone-700" data-testid={`compare-research-claims-${col.product.id}`}>
+                  {researchClaims.get(col.product.id)?.claims}
+                </p>
+              )}
               <p className="leading-relaxed text-stone-600">
                 <span className="font-semibold text-stone-800">Unestablished: </span>
                 {col.record.evidence.unestablished}
@@ -1060,13 +1064,13 @@ export default function CompareWithPepita() {
                           data-testid="compare-pepitas-take-mobile"
                           className="mt-1 text-xs leading-relaxed text-stone-800 md:hidden"
                         >
-                          {inline(mobilePepitasTake, null, mobileTakeSources)}
+                          {mobileTakeBody}
                         </div>
                         <div
                           data-testid="compare-pepitas-take-desktop"
                           className="mt-1 hidden text-sm leading-relaxed text-stone-800 md:block"
                         >
-                          {inline(pepitasTake, null, desktopTakeSources)}
+                          {desktopTakeBody}
                         </div>
                         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-stone-200/80 pt-2.5 text-xs">
                           <button

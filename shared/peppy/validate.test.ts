@@ -220,3 +220,25 @@ describe("withoutInterventionAdvice", () => {
     );
   });
 });
+
+describe("claim-specific citation markers in LLM output", () => {
+  it("remaps and validates markers in the summary and learnMore", () => {
+    const s = setup("Which Pure Fire product for sleep?");
+    const target = pickSources(["pmid:21978084"])[0];
+    s.sources.push(target);
+    const out = validateLlmAnswer({
+      raw: good({
+        sourceIds: ["pmid:99999999", target.id],
+        summary: "Pinealon limited oxidative stress in several cell types [2]. It is a synthesized brain peptide.",
+        learnMore: [{ heading: "Research", body: "In cell cultures Pinealon limited oxidative stress [1, 2]. Invented claim about cells [1]." }],
+      }),
+      catalog,
+      ...s,
+    })!;
+    const body = out.response.learnMore![0].body;
+    expect(body).not.toContain("[2]");
+    expect(body).toContain("Invented claim about cells.");
+    expect(out.response.summary).toContain("cell types [1].");
+    expect(body).toContain("oxidative stress [1].");
+  });
+});

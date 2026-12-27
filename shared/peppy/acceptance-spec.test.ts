@@ -177,7 +177,7 @@ describe("Section 16 Acceptance Spec — 12 Realistic Customer Questions", () =>
 
   it("System prompt enforces interpretive reasoning and forbids unverified 'ongoing' claims", () => {
     expect(PEPPY_SYSTEM_PROMPT).toContain("INTERPRETIVE REASONING");
-    expect(PEPPY_SYSTEM_PROMPT).toContain("CONTEXTUAL INLINE SCIENTIFIC HYPERLINKS");
+    expect(PEPPY_SYSTEM_PROMPT).toContain("CLAIM-SPECIFIC RESEARCH CITATIONS");
     expect(PEPPY_SYSTEM_PROMPT).toContain("FIVE COMPLEMENTARY SCIENTIFIC DIMENSIONS");
     expect(PEPPY_SYSTEM_PROMPT).toContain("Genetic & epigenetic");
     expect(PEPPY_SYSTEM_PROMPT).toContain("Molecular & cellular");

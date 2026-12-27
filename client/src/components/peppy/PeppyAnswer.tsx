@@ -10,6 +10,7 @@ import StudyCitation from "./StudyCitation";
 import PepitaProductCard from "./PepitaProductCard";
 import { EVIDENCE_CATEGORY, answerProducts, shortAnswer } from "@/lib/pepitaPreview";
 import { RELATED_NOTE_SEPARATOR, RELATED_QUESTION_MARKER } from "@shared/peppy/related-topics";
+import { createCitationNumbering, hasCitationMarkers, stripCitationMarkers } from "@shared/peppy/citations";
 
 interface Props {
   answer: PeppyResponse;
@@ -59,6 +60,17 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
   const layout = urgent ? undefined : answer.layout;
   const accordions = urgent ? [] : (answer.accordions ?? []);
   const curated = !!layout; // mockup layouts: References live in the accordions, no "Learn more"
+  const learnMoreBodies = learnMore.map(sec => shortAnswer(sec.body, 12, answer.research.length > 0));
+  // One numbering for the whole answer. Answers written without markers (deterministic fallbacks)
+  // get citations only where a statement is directly supported by one of their studies.
+  const hasMarkers = [answer.summary, ...learnMore.map(s => s.body)].some(hasCitationMarkers);
+  const citationContext = {
+    numbering: createCitationNumbering(),
+    autoCite: !hasMarkers && !urgent && !curated,
+  };
+  const answerBody = inline(text, mentions, answer.research, citationContext);
+  const learnMoreRendered = learnMoreBodies.map(body => inline(body, null, answer.research, citationContext));
+  const listedSources = citationContext.numbering.ordered(answer.research);
 
   return (
     <article className="space-y-3 text-[15px] leading-relaxed text-gray-800" aria-labelledby={headingId} data-testid="pepita-answer">
@@ -87,7 +99,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
       )}
 
       <div className="text-gray-900" data-testid="pepita-answer-text">
-        {inline(text, mentions, answer.research)}
+        {answerBody}
       </div>
 
       {protocols.map(pr => <PepitaProtocol key={pr.id} protocol={pr} />)}
@@ -145,7 +157,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
           </button>
           {showAllSources && (
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pb-1" data-testid="pepita-sources-list">
-              {answer.research.map((s, i) => (
+              {listedSources.map((s, i) => (
                 <StudyCitation key={s.id} source={s} n={i + 1} />
               ))}
             </div>
@@ -162,7 +174,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
             {learnMore.map((sec, i) => (
               <div key={i}>
                 {sec.heading && <p className="font-medium text-gray-900">{sec.heading}</p>}
-                <p>{inline(shortAnswer(sec.body, 12, answer.research.length > 0), null, answer.research)}</p>
+                <p>{learnMoreRendered[i]}</p>
               </div>
             ))}
             {answer.research.length > 0 && (
@@ -190,7 +202,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
 
       {relatedNote && (
         <p className="rounded-xl border border-orange-100 bg-orange-50/40 px-3 py-2 text-sm text-gray-800" data-testid="pepita-related-note">
-          {relatedNote}
+          {stripCitationMarkers(relatedNote)}
         </p>
       )}
 

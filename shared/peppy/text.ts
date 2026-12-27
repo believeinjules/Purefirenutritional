@@ -89,9 +89,18 @@ export function restoreAbbreviations(text: string): string {
   return text.split(ABBR_DOT).join(".");
 }
 
+/** Moves a citation written after the full stop ("claim. [1]") in front of it ("claim [1]."). */
+export function attachTrailingCitations(text: string): string {
+  if (!text.includes("[")) return text;
+  return text.replace(
+    /([.!?]+["”’')]*)[ \t]*((?:\[\d+(?:\s*,\s*\d+)*\][ \t]*)+)/g,
+    (_m, punct: string, group: string) => ` ${group.trim()}${punct}${/\s$/.test(group) ? " " : ""}`
+  );
+}
+
 /** Sentences of one line, split on whitespace after . ! ? (abbreviations kept whole). */
 export function sentenceChunks(text: string): string[] {
-  return protectAbbreviations(text)
+  return protectAbbreviations(attachTrailingCitations(text))
     .split(/(?<=[.!?])\s+/)
     .map(restoreAbbreviations);
 }
@@ -99,7 +108,7 @@ export function sentenceChunks(text: string): string[] {
 /** Split prose into sentences (keeps the terminal punctuation; abbreviations kept whole). */
 export function splitSentences(text: string): string[] {
   return (
-    protectAbbreviations(text)
+    protectAbbreviations(attachTrailingCitations(text))
       .match(/[^.!?\n]+(?:[.!?]+|$)/g)
       ?.map(s => restoreAbbreviations(s).trim())
       .filter(Boolean) ?? []

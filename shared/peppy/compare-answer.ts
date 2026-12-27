@@ -11,11 +11,14 @@ import {
   buildCompareFollowUps,
   buildCompareRecord,
   buildPepitasTake,
+  compareCitationSources,
+  compareResearchClaims,
   extractComparePriority,
   type CompareProductRecord,
 } from "../compare.js";
 import { productFamily, protocolLine, productResearch, productAlternatives } from "./engine.js";
 import { RESEARCH_REGISTRY } from "./research-registry.js";
+import { normalizeCitationText } from "./citations.js";
 import type {
   AnswerSection,
   PeppyProduct,
@@ -127,9 +130,17 @@ export function composeCompareAnswer(
         .join("; ") +
       ". These formulations differ in composition, and direct comparative research is limited.";
   } else if (/research|evidence|study|studies|trial|clinical/.test(q)) {
+    const claims: string[] = [];
+    for (const r of records) {
+      const claim = compareResearchClaims(r, research, { max: 3 }).find(
+        c => !claims.some(prev => prev.match(/\[\d+\]/)?.[0] === c.match(/\[\d+\]/)?.[0])
+      );
+      if (claim && claims.length < 2) claims.push(claim);
+    }
     summary =
-      `Research overview for ${namesList}: published work on related short peptides is primarily preclinical and review-based [1]. ` +
-      `Most available research examines the associated peptide rather than these exact oral formulations [1].`;
+      `Research overview for ${namesList}: published work on related short peptides is primarily preclinical and review-based. ` +
+      (claims.length ? `${claims.join(" ")} ` : "") +
+      `Most available research examines the associated peptide rather than these exact oral formulations.`;
   } else if (/overlap|same|duplicate|combin|stack/.test(q)) {
     if (overlap.confirmedSharedIngredients.length > 0) {
       const shared = overlap.confirmedSharedIngredients.map(s => s.ingredient).join(", ");
@@ -157,13 +168,21 @@ export function composeCompareAnswer(
       `Key unknowns across ${namesList}: direct head-to-head human trials comparing these finished oral products do not exist, oral bioavailability in humans is not established, and different peptide code families (A, AC, AA) cannot be assumed equivalent.`;
   } else {
     const priority = extractComparePriority(message);
+    const wantsResearch = research.length > 0 && /research|stud|evidence|human|clinical|mechanis/i.test(q);
     summary = buildPepitasTake(records, overlap, {
       lastQuestion: message,
       priority,
+      includeInlineLinks: wantsResearch,
     });
-    if (research.length > 0 && /research|stud|evidence|human|clinical|mechanis/i.test(q) && !/\[\[/.test(summary)) {
-      const refNums = research.length >= 2 ? "1,2" : "1";
-      summary = `${summary} Published reviews examine how [[short regulatory peptides interact with cellular pathways in laboratory models|${refNums}]].`;
+    if (wantsResearch) {
+      const takeSources = compareCitationSources(records);
+      summary = normalizeCitationText(
+        summary.replace(/\s?\[(\d+)\]/g, (_m, n: string) => {
+          const at = research.findIndex(s => s.id === takeSources[Number(n) - 1]?.id);
+          return at >= 0 ? ` [${at + 1}]` : "";
+        }),
+        research
+      );
     }
   }
 

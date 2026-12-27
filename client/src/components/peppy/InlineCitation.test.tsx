@@ -4,38 +4,52 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import PeppyAnswer from "./PeppyAnswer";
 import { parseInlineCitations } from "./RichText";
 import type { PeppyResponse, PeppySourceCard } from "@shared/peppy/types";
+import { citationRelevance, createCitationNumbering, normalizeCitationText } from "@shared/peppy/citations";
+import { shortAnswer } from "@/lib/pepitaPreview";
 
-const source1: PeppySourceCard = {
+const gene: PeppySourceCard = {
   id: "pmid:34834147",
   kind: "pubmed",
   title: "Peptide Regulation of Gene Expression: A Systematic Review.",
-  authors: "Khavinson VK et al.",
-  journal: "Molecules",
+  authors: "Khavinson VK, Popovich IG, Linkova NS, et al.",
+  journal: "Molecules (Basel, Switzerland)",
   year: "2021",
   pmid: "34834147",
-  doi: "10.3390/molecules26227053",
   url: "https://pubmed.ncbi.nlm.nih.gov/34834147/",
   fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8619776/",
   studyType: "systematic-review",
-  finding: "Summarizes preclinical and mechanistic literature on short regulatory peptides.",
-  limitation: "Reviews primarily laboratory and originating-group work; oral human clinical evidence is limited.",
+  finding: "Summarises cell, animal and some human work proposing that 2–7 amino-acid peptides enter cell nuclei and influence gene expression.",
+  limitation: "Written by the Khavinson group about its own field; mostly mechanistic evidence, not clinical outcomes.",
   origin: "curated",
 };
 
-const source2: PeppySourceCard = {
-  id: "pmid:33396470",
+const neurons: PeppySourceCard = {
+  id: "pmid:39518916",
   kind: "pubmed",
-  title: "EDR Peptide: Possible Mechanism of Gene Expression and Protein Synthesis Regulation Involved in the Pathogenesis of Alzheimer's Disease.",
-  authors: "Khavinson V et al.",
-  journal: "Molecules",
-  year: "2020",
-  pmid: "33396470",
-  doi: "10.3390/molecules26010159",
-  url: "https://pubmed.ncbi.nlm.nih.gov/33396470/",
-  fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7795577/",
-  studyType: "review",
-  finding: "Discusses proposed mechanisms by which the EDR tripeptide modulates gene expression and neuronal protein synthesis in laboratory models.",
-  limitation: "Mechanistic and preclinical literature; does not establish oral human clinical outcomes.",
+  title: "Short Peptides Protect Fibroblast-Derived Induced Neurons from Age-Related Changes.",
+  authors: "Kraskovskaya N, Linkova N, Sakhenberg E, et al.",
+  journal: "International journal of molecular sciences",
+  year: "2024",
+  pmid: "39518916",
+  url: "https://pubmed.ncbi.nlm.nih.gov/39518916/",
+  studyType: "in-vitro",
+  finding: "EDR, KED and AEDG peptides reduced age-related changes in neurons made from older donors' skin cells.",
+  limitation: "Cell-model study; no human cognitive outcome.",
+  origin: "curated",
+};
+
+const oxidative: PeppySourceCard = {
+  id: "pmid:21978084",
+  kind: "pubmed",
+  title: "Pinealon increases cell viability by suppression of free radical levels and activating proliferative processes.",
+  authors: "Khavinson V, Ribakova Y, Kulebiakin K, et al.",
+  journal: "Rejuvenation research",
+  year: "2011",
+  pmid: "21978084",
+  url: "https://pubmed.ncbi.nlm.nih.gov/21978084/",
+  studyType: "in-vitro",
+  finding: "Pinealon limited oxidative stress and cell death in several cell types.",
+  limitation: "Cell-culture study only.",
   origin: "curated",
 };
 
@@ -43,9 +57,9 @@ const sampleAnswer: PeppyResponse = {
   mode: "llm",
   level: "show",
   summary:
-    "Experimental research explores [[peptide-mediated regulation of gene expression|1,2]], offering mechanistic rationale alongside tissue-extract literature.",
+    "EDR reduced age-related changes in neurons in a cell study [2]. Short peptides are proposed to enter cell nuclei and influence gene expression [1]. KED was also studied in the same neuronal aging model [2].",
   sections: [],
-  research: [source1, source2],
+  research: [gene, neurons],
   followUps: [],
   suggestions: [],
   products: [],
@@ -53,53 +67,62 @@ const sampleAnswer: PeppyResponse = {
   topics: ["brain"],
 };
 
-describe("Science-first SUPPORTING RESEARCH inline hyperlinks", () => {
+const cites = (text: string, sources: PeppySourceCard[], autoCite = false) =>
+  parseInlineCitations(text, sources, { numbering: createCitationNumbering(), autoCite }).flatMap(s =>
+    s.type === "citation" ? [s] : []
+  );
+
+const rendered = (text: string, sources: PeppySourceCard[]) =>
+  parseInlineCitations(text, sources)
+    .map(s => (s.type === "text" ? s.text : `[${s.number}]`))
+    .join("");
+
+describe("Claim-specific research citations", () => {
   afterEach(() => cleanup());
 
-  it("renders editorial burgundy inline hyperlink with zero [1] numbers and science-first SUPPORTING RESEARCH card", () => {
-    render(
-      <PeppyAnswer
-        answer={sampleAnswer}
-        onAsk={() => {}}
-        headingId="test-ans"
-      />
-    );
-
+  it("places numbered citations after each statement and reuses a study's number", () => {
+    render(<PeppyAnswer answer={sampleAnswer} onAsk={() => {}} headingId="test-ans" />);
     const ansText = screen.getByTestId("pepita-answer-text");
-    expect(ansText.textContent).not.toMatch(/\[\d+\]/);
+    expect(ansText.textContent).toContain("in a cell study. [1]");
+    expect(ansText.textContent).toContain("influence gene expression. [2]");
+    expect(ansText.textContent).toContain("neuronal aging model. [1]");
 
-    const linkBtn = screen.getByTestId("inline-citation-link-1");
-    expect(linkBtn.textContent).toBe("peptide-mediated regulation of gene expression");
+    const links = Array.from(ansText.querySelectorAll("button[data-citation-number]"));
+    expect(links.map(l => l.getAttribute("data-source-id"))).toEqual([neurons.id, gene.id, neurons.id]);
 
-    // Full bibliography hidden by default
-    expect(screen.queryByTestId("pepita-sources-list")).toBeNull();
-    const toggleBtn = screen.getByTestId("pepita-toggle-sources");
-    expect(toggleBtn.textContent).toContain("View 2 cited sources");
-
-    // Clicking opens science-first SUPPORTING RESEARCH card with BOTH real NCBI studies
-    fireEvent.click(linkBtn);
-    const card = screen.getByTestId("inline-citation-card-1");
-    expect(card.textContent).toContain("Supporting Research (2)");
-    expect(card.textContent).toContain("Peptide Regulation of Gene Expression: A Systematic Review.");
-    expect(card.textContent).toContain("EDR Peptide: Possible Mechanism of Gene Expression");
-    expect(card.textContent).toContain("Why it matters");
-    expect(card.textContent).toContain("Research scope:");
+    fireEvent.click(links[1]);
+    const card = screen.getByTestId(/^inline-citation-card-2-/);
+    expect(card.querySelectorAll("h4")).toHaveLength(1);
+    expect(card.textContent).toContain("Supporting Research");
+    expect(card.textContent).not.toMatch(/Supporting Research \(/);
+    expect(card.textContent).toContain(gene.title);
+    expect(card.textContent).toContain("Khavinson VK");
+    expect(card.textContent).toContain("2021");
+    expect(card.textContent).toContain("Finding:");
+    expect(card.textContent).toContain("Relevance:");
+    expect(card.textContent).toContain("Limitations:");
     expect(card.textContent).toContain("Read study");
     expect(card.textContent).toContain("Full text / PDF");
+    expect(card.querySelectorAll("svg")).toHaveLength(1);
     expect(card.style.backgroundColor).toBe("rgb(255, 253, 249)");
-    expect(card.style.width).toContain("444px");
     expect(screen.queryByTestId("pepita-consult-line")).toBeNull();
-    expect(screen.queryByTestId("pepita-health-footer")).toBeNull();
 
-    // Expanding cited sources toggle shows the list
-    fireEvent.click(toggleBtn);
-    expect(screen.getByTestId("pepita-sources-list")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("pepita-toggle-sources"));
+    const listed = screen.getAllByTestId("pepita-citation");
+    expect(listed[0].getAttribute("aria-label")).toContain(neurons.title);
   });
 
-  it("dismisses desktop popover via close button, outside click, and Escape without closing parent dialogs", () => {
+  it("omits the full-text link when none is available", () => {
+    render(<PeppyAnswer answer={sampleAnswer} onAsk={() => {}} headingId="test-links" />);
+    fireEvent.click(screen.getAllByTestId(/^inline-citation-link-1-/)[0]);
+    const card = screen.getByTestId(/^inline-citation-card-1-/);
+    expect(card.textContent).toContain("Read study");
+    expect(card.textContent).not.toContain("Full text / PDF");
+  });
+
+  it("dismisses the popover via close button, outside click, and Escape without closing parent dialogs", () => {
     const parentEscHandler = vi.fn();
     window.addEventListener("keydown", parentEscHandler);
-
     try {
       render(
         <div>
@@ -107,44 +130,77 @@ describe("Science-first SUPPORTING RESEARCH inline hyperlinks", () => {
           <PeppyAnswer answer={sampleAnswer} onAsk={() => {}} headingId="test-dismiss" />
         </div>
       );
+      const linkBtn = screen.getAllByTestId(/^inline-citation-link-/)[0];
+      const card = () => screen.queryByTestId(/^inline-citation-card-/);
 
-      const linkBtn = screen.getByTestId("inline-citation-link-1");
-
-      // 1. Dismiss via close button
       fireEvent.click(linkBtn);
-      expect(screen.getByTestId("inline-citation-card-1")).toBeTruthy();
-      const closeButtons = screen.getAllByRole("button", { name: "Close supporting research" });
-      fireEvent.click(closeButtons[0]);
-      expect(screen.queryByTestId("inline-citation-card-1")).toBeNull();
+      expect(card()).toBeTruthy();
+      fireEvent.click(screen.getAllByRole("button", { name: "Close supporting research" })[0]);
+      expect(card()).toBeNull();
+      expect(document.activeElement).toBe(linkBtn);
 
-      // 2. Dismiss via clicking outside
       fireEvent.click(linkBtn);
-      expect(screen.getByTestId("inline-citation-card-1")).toBeTruthy();
+      expect(card()).toBeTruthy();
       fireEvent.mouseDown(screen.getByTestId("outside-area"));
-      expect(screen.queryByTestId("inline-citation-card-1")).toBeNull();
+      expect(card()).toBeNull();
 
-      // 3. Dismiss via Escape without propagating to parent dialog's bubble-phase Escape listener
       fireEvent.click(linkBtn);
-      expect(screen.getByTestId("inline-citation-card-1")).toBeTruthy();
+      expect(card()).toBeTruthy();
       fireEvent.keyDown(window, { key: "Escape" });
-      expect(screen.queryByTestId("inline-citation-card-1")).toBeNull();
+      expect(card()).toBeNull();
       expect(parentEscHandler).not.toHaveBeenCalled();
     } finally {
       window.removeEventListener("keydown", parentEscHandler);
     }
   });
 
-  it("defensively converts legacy [1][2] markers into contextual phrase links with zero visible bracketed numbers", () => {
-    const segs = parseInlineCitations(
-      "Research examines short regulatory peptides in laboratory models [1][2].",
-      [source1, source2]
+  it("reduces legacy grouped citations to the single most relevant study", () => {
+    const legacy = "Researchers found that [[Pinealon limited oxidative stress|1,2,3]] in cell cultures.";
+    const out = cites(legacy, [gene, neurons, oxidative]);
+    expect(out.map(c => c.source.id)).toEqual([oxidative.id]);
+    expect(rendered(legacy, [gene, neurons, oxidative])).toBe(
+      "Researchers found that Pinealon limited oxidative stress in cell cultures. [1]"
     );
-    const renderedText = segs.map(s => (s.type === "text" ? s.text : s.phrase)).join("");
-    expect(renderedText).not.toMatch(/\[\d/);
-    const citSeg = segs.find(s => s.type === "citation");
-    expect(citSeg).toBeTruthy();
-    if (citSeg && citSeg.type === "citation") {
-      expect(citSeg.sources.map(s => s.id)).toEqual(["pmid:34834147", "pmid:33396470"]);
-    }
+    expect(cites("Pinealon limited oxidative stress in cell cultures [1][3].", [gene, neurons, oxidative]).map(c => c.source.id)).toEqual([oxidative.id]);
+  });
+
+  it("splits a grouped citation across the separate statements it supports", () => {
+    const text =
+      "Researchers found EDR reduced age-related changes in neurons. In cell cultures Pinealon limited oxidative stress [1, 2].";
+    const out = cites(text, [neurons, oxidative]);
+    expect(out.map(c => [c.number, c.source.id])).toEqual([
+      [1, neurons.id],
+      [2, oxidative.id],
+    ]);
+  });
+
+  it("drops citations that do not support the statement or are unverified", () => {
+    expect(cites("Pinealon comes in 60 capsules and costs $72 [1].", [gene])).toEqual([]);
+    expect(cites("There are no published human trials of this product [1].", [neurons])).toEqual([]);
+    expect(cites("Pinealon improved memory in people [1].", [oxidative])).toEqual([]);
+    expect(cites("Pinealon limited oxidative stress in cell cultures [4].", [oxidative])).toEqual([]);
+    const fake = { ...oxidative, id: "demo:1", url: "https://example.com/study" };
+    expect(cites("Pinealon limited oxidative stress in cell cultures [1].", [fake])).toEqual([]);
+  });
+
+  it("auto-cites only directly supported statements in answers without markers", () => {
+    const text =
+      "Pinealon is a synthesized brain peptide complex (AC-5). Researchers found Pinealon limited oxidative stress in cell cultures. The body's master clock reads light through the eyes.";
+    const out = cites(text, [gene, oxidative], true);
+    expect(out.map(c => c.source.id)).toEqual([oxidative.id]);
+  });
+
+  it("writes relevance for the specific statement", () => {
+    const a = citationRelevance("EDR reduced age-related changes in neurons.", neurons).relevance;
+    const b = citationRelevance("KED was studied in neurons derived from fibroblasts.", neurons).relevance;
+    expect(a).toContain("EDR");
+    expect(b).toContain("KED");
+    expect(a).not.toBe(b);
+  });
+
+  it("keeps a citation written after the full stop with its own statement", () => {
+    const text = "Pinealon limited oxidative stress in cell cultures. [1] Next sentence.";
+    expect(shortAnswer(text, 1, true)).toBe("Pinealon limited oxidative stress in cell cultures [1].");
+    expect(normalizeCitationText(text, [oxidative])).toBe("Pinealon limited oxidative stress in cell cultures [1]. Next sentence.");
   });
 });

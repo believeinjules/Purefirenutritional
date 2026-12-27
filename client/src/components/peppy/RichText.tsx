@@ -1,5 +1,13 @@
 import { Fragment, type ReactNode } from "react";
 import type { PeppyProduct, PeppySourceCard } from "@shared/peppy/types";
+import {
+  createCitationNumbering,
+  hasCitationMarkers,
+  resolveCitations,
+  stripCitationMarkers,
+  type CitationNumbering,
+  type CitationSegment,
+} from "@shared/peppy/citations";
 import InlineCitation from "./InlineCitation";
 import { ProductMention } from "./ProductPreview";
 
@@ -23,98 +31,20 @@ export function buildMentions(products: readonly PeppyProduct[]): Mentions | nul
   };
 }
 
-export type InlineCitationSegment =
-  | { type: "text"; text: string }
-  | { type: "citation"; phrase: string; sources: PeppySourceCard[] };
+export type InlineCitationSegment = CitationSegment<PeppySourceCard>;
 
-const LEADING_STOP_WORDS = new Set([
-  "a", "an", "the", "of", "in", "on", "to", "for", "with", "and", "or",
-  "that", "by", "as", "from", "is", "are", "was", "were", "how", "which",
-]);
-
-/**
- * Defensive fallback: if an LLM ever emits legacy [1], [1][2], or [1, 2],
- * convert it into [[preceding scientific phrase|1,2]] so numbered superscripts
- * NEVER appear to customers.
- */
-export function normalizeLegacyCitations(text: string): string {
-  if (!/\[\d+(?:\s*,\s*\d+)*\]/.test(text)) return text;
-  let normalized = text.replace(/\]\s*\[(?=\d)/g, ",");
-  normalized = normalized.replace(
-    /([^.!?;:\n\[]+?)\s*\[(\d+(?:\s*,\s*\d+)*)\]/g,
-    (_full, before: string, nums: string) => {
-      const cleanNums = nums.replace(/\s+/g, "");
-      const trimmedBefore = before.replace(/\s+$/, "");
-      if (trimmedBefore.endsWith("]]")) return trimmedBefore;
-      const tokens = trimmedBefore.split(/(\s+)/);
-      const words: { idx: number; val: string }[] = [];
-      for (let i = tokens.length - 1; i >= 0 && words.length < 4; i--) {
-        const tok = tokens[i];
-        if (!tok || /^\s+$/.test(tok)) continue;
-        if (/[,()]$/.test(tok) && words.length > 0) break;
-        words.unshift({ idx: i, val: tok });
-        if (/^[,()]/.test(tok)) break;
-      }
-      while (words.length > 2 && LEADING_STOP_WORDS.has(words[0].val.toLowerCase().replace(/^[^a-z]+/, ""))) {
-        words.shift();
-      }
-      if (words.length === 0) return trimmedBefore;
-      const startIdx = words[0].idx;
-      const prefix = tokens.slice(0, startIdx).join("");
-      const phrase = tokens.slice(startIdx).join("").trim();
-      if (!phrase) return trimmedBefore;
-      return `${prefix}[[${phrase}|${cleanNums}]]`;
-    }
-  );
-  return normalized.replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, "");
+export interface CitationContext {
+  numbering: CitationNumbering;
+  autoCite?: boolean;
 }
 
-/**
- * Parse [[scientific phrase|1]] and [[scientific phrase|1,2]] (plus defensive legacy [1]
- * conversion) into typed text and multi-source citation segments.
- */
+/** Resolves citation markers into single-study, claim-specific citations. */
 export function parseInlineCitations(
   text: string,
-  sources?: readonly PeppySourceCard[]
+  sources?: readonly PeppySourceCard[],
+  context?: CitationContext
 ): InlineCitationSegment[] {
-  const prepared = normalizeLegacyCitations(text);
-  const out: InlineCitationSegment[] = [];
-  const tokenRe = /\[\[([^|\]]+)\|(\d+(?:\s*,\s*\d+)*)\]\]/g;
-  let last = 0;
-
-  for (const m of Array.from(prepared.matchAll(tokenRe))) {
-    const start = m.index ?? 0;
-    if (start > last) {
-      out.push({ type: "text", text: prepared.slice(last, start) });
-    }
-    const phrase = m[1];
-    const indices = m[2]
-      .split(",")
-      .map(n => Number(n.trim()))
-      .filter(n => Number.isInteger(n) && n >= 1);
-    const seen = new Set<string>();
-    const matched: PeppySourceCard[] = [];
-    if (sources && sources.length > 0) {
-      for (const n of indices) {
-        const src = sources[n - 1];
-        if (src && !seen.has(src.id)) {
-          seen.add(src.id);
-          matched.push(src);
-        }
-      }
-    }
-    if (matched.length > 0) {
-      out.push({ type: "citation", phrase, sources: matched });
-    } else {
-      out.push({ type: "text", text: phrase });
-    }
-    last = start + m[0].length;
-  }
-
-  if (last < prepared.length) {
-    out.push({ type: "text", text: prepared.slice(last) });
-  }
-  return out;
+  return resolveCitations(text, sources, context);
 }
 
 function withMentions(text: string, m: Mentions | null, keyPrefix: string): ReactNode {
@@ -138,52 +68,51 @@ function withMentions(text: string, m: Mentions | null, keyPrefix: string): Reac
   return out;
 }
 
-function withCitationsAndMentions(
-  text: string,
-  m: Mentions | null,
-  sources: readonly PeppySourceCard[] | undefined,
-  keyPrefix: string
-): ReactNode {
-  if (!/\[\[|\[\d+/.test(text)) {
-    return withMentions(text, m, keyPrefix);
-  }
-  const segments = parseInlineCitations(text, sources);
-  let linkSeq = 0;
-  return segments.map((seg, idx) => {
-    if (seg.type === "citation") {
-      linkSeq += 1;
-      return (
-        <InlineCitation
-          key={`${keyPrefix}-cit-${idx}`}
-          phrase={seg.phrase}
-          sources={seg.sources}
-          citationKey={String(linkSeq)}
-        />
-      );
-    }
-    return (
-      <Fragment key={`${keyPrefix}-seg-${idx}`}>
-        {withMentions(seg.text, m, `${keyPrefix}-${idx}`)}
-      </Fragment>
-    );
-  });
-}
 
-/** Inline **bold** + contextual editorial scientific hyperlinks — plain text only (no HTML injection). */
-export function inline(
-  text: string,
-  m: Mentions | null = null,
-  sources?: readonly PeppySourceCard[]
-): ReactNode[] {
+function withBold(text: string, m: Mentions | null, keyPrefix: string): ReactNode {
+  if (!text.includes("**")) return withMentions(text, m, keyPrefix);
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
       <strong key={i} className="font-semibold text-gray-900">
-        {withCitationsAndMentions(part.slice(2, -2), m, sources, String(i))}
+        {withMentions(part.slice(2, -2), m, `${keyPrefix}-${i}`)}
       </strong>
     ) : (
-      <Fragment key={i}>{withCitationsAndMentions(part, m, sources, String(i))}</Fragment>
+      <Fragment key={i}>{withMentions(part, m, `${keyPrefix}-${i}`)}</Fragment>
     )
   );
+}
+
+/** Inline **bold** + numbered claim-specific research citations — plain text only (no HTML injection). */
+export function inline(
+  text: string,
+  m: Mentions | null = null,
+  sources?: readonly PeppySourceCard[],
+  context?: CitationContext
+): ReactNode[] {
+  const wantsCitations = !!sources && sources.length > 0 && (hasCitationMarkers(text) || !!context?.autoCite);
+  if (!wantsCitations) {
+    return [<Fragment key="t">{withBold(stripCitationMarkers(text), m, "t")}</Fragment>];
+  }
+  const segments = parseInlineCitations(text, sources, context ?? { numbering: createCitationNumbering() });
+  let boldOpen = false;
+  return segments.map((seg, idx) => {
+    if (seg.type === "citation") {
+      return (
+        <InlineCitation
+          key={`cit-${idx}`}
+          source={seg.source}
+          claim={seg.claim}
+          number={seg.number}
+          citationKey={`${seg.number}-${idx}`}
+        />
+      );
+    }
+    // Keep a bold span intact when a citation lands inside it.
+    let body = boldOpen ? `**${seg.text}` : seg.text;
+    boldOpen = (body.match(/\*\*/g)?.length ?? 0) % 2 === 1;
+    if (boldOpen) body = body.replace(/\s*$/, s => `**${s}`);
+    return <Fragment key={`seg-${idx}`}>{withBold(body, m, String(idx))}</Fragment>;
+  });
 }
 
 export default function RichText({
@@ -198,6 +127,7 @@ export default function RichText({
   citations?: readonly PeppySourceCard[];
 }) {
   const mentions = buildMentions(products);
+  const context: CitationContext = { numbering: createCitationNumbering() };
   const blocks = text.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
   return (
     <div className={`space-y-2 ${className}`}>
@@ -207,7 +137,7 @@ export default function RichText({
           return (
             <ul key={bi} className="list-disc space-y-1 pl-5 marker:text-orange-400">
               {lines.map((l, li) => (
-                <li key={li}>{inline(l.replace(/^[-•*]\s+/, ""), mentions, citations)}</li>
+                <li key={li}>{inline(l.replace(/^[-•*]\s+/, ""), mentions, citations, context)}</li>
               ))}
             </ul>
           );
@@ -216,7 +146,7 @@ export default function RichText({
           return (
             <ol key={bi} className="list-decimal space-y-1 pl-5">
               {lines.map((l, li) => (
-                <li key={li}>{inline(l.replace(/^\d+\.\s+/, ""), mentions, citations)}</li>
+                <li key={li}>{inline(l.replace(/^\d+\.\s+/, ""), mentions, citations, context)}</li>
               ))}
             </ol>
           );
@@ -226,7 +156,7 @@ export default function RichText({
             {lines.map((l, li) => (
               <Fragment key={li}>
                 {li > 0 && <br />}
-                {inline(l, mentions, citations)}
+                {inline(l, mentions, citations, context)}
               </Fragment>
             ))}
           </div>
