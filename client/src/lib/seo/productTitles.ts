@@ -57,7 +57,6 @@ export const SEO_TITLE_FOCUS: Record<string, string> = {
   revifort: "Mushroom Complex",
   renefort: "Kidney Support Complex",
   retisil: "Lutein Eye Formula",
-  rinolax: "Sinus & Throat Support",
   felicita: "Mood Support Complex",
   "zinsil-t": "Zinc, Glycine & B6",
   ensil: "CoQ10 Cellular Energy",

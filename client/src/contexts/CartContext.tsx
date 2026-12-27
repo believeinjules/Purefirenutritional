@@ -10,6 +10,7 @@ import { Product } from "@/data/products";
 import { getCartLineUnitUSD } from "@shared/product-prices";
 import { bottlesInBundle, parseCartBundle, type CartBundleKind } from "@shared/bundle-pricing";
 import { fetchProducts } from "@/lib/productsStorage";
+import { isHiddenProduct } from "@shared/hidden-products";
 import { notifyAddedToCart } from "@/lib/dailyFire";
 
 /** Storefront pack ("2x60" | "3x60") or Prime cycle bundle (2 | 3). Absent = single bottle. */
@@ -84,7 +85,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
           const parsed = JSON.parse(saved);
           setItems(
             Array.isArray(parsed)
-              ? parsed.map((i: CartItem) => {
+              ? parsed
+                  // Products temporarily taken off the site (shared/hidden-products.ts) drop out of saved carts.
+                  .filter((i: CartItem) => !isHiddenProduct({ id: i?.product?.id }))
+                  .map((i: CartItem) => {
                   const bundle = normalizeBundle(i?.bundle);
                   const { bundle: _drop, ...rest } = i ?? ({} as CartItem);
                   return bundle ? { ...rest, bundle } : rest;
@@ -144,6 +148,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addToCart = useCallback(
     (product: Product, quantity: number = 1, size: "20" | "60" = "20", bundle?: CartBundle) => {
+      if (isHiddenProduct(product)) return;
       const b = normalizeBundle(bundle);
       setItems((currentItems) => {
         const existingItem = currentItems.find((i) => sameLine(i, product.id, size, b ?? null));

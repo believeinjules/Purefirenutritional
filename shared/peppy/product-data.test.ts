@@ -81,7 +81,7 @@ describe("product data layer (single JSON file)", () => {
   });
   it("the products RD couldn't verify say so", () => {
     // Serum No5 now has manufacturer use recommendations; the retired No7 had none.
-    for (const id of ["reviform-cocktail", "rinolax"])
+    for (const id of ["reviform-cocktail"])
       expect(dosingAnswer(id, id).verified, id).toBe(false);
   });
 });
@@ -129,8 +129,8 @@ describe("no invented doses", () => {
     expect(r.summary).toMatch(/manufacturer guidance, not results from clinical trials/);
   });
   it("points to the package directions, without internal verification wording, and gives no numbers when none are listed", () => {
-    const r = ask("How should I take Rinolax?");
-    expect(r.summary).toMatch(/^Follow the directions on your Rinolax package\./);
+    const r = ask("How should I take Reviform Cocktail?");
+    expect(r.summary).toMatch(/^Follow the directions on your Reviform Cocktail package\./);
     expect(r.summary).not.toMatch(/verified|unverified|doctor/i);
     expect(nums(r.summary)).toEqual([]);
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getProductById } from "./products";
+import { allProducts, getProductById } from "./products";
 import { responsiveImage } from "@/lib/responsiveImage";
 import { render } from "../entry-server";
 import { productHead, productImageUrls, productJsonLd } from "@/lib/seo";
@@ -80,8 +80,10 @@ describe("verified product photo mapping", () => {
   });
 
   it("leaves Rinolax and Felicita image mapping unchanged", () => {
-    expect(getProductById("rinolax")!.image).toBe("/products/Alvenorm.jpg");
-    expect(getProductById("rinolax")!.priceUSD).toBe(72);
+    // Rinolax is temporarily hidden (shared/hidden-products.ts), so read it from the full catalog.
+    const rinolax = allProducts.find((p) => p.id === "rinolax")!;
+    expect(rinolax.image).toBe("/products/Alvenorm.jpg");
+    expect(rinolax.priceUSD).toBe(72);
     expect(getProductById("felicita")!.image).toBe("/products/felicita.jpg");
     expect(getProductById("alvenorm-forte")!.image).toBe("/products/Alvenorm.jpg");
   });

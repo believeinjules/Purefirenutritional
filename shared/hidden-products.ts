@@ -18,6 +18,8 @@ export const HIDDEN_PRODUCT_IDS: ReadonlySet<string> = new Set([
   // Replaced by Revilab Evolution Anti-A.G.E. Serum №5 (revilab-anti-age-serum-5); old URL 301s to the new one.
   "anti-wrinkle-serum-7",
   "indosine",
+  // Temporarily off the site (Julia, 2026-12-27): take Rinolax off for now. Remove this line to restore.
+  "rinolax",
 ]);
 
 export function isHiddenProduct(p: { id?: unknown; hidden?: unknown; active?: unknown } | null | undefined): boolean {
