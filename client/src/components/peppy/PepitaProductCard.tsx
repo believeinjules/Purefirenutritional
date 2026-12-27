@@ -179,7 +179,7 @@ export default function PepitaProductCard({
             <PreorderBadge productId={p.id} fulfillment={p.fulfillment} />
             {variant === "card" && priceTag}
           </span>
-          <span className={`block text-xs leading-snug text-gray-600 ${variant === "row" ? "line-clamp-2" : "truncate"}`} data-testid="pepita-card-why">
+          <span className="block text-xs leading-snug text-gray-600 line-clamp-2" data-testid="pepita-card-why">
             {firstSentence(why, 160)}
           </span>
         </span>

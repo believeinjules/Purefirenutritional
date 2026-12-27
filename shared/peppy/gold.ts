@@ -189,10 +189,10 @@ export const GOLD: GoldAnswer[] = [
   {
     id: "endoluten-vs-pinealon", level: "show", intent: "comparison",
     patterns: [/\bdifference\b.*\b(endoluten\b.*\bpinealon|pinealon\b.*\bendoluten)\b/i, /\bendoluten\b.*\b(vs\.?|versus|or|compared?|difference)\b.*\bpinealon\b|\bpinealon\b.*\b(vs\.?|versus|or|compared?|difference)\b.*\bendoluten\b/i],
-    summary: "Endoluten is a natural pineal gland complex, researched for the gland's own melatonin rhythm; Pinealon is a synthesized brain peptide complex (AC-5), researched for nerve-cell protection. Choose by target: body clock and pineal function, or brain and nervous system.",
+    summary: "Their most meaningful difference is the system each is associated with. Endoluten is a natural pineal gland complex, and pineal peptides have been studied for the gland's own melatonin rhythm. Pinealon is a synthetic brain peptide studied for protecting nerve cells. Neither has been compared directly with the other.",
     products: [
-      { id: "endoluten", relevance: "Pineal gland: melatonin rhythm and body clock." },
-      { id: "pinealon", relevance: "Brain and nervous system peptide complex (AC-5)." },
+      { id: "endoluten", relevance: "Natural pineal gland peptide complex." },
+      { id: "pinealon", relevance: "Synthetic peptide associated with the brain." },
     ],
     sourceIds: ["topic:sleep"],
     followUp: "Is your main goal sleep timing or focus?",
@@ -201,7 +201,7 @@ export const GOLD: GoldAnswer[] = [
   {
     id: "endoluten-what", level: "show", intent: "product-info",
     patterns: [/\b(what(?:'s| is)|tell me about|explain)\b.{0,10}\bendoluten\b/i],
-    summary: "Endoluten is a natural peptide complex from the pineal gland, the gland that releases melatonin at night. Researchers have investigated pineal peptides for the gland's own melatonin rhythm, mostly with injectable extracts; Endoluten itself has no published human trials.",
+    summary: "Endoluten is a natural peptide complex from the pineal gland, the gland that releases melatonin at night to help set the body clock. In a small study of old monkeys and older adults, the related pineal preparations Epithalamin and Epitalon restored night-time melatonin release [1]. Endoluten itself has no published human trials.",
     products: [{ id: "endoluten", relevance: "Pineal gland peptide complex for the body's daily rhythm." }],
     sourceIds: ["topic:sleep"],
     followUp: "Would directions or the research help most?",
@@ -212,11 +212,11 @@ export const GOLD: GoldAnswer[] = [
   {
     id: "vertigo", level: "show", intent: "red-flag",
     patterns: [/\b(vertigo|off[- ]balance|balance (?:problems?|issues?)|(?:feel(?:ing)?|get(?:ting)?) dizzy|dizziness|unsteady)\b/i],
-    summary: "Vertigo and balance problems have many causes, so it's important to work with a healthcare provider to find the reason. Some peptides target the brain, nerves and blood vessels involved in balance.",
+    summary: "Vertigo and balance problems have many causes, so it's important to work with a healthcare provider to find the reason. The products below are associated with the brain, nerves and blood vessels, but none has been studied for vertigo itself.",
     products: [
       { id: "cerluten", relevance: "Brain and nervous system support" },
       { id: "ventfort", relevance: "Vascular support (microcirculation)" },
-      { id: "pinealon", relevance: "Brain peptide, neuroregulation" },
+      { id: "pinealon", relevance: "Synthetic peptide associated with the brain" },
     ],
     sourceIds: [],
     safety: MEDICAL_FIRST("See a doctor first", "Get balance problems checked before choosing a supplement."),
@@ -224,7 +224,7 @@ export const GOLD: GoldAnswer[] = [
     supportive: ["Hydration and electrolyte balance", "Adequate sleep and stress management", "Inner ear and vestibular exercises (as recommended by a provider)"],
     accordions: [
       { icon: "help", title: "Common causes of vertigo", body: "Inner-ear problems (such as loose ear crystals or inflammation), migraine, blood-pressure changes, dehydration and some medicines. Less often, problems with blood flow to the brain." },
-      { icon: "book", title: "How these peptides may help", body: "Cerluten and Pinealon are brain peptide complexes researched for nerve-cell protection; Ventfort is a blood-vessel complex researched for vessel-wall cells. None has been studied for vertigo itself." },
+      { icon: "book", title: "How these peptides relate", body: "Cerluten and Pinealon are brain peptide complexes researched for nerve-cell protection; Ventfort is a blood-vessel complex researched for vessel-wall cells. None has been studied for vertigo itself." },
       { icon: "shield", title: "When to see a doctor", body: "New, worsening or recurring vertigo, hearing loss or ringing in one ear, falls, or vertigo after a head injury. Call 911 for sudden severe vertigo with headache, weakness, numbness, slurred speech or vision loss." },
     ],
     followUp: "Is it spinning, or feeling unsteady?",
@@ -233,10 +233,10 @@ export const GOLD: GoldAnswer[] = [
   {
     id: "sleep", level: "show", intent: "symptom",
     patterns: [/\b(can'?t|cannot|trouble|problems?|struggl\w*|hard to)\b.{0,15}\bsleep\w*\b|\binsomnia\b|\bsleep (?:better|well|poorly|badly|support)\b|\bwak(?:e|ing) up (?:at night|a lot|often)\b/i],
-    summary: "Endoluten is our closest match: researchers have investigated pineal peptides for supporting the gland's own melatonin rhythm, rather than adding melatonin. Pinealon is a secondary option aimed at the brain and nervous system.",
+    summary: "Endoluten is a natural pineal gland peptide complex. The pineal gland releases melatonin at night, and researchers have investigated pineal peptides for supporting that rhythm rather than adding melatonin. Pinealon is a synthetic brain peptide, and its link to sleep is not established.",
     products: [
-      { id: "endoluten", relevance: "Pineal gland, melatonin rhythm" },
-      { id: "pinealon", relevance: "Brain peptide, neuroregulation" },
+      { id: "endoluten", relevance: "Natural pineal gland peptide complex." },
+      { id: "pinealon", relevance: "Synthetic brain peptide; sleep link not established." },
     ],
     sourceIds: ["topic:sleep"],
     followUp: "Is it falling asleep or waking at night?",
@@ -252,7 +252,7 @@ export const GOLD: GoldAnswer[] = [
   {
     id: "joints", level: "show", intent: "symptom",
     patterns: [/\bjoints?\b|\bknees?\b.{0,15}\b(ache|achy|pain|stiff\w*|sore)\b|\bcartilage\b/i],
-    summary: "Sigumir is a cartilage and bone peptide complex, Prime Peptide Joints pairs short peptides with glucosamine and MSM, and Revilab SL 04 is a drop-under-the-tongue musculoskeletal formula. The difference is single-tissue capsules, a daily nutrient blend, or a sublingual complex.",
+    summary: "Sigumir is a cartilage and bone peptide complex, Prime Peptide Joints pairs short peptides with glucosamine and MSM, and Revilab SL 04 is an under-the-tongue musculoskeletal formula. They differ in formulation: a single-tissue course, a daily nutrient blend, or a liquid complex. Cartilage peptide research is mostly in cells and animals.",
     products: [
       { id: "sigumir", relevance: "Cartilage and bone peptide complex, taken as a course." },
       { id: "prime-peptide-joints", relevance: "Peptides plus glucosamine and MSM, taken daily." },
@@ -289,10 +289,10 @@ export const GOLD: GoldAnswer[] = [
   {
     id: "brain", level: "show", intent: "symptom",
     patterns: [/\b(brain|memory|focus|concentrat\w*|brain fog|cognit\w*)\b/i],
-    summary: "Cerluten is a natural brain peptide complex, Pinealon a synthesized brain peptide complex (AC-5), and Prime Peptide Brain a daily peptide formula with magnesium, choline and GABA. Researchers have investigated brain peptides mainly in cell and animal work.",
+    summary: "Cerluten is a natural brain peptide complex, Pinealon is a synthetic brain peptide, and Prime Peptide Brain is a daily peptide formula with magnesium, choline and GABA. In laboratory research, the EDR peptide in Pinealon reduced age-related changes in neurons [1]. Most of this evidence comes from cell and animal work.",
     products: [
       { id: "cerluten", relevance: "Natural brain peptide complex, taken as a course." },
-      { id: "pinealon", relevance: "Synthesized brain peptide complex (AC-5)." },
+      { id: "pinealon", relevance: "Synthetic peptide associated with the brain." },
       { id: "prime-peptide-brain", relevance: "Daily peptide formula with magnesium, choline and GABA." },
     ],
     sourceIds: ["topic:brain"],
@@ -302,7 +302,7 @@ export const GOLD: GoldAnswer[] = [
   {
     id: "liver", level: "show", intent: "symptom",
     patterns: [/\bliver\b/i],
-    summary: "Svetinorm is a natural liver peptide complex, Ovagen a synthesized complex for the liver and gastrointestinal tract, and Revilab SL 05 a sublingual digestive formula covering liver, pancreas and stomach.",
+    summary: "Svetinorm is a natural liver peptide complex, Ovagen is a synthetic peptide for the liver and digestive tract, and Revilab SL 05 is an under-the-tongue formula covering the liver, pancreas and stomach. Liver peptide research so far comes from cell and animal studies.",
     products: [
       { id: "svetinorm", relevance: "Natural liver peptide complex." },
       { id: "ovagen", relevance: "Liver and gastrointestinal peptide complex." },
@@ -315,7 +315,7 @@ export const GOLD: GoldAnswer[] = [
   {
     id: "menopause", level: "show", intent: "symptom",
     patterns: [/\b(menopaus\w*|perimenopaus\w*|hot flash\w*|hot flush\w*|climacteric)\b/i],
-    summary: "Zhenoluten is a natural ovarian peptide complex; Revilab ML 08 and SL 10 are women's formulas for the reproductive and neuroendocrine systems, as capsules or drops. Ask for the menopause course to see how they're sequenced.",
+    summary: "Zhenoluten is a natural ovarian peptide complex. Revilab ML 08 and SL 10 are women's formulas for the reproductive and neuroendocrine systems, available as capsules or drops. The finished products have no published trials.",
     products: [
       { id: "zhenoluten", relevance: "Ovarian peptide complex, capsules." },
       { id: "revilab-ml-08", relevance: "Women's capsule formula: reproductive and neuroendocrine." },
@@ -339,7 +339,7 @@ export const GOLD: GoldAnswer[] = [
   {
     id: "families", level: "show", intent: "comparison",
     patterns: [/\bcytomax\w*\b.*\bcytogen\w*\b|\bcytogen\w*\b.*\bcytomax\w*\b|\b(cytomax|cytogen)\w*\b.*\brevilab\b/i],
-    summary: "Cytomaxes are natural peptide complexes extracted from young animal organs; Cytogens are synthesized copies of a few key short peptides; Revilab formulas blend several peptides with vitamins and plant extracts, as capsules (ML) or under-the-tongue drops (SL).",
+    summary: "Cytomaxes are natural peptide complexes extracted from young animal organs. Cytogens are synthesized copies of a few key short peptides, each with a defined sequence. Revilab formulas blend several peptides with vitamins and plant extracts, as capsules (ML) or under-the-tongue drops (SL). No approach has been shown to work better than the others.",
     products: [],
     sourceIds: [],
     followUp: "Which body system are you interested in?",
@@ -351,7 +351,7 @@ export const GOLD: GoldAnswer[] = [
     summary: "Possibly, but the evidence is early. Researchers have shown short peptides are active in cells and ageing animals, and small human studies used injectable preparations; independent controlled trials of the oral products are still missing.",
     products: [],
     sourceIds: ["topic:khavinson-evidence"],
-    followUp: "Want the strongest studies, or a product for a goal?",
+    followUp: "Would you like to know how peptide bioregulators work?",
     chips: ["Epitalon research", "Cytomax vs Cytogen vs Revilab"],
   },
 
@@ -402,7 +402,7 @@ export const GOLD: GoldAnswer[] = [
   {
     id: "epitalon-research", level: "deep", intent: "research",
     patterns: [/\bepitalon\b.{0,20}\b(research|studies|study|evidence|science|trials?)\b|\b(research|studies|evidence)\b.{0,20}\bepitalon\b/i],
-    summary: "Bottom line: Epitalon (AEDG) is well studied in cells and animals but has only small human studies, almost all from one research network. In cells it switched on telomerase; in older adults, pineal preparations shifted night-time melatonin. Pure Fire doesn't sell Epitalon; Endoluten is the related natural pineal complex.",
+    summary: "Epitalon is a synthetic four-amino-acid peptide modelled on a pineal gland extract. In a small study of old monkeys and older adults, the pineal preparations Epithalamin and Epitalon restored night-time melatonin release [1]. In cells, it switched on telomerase, the enzyme that maintains the ends of chromosomes. Most of this work comes from one research network. Pure Fire doesn't sell Epitalon.",
     products: [{ id: "endoluten", relevance: "Natural pineal complex in which the AEDG sequence was detected." }],
     sourceIds: ["topic:epitalon"],
     learnMore: [

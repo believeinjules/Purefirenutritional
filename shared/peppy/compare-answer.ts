@@ -11,6 +11,7 @@ import {
   buildCompareFollowUps,
   buildCompareRecord,
   buildPepitasTake,
+  compareCardLine,
   compareCitationSources,
   compareResearchClaims,
   extractComparePriority,
@@ -62,10 +63,7 @@ export function buildCompareSuggestions(
   const recById = new Map(records.map(r => [r.id, r]));
   return products.map(product => {
     const rec = recById.get(product.id);
-    const codes = rec?.ingredients.map(i => i.code).filter(Boolean).join(", ");
-    const why = rec
-      ? `${rec.family}: ${rec.formulaType}${codes ? ` (${codes})` : ""} — ${rec.biologicalAssociation}.`
-      : product.summary;
+    const why = rec ? compareCardLine(rec) : product.summary;
     const evidenceNote =
       rec?.evidence.exactOralFormulation ||
       "Most available research examines the associated peptide rather than this exact oral formulation.";
@@ -124,11 +122,11 @@ export function composeCompareAnswer(
         .join("; ") +
       ". These formulations differ in composition, and direct comparative research is limited.";
   } else if (/formula|type|family|cytomax|cytogen/.test(q) || (/revilab/.test(q) && !/choose|pick|why|instead|prefer/.test(q))) {
-    summary =
-      records
-        .map(r => `**${r.name}** is a ${r.family} (${r.formulaType.toLowerCase()})`)
-        .join("; ") +
-      ". These formulations differ in composition, and direct comparative research is limited.";
+    const kinds = records.map(r => `**${r.name}** is a ${r.family} (${r.formulaType.toLowerCase()})`).join("; ");
+    const explained = /cytomax|cytogen/.test(q)
+      ? "A Cytomax is a natural complex of peptides extracted from young animal tissue, while a Cytogen is a synthesized copy of one short peptide. "
+      : "";
+    summary = `${explained}${kinds}. These formulations differ in composition, and direct comparative research is limited.`;
   } else if (/research|evidence|study|studies|trial|clinical/.test(q)) {
     const claims: string[] = [];
     for (const r of records) {
@@ -138,7 +136,7 @@ export function composeCompareAnswer(
       if (claim && claims.length < 2) claims.push(claim);
     }
     summary =
-      `Research overview for ${namesList}: published work on related short peptides is primarily preclinical and review-based. ` +
+      `The research behind ${namesList} comes mainly from laboratory studies and reviews of related short peptides. ` +
       (claims.length ? `${claims.join(" ")} ` : "") +
       `Most available research examines the associated peptide rather than these exact oral formulations.`;
   } else if (/overlap|same|duplicate|combin|stack/.test(q)) {
@@ -165,7 +163,7 @@ export function composeCompareAnswer(
       ". Per-day cost is shown only where verified label directions and capsule count support a transparent calculation.";
   } else if (/unknown|gap|missing|unverified|caveat|limit/.test(q)) {
     summary =
-      `Key unknowns across ${namesList}: direct head-to-head human trials comparing these finished oral products do not exist, oral bioavailability in humans is not established, and different peptide code families (A, AC, AA) cannot be assumed equivalent.`;
+      `No human trial has compared ${namesList} directly, and how much of each is absorbed when taken by mouth has not been established. Peptides from different code families (A, AC, AA) also can't be assumed to be the same.`;
   } else {
     const priority = extractComparePriority(message);
     const wantsResearch = research.length > 0 && /research|stud|evidence|human|clinical|mechanis/i.test(q);

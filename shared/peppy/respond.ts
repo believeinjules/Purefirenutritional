@@ -6,6 +6,7 @@
 import { ensureProductNotes } from "./product-notes.js";
 import { withoutHiddenProducts } from "../hidden-products.js";
 import {
+  acceptedScienceOffer,
   analyze,
   composeFallback,
   pickSources,
@@ -27,6 +28,7 @@ import { productAlternatives, productFamily, productResearch, productWhyFromCata
 import { sanitizeCompareIds } from "../compare.js";
 import { composeCompareAnswer, mentionsAllComparedProducts } from "./compare-answer.js";
 import { questionDepth, type AnswerDepth } from "./disclosure.js";
+import { cardRelevance, meaningfulScience, productIntentFor, readerLevel } from "./communication.js";
 
 /** Only short plain strings in known slots (the profile comes from the browser). */
 export function sanitizeProfile(p: unknown): PeppyProfile | undefined {
@@ -121,8 +123,15 @@ export function llmCandidates(
   if (topic && topic.productPolicy !== "never") {
     for (const tp of fairOrder(topic.products)) {
       const product = catalog.get(tp.id);
-      if (product) add({ product, why: tp.why, evidenceNote: tp.evidenceNote, tissue: tp.tissue, family: tp.family });
+      if (product) add({ product, why: cardRelevance(tp.why), evidenceNote: tp.evidenceNote, tissue: tp.tissue, family: tp.family });
     }
+  }
+  // A second subject in the same question can bring its own related product.
+  const second = analysis.topics[1];
+  if (second && second.productPolicy !== "never" && analysis.mentioned.length === 0) {
+    const tp = fairOrder(second.products).find(p => catalog.get(p.id)?.inStock);
+    const product = tp && catalog.get(tp.id);
+    if (tp && product) add({ product, why: cardRelevance(tp.why), evidenceNote: tp.evidenceNote, tissue: tp.tissue, family: tp.family });
   }
   for (const product of analysis.mentioned) {
     add({
@@ -215,8 +224,9 @@ async function answerPeppyUnfiltered(
   ];
   const sources = pickSources(Array.from(new Set(ids)), live, 8);
   const candidates = compareDraft ? draft.products : llmCandidates(analysis, deps.catalog, draft);
+  const offered = compareDraft ? null : acceptedScienceOffer(analysis);
   const ctx = buildLlmContext({
-    analysis,
+    analysis: offered ? { ...analysis, message: offered } : analysis,
     sources,
     candidates,
     draft,
@@ -263,9 +273,16 @@ export async function answerPeppy(
 ): Promise<Awaited<ReturnType<typeof answerPeppyUnfiltered>>> {
   const result = await answerPeppyUnfiltered(...args);
   // Multi-turn related-question note (after the LLM rewrite, so every mode keeps it).
-  const response = applyRelatedTopics(result.response, result.analysis, args[1].catalog);
+  const response = ensureProductNotes(applyRelatedTopics(result.response, result.analysis, args[1].catalog));
   const depth = answerDepth(response, result.analysis);
-  return { ...result, response: withoutHiddenProducts({ ...response, depth }) };
+  const productIntent =
+    response.productIntent ??
+    (response.topics.includes("compare") || response.dosingFacts || response.layout === "dosing" || response.layout === "protocol" || response.safety?.level === "caution" || result.analysis.shippingQuestion
+      ? "discovery"
+      : productIntentFor(result.analysis.message, result.analysis.history, result.analysis.continuation));
+  const science = response.layout ? response.learnMore : meaningfulScience(response.learnMore, response.summary);
+  const learnMore = science?.length ? science : undefined;
+  return { ...result, response: withoutHiddenProducts({ ...response, learnMore, depth, productIntent }) };
 }
 
 /** Safety, dosing, urgent and store-policy answers are shown in full; others follow the question's depth. */
@@ -286,9 +303,11 @@ function answerDepth(response: PeppyResponse, analysis: Analysis): AnswerDepth {
   )
     return "complete";
   if (response.level === "deep") return "detailed";
-  return questionDepth(analysis.message, {
+  const depth = questionDepth(analysis.message, {
     products: analysis.mentioned.length,
     intent: analysis.intent,
     comparing: response.topics.includes("compare"),
   });
+  // A reader who shows scientific familiarity gets room for a fuller explanation.
+  return depth === "simple" && readerLevel(analysis.message, analysis.history) === "advanced" ? "standard" : depth;
 }

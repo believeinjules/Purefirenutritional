@@ -1010,6 +1010,59 @@ function takeResearchSentences(records: readonly CompareProductRecord[], max: nu
   return picked.join(" ");
 }
 
+/** What a product contains, in plain words for Pepita's Take. */
+function contentsOf(r: CompareProductRecord): string {
+  if (r.id === "cerluten") return "naturally derived brain peptides";
+  if (r.id === "pinealon") return "a defined synthetic tripeptide";
+  const seq = r.ingredients.find(i => i.sequence)?.sequence;
+  const tissue = r.ingredients[0]?.raw.replace(/\s*peptide complex.*$/i, "").trim().toLowerCase();
+  const named = tissue && tissue.length < 28 && !/\d/.test(tissue) ? tissue : "";
+  if (isNatural(r)) return named ? `naturally derived ${named} peptides` : "a naturally derived tissue peptide complex";
+  if (isSynthetic(r)) {
+    const kind = seq?.length === 3 ? "tripeptide" : seq?.length === 2 ? "dipeptide" : seq?.length === 4 ? "tetrapeptide" : "short peptide";
+    return `a defined synthetic ${kind}`;
+  }
+  return describeFormulationClearly(r);
+}
+
+/** The peptide tissues combined in a Revilab formula, e.g. "brain, retinal and vascular". */
+function blendTissues(r: CompareProductRecord): string | null {
+  const tissues = r.ingredients
+    .filter(i => i.codeFamily === "AA")
+    .map(i => i.raw.replace(/\s*peptide complex.*$/i, "").trim().toLowerCase())
+    .map(t =>
+      t
+        .replace(/^epiphysis$|^pineal gland$/, "pineal")
+        .replace(/^retina$/, "retinal")
+        .replace(/^vascular wall$/, "vascular")
+        .replace(/^t-link immune$/, "T-cell")
+        .replace(/^b-link immune$|^b-cell immune$/, "B-cell")
+        .replace(/^testes$/, "testicular")
+        .replace(/^(?:cardiac|heart) muscle$/, "heart muscle")
+        .replace(/^bronchi$/, "bronchial")
+        .replace(/^lungs and stomach wall$/, "lung and stomach-wall")
+    )
+    .filter(t => t && t.length < 26 && !/\d/.test(t));
+  if (tissues.length < 2) return null;
+  return `${tissues.slice(0, -1).join(", ")} and ${tissues[tissues.length - 1]}`;
+}
+
+function blendDescription(r: CompareProductRecord): string {
+  const tissues = blendTissues(r);
+  if (!tissues) return `${r.name} is ${describeFormulationClearly(r)}.`;
+  if (/sublingual/i.test(r.shortFormulaType)) return `${r.name} takes a broader approach, combining ${tissues} peptide complexes in an under-the-tongue liquid.`;
+  return `${r.name} takes a broader approach, combining ${tissues} peptide complexes with additional nutrients.`;
+}
+
+/** Short relevance line for a compared product's card. */
+export function compareCardLine(r: CompareProductRecord): string {
+  const kind = isNatural(r) ? "Natural peptide complex" : isSynthetic(r) ? "Synthetic short peptide" : r.shortFormulaType;
+  return `${kind} associated with ${focusOf(r)}.`;
+}
+
+const containsLine = (r: CompareProductRecord) =>
+  isNatural(r) || isSynthetic(r) ? `${r.name} contains ${contentsOf(r)}` : `${r.name} is ${describeFormulationClearly(r)}`;
+
 /**
  * Pepita's Take: the most meaningful differences in two to four sentences.
  * The comparison table carries the details, so the narrative doesn't repeat them.
@@ -1045,15 +1098,15 @@ export function buildPepitasTake(
     const others = names(records.filter(r => r.id !== target.id));
     if (!syntheticRec)
       return `None of these is a defined synthetic short peptide. ${target.name} is the most focused option here, as ${describeFormulationClearly(target)}, compared with ${others}.`;
-    return `For compositional specificity, I'd lean toward ${target.name}. It is ${describeFormulationClearly(target)}, so its peptide sequence is precisely identified, unlike the broader formulation of ${others}. Neither approach has been established as clinically superior.`;
+    return `${target.name} has the greatest compositional specificity here. It is ${describeFormulationClearly(target)}, so its peptide sequence is precisely identified, unlike the broader formulation of ${others}. Neither approach has been established as clinically superior.`;
   }
 
   if (priority === "research") {
     const cited = context?.includeInlineLinks ? takeResearchSentences(records, 2, true) : "";
     if (cited) {
-      return `Most of the research behind ${names(records)} looks at individual peptides rather than the finished products. ${cited} Laboratory findings on gene expression and cellular signaling don't yet establish clinical benefits in people.`;
+      return `Most of the research behind ${names(records)} looks at individual peptides rather than the finished products. ${cited} These laboratory findings don't yet establish benefits in people.`;
     }
-    return `Most of the research behind ${names(records)} looks at individual peptides rather than the finished products. Experimental work explores how short peptides interact with gene expression, chromatin and cellular signaling, while tissue-extract research examines organ-specific pathways. Direct human evidence for these finished formulations is limited.`;
+    return `Most of the research behind ${names(records)} looks at individual peptides rather than the finished products. Laboratory work explores how short peptides may influence gene expression, the process cells use to decide which proteins to make. Direct human evidence for these finished formulations is limited.`;
   }
 
   if (priority === "value" || priority === "budget") {
@@ -1061,7 +1114,7 @@ export function buildPepitasTake(
     const multiPart = multiRec && focusedRecs.length > 0
       ? `${multiRec.name} combines several peptides with added nutrients, but more ingredients does not automatically make it a better fit.`
       : "A higher package price does not automatically translate to greater biological relevance.";
-    return `When comparing value, start with the focused options (${simpler}) and weigh cost per serving alongside the verified label schedule. ${multiPart}`;
+    return `To compare value, look at cost per serving alongside the verified label schedule, starting with ${simpler}. ${multiPart}`;
   }
 
   if (priority === "stacking") {
@@ -1076,10 +1129,10 @@ export function buildPepitasTake(
   if (priority === "recommendation") {
     const interest = context?.wellnessInterest ? ` around ${context.wellnessInterest}` : "";
     const lead = syntheticRec && naturalRec
-      ? `Choose ${naturalRec.name} if you prefer a natural tissue complex, or ${syntheticRec.name} if you prefer a defined synthetic peptide.`
-      : `I'd start with whichever formulation best matches your goals${interest}.`;
-    const extra = multiRec && focusedRecs.length ? ` Consider ${multiRec.name} if you want added nutrients in the same product.` : "";
-    return `To narrow the best fit${interest}, start with the kind of formulation you want and any personal ingredient or medical considerations. ${lead}${extra}`;
+      ? `${naturalRec.name} is a natural tissue complex, while ${syntheticRec.name} is a defined synthetic peptide.`
+      : `${containsLine(records[0])}, while ${containsLine(records[1])}.`;
+    const extra = multiRec && focusedRecs.length ? ` ${multiRec.name} adds nutrients in the same product.` : "";
+    return `Without knowing more about what you're looking for${interest}, the useful distinction is how they're formulated. ${lead}${extra} None has been shown to work better than the others.`;
   }
 
   if (priority === "natural" && naturalRec) {
@@ -1087,12 +1140,12 @@ export function buildPepitasTake(
     const otherPart = others.every(isSynthetic)
       ? `whereas ${names(others)} ${others.length > 1 ? "are" : "is"} synthesized`
       : `whereas ${names(others)} ${others.length > 1 ? "use" : "uses"} a different kind of formulation`;
-    return `Given your interest in natural peptide complexes, ${naturalRec.name} is the most relevant option here. It is ${describeFormulationClearly(naturalRec)}, ${otherPart}. Neither origin has been established as clinically superior.`;
+    return `Of these, ${naturalRec.name} is the naturally derived option. It is ${describeFormulationClearly(naturalRec)}, ${otherPart}. Neither origin has been established as clinically superior.`;
   }
 
   if (priority === "multi-component" && multiRec) {
-    const others = names(focusedRecs, " or ");
-    return `If you're looking for a multi-component formula, ${multiRec.name} is the most relevant option here. It is ${describeFormulationClearly(multiRec)}${others ? `, whereas ${others} ${focusedRecs.length > 1 ? "keep" : "keeps"} to a narrower formulation` : ""}. Choose it for convenience and broader nutritional scope rather than assumed clinical superiority.`;
+    const others = names(focusedRecs);
+    return `${multiRec.name} is the multi-component formula here. It is ${describeFormulationClearly(multiRec)}${others ? `, whereas ${others} ${focusedRecs.length > 1 ? "keep" : "keeps"} to a narrower formulation` : ""}. A broader formula offers convenience rather than proven clinical superiority.`;
   }
 
   if (records.length === 2) {
@@ -1101,31 +1154,32 @@ export function buildPepitasTake(
       const single = isBlend(a) ? b : a;
       const combo = isBlend(a) ? a : b;
       if (!single.biologicalSystems.some(s => combo.biologicalSystems.includes(s)))
-        return `${single.name} is ${describeWithFocus(single)}, while ${combo.name} is ${describeWithFocus(combo)}. Choose ${single.name} for a focused formulation, or ${combo.name} if you prefer a broader combination.`;
-      return `${single.name} is ${describeFormulationClearly(single)}, while ${combo.name} is ${describeFormulationClearly(combo)}. I'd lean toward ${single.name} for a focused formulation, or ${combo.name} if you prefer a broader combination.`;
+        return `${single.name} is ${describeWithFocus(single)}, while ${combo.name} is ${describeWithFocus(combo)}. They differ both in focus and in how broad their formulations are.`;
+      return `Their most meaningful difference is how broad each formulation is. ${containsLine(single)}. ${blendDescription(combo)}`;
     }
     if (naturalRec && syntheticRec) {
       if (!sharesFocus(naturalRec, syntheticRec))
-        return `${naturalRec.name} is ${describeWithFocus(naturalRec)}, while ${syntheticRec.name} is ${describeWithFocus(syntheticRec)}. Start with the focus you're interested in; ${naturalRec.name} is also the natural option and ${syntheticRec.name} the precisely defined synthetic one. Neither has been established as clinically superior to the other.`;
+        return `${naturalRec.name} is ${describeWithFocus(naturalRec)}, while ${syntheticRec.name} is ${describeWithFocus(syntheticRec)}. Their main difference is the body system each is associated with.`;
       const shared = focusOf(naturalRec) === focusOf(syntheticRec) ? focusOf(naturalRec) : focusOf(syntheticRec);
-      const focus = `${naturalRec.id === "cerluten" && syntheticRec.id === "pinealon" ? "" : `Both focus on ${shared}. `}${naturalRec.name} is ${describeFormulationClearly(naturalRec)}, while ${syntheticRec.name} is ${describeFormulationClearly(syntheticRec)}.`;
-      return `${focus} If you prefer a precisely identified peptide sequence, I'd lean toward ${syntheticRec.name}; ${naturalRec.name} is the more relevant option if you want a naturally derived complex. Neither has been established as clinically superior to the other.`;
+      const lead = naturalRec.id === "cerluten" && syntheticRec.id === "pinealon" ? "Their most meaningful difference is how they're formulated." : `Both focus on ${shared}, but they're formulated differently.`;
+      return `${lead} ${containsLine(naturalRec)}, while ${containsLine(syntheticRec)}. Neither has been established as clinically superior to the other.`;
     }
     if (a.shortFormulaType === b.shortFormulaType) {
       if (focusOf(a) === focusOf(b))
         return `${a.name} and ${b.name} are the same kind of formulation and are both associated with ${focusOf(a)}. Their ingredient lists below show where they differ.`;
-      return `${a.name} and ${b.name} are the same kind of formulation, so the main difference is their focus. ${a.name} is associated with ${focusOf(a)}, and ${b.name} with ${focusOf(b)}. Choose the one closest to what you're interested in.`;
+      return `${a.name} and ${b.name} are the same kind of formulation, so the main difference is their focus. ${a.name} is associated with ${focusOf(a)}, and ${b.name} with ${focusOf(b)}.`;
     }
-    return `${a.name} is ${describeWithFocus(a)}, while ${b.name} is ${describeWithFocus(b)}. The better fit depends on which focus and format you prefer.`;
+    return `${a.name} is ${describeWithFocus(a)}, while ${b.name} is ${describeWithFocus(b)}. They differ in both formulation and focus.`;
   }
 
   const [r1, r2, r3] = records;
-  const overview = `${r1.name} is ${describeFormulationClearly(r1)}, ${r2.name} is ${describeFormulationClearly(r2)}, and ${r3.name} is ${describeFormulationClearly(r3)}.`;
-  if (focusedRecs.length === 2 && multiRec)
-    return `${overview} I'd lean toward ${names(focusedRecs, " or ")} for a focused formulation, or ${multiRec.name} if you prefer a broader combination.`;
+  if (focusedRecs.length === 2 && multiRec) {
+    const [f1, f2] = focusedRecs;
+    return `Their most meaningful difference is how they're formulated. ${containsLine(f1)}, while ${containsLine(f2)}. ${blendDescription(multiRec)}`;
+  }
   if (records.every(r => r.shortFormulaType === r1.shortFormulaType))
     return `All three share the same kind of formulation, so their focus is what separates them. ${r1.name} is associated with ${focusOf(r1)}, ${r2.name} with ${focusOf(r2)}, and ${r3.name} with ${focusOf(r3)}.`;
-  return `${overview} The best fit depends on whether you prefer ${[naturalRec && "a natural tissue complex", syntheticRec && "a defined synthetic peptide", multiRec && "a broader combination"].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " or $1") || "one focus over another"}.`;
+  return `Their most meaningful difference is how they're formulated. ${r1.name} is ${describeFormulationClearly(r1)}, ${r2.name} is ${describeFormulationClearly(r2)}, and ${r3.name} is ${describeFormulationClearly(r3)}.`;
 }
 
 /**
@@ -1150,7 +1204,7 @@ export function buildCompareFollowUps(
   if (revilab) {
     out.push(`What additional ingredients are in ${revilab.name}?`);
   } else {
-    out.push("Which has a more compositionally specific formulation?");
+    out.push("How do their formulations differ?");
   }
 
   out.push("Which has more direct human research?");

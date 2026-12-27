@@ -17,6 +17,7 @@ import {
 import type { Analysis } from "./engine.js";
 import { clampText, normalizeForMatch, sentenceChunks, withoutLinks } from "./text.js";
 import { normalizeCitationText, stripCitationMarkers } from "./citations.js";
+import { cardRelevance, meaningfulScience, productIntentFor, withoutPersonalPreference, withoutPurchaseNudge } from "./communication.js";
 import {
   PEPPY_LIMITS,
   type AnswerSection,
@@ -117,7 +118,16 @@ export function validateLlmAnswer(input: {
   report.removedSentences += summaryClean.removed;
   const summaryScoped = withoutInterventionAdvice(summaryClean.text);
   report.removedInterventions! += summaryScoped.removed;
-  summaryClean.text = summaryScoped.text;
+  const productIntent = draft.productIntent ?? productIntentFor(analysis.message, analysis.history, analysis.continuation);
+  const neutral = (text: string) => {
+    const unbiased = withoutPersonalPreference(text);
+    report.removedSentences += unbiased.removed;
+    if (productIntent !== "discovery" || analysis.intent === "dosage" || analysis.mentioned.length) return unbiased.text;
+    const educational = withoutPurchaseNudge(unbiased.text, candidates.map(c => c.product.name));
+    report.removedSentences += educational.removed;
+    return educational.text;
+  };
+  summaryClean.text = neutral(summaryScoped.text);
   if (summaryClean.text.length < 20) return null;
   // No invented doses: in a dosing turn every number must come from a verified product field.
   let summaryFromDraft = false;
@@ -136,7 +146,7 @@ export function validateLlmAnswer(input: {
     report.removedSentences += body.removed;
     const scoped = withoutInterventionAdvice(body.text);
     report.removedInterventions! += scoped.removed;
-    body.text = scoped.text;
+    body.text = neutral(scoped.text);
     if (!body.text) continue;
     const heading = clampText(str(rec.heading), 80);
     sections.push(
@@ -154,10 +164,11 @@ export function validateLlmAnswer(input: {
     report.removedSentences += body.removed;
     const scoped = withoutInterventionAdvice(body.text);
     report.removedInterventions! += scoped.removed;
-    if (!scoped.text) continue;
+    const text = neutral(scoped.text);
+    if (!text) continue;
     const heading = clampText(str(rec.heading), 80);
     learnMore.push(
-      heading && !BANNED_TERMS.test(heading) ? { heading, body: scoped.text } : { body: scoped.text }
+      heading && !BANNED_TERMS.test(heading) ? { heading, body: text } : { body: text }
     );
   }
 
@@ -236,6 +247,8 @@ export function validateLlmAnswer(input: {
       if (!why || !isCompliantProductCopy(why)) {
         report.rewrittenProductCopy++;
         why = candidate.why;
+      } else {
+        why = cardRelevance(why);
       }
       let evidenceNote = clampText(str(rec.evidenceNote), 240);
       if (!evidenceNote || !isCompliantEvidenceNote(evidenceNote)) {
@@ -260,6 +273,16 @@ export function validateLlmAnswer(input: {
         research: candidate.research,
         alternatives: candidate.alternatives,
       });
+    }
+    // Discovery cards come from verified catalog associations, so a model that omits them doesn't hide them.
+    if (productIntent === "discovery" && !analysis.guards.disease && !analysis.safetyKind && analysis.intent !== "dosage") {
+      const related = draft.products.filter(p => candidateById.has(p.product.id) && catalog.get(p.product.id)?.inStock);
+      if (products.length === 0 || draft.productIntent === "discovery") {
+        for (const p of related) {
+          if (products.length >= PEPPY_LIMITS.maxProducts) break;
+          if (!products.some(x => x.product.id === p.product.id)) products.push(p);
+        }
+      }
     }
   } else {
     for (const item of arr(data.products)) {
@@ -293,6 +316,7 @@ export function validateLlmAnswer(input: {
     ].slice(0, PEPPY_LIMITS.maxSuggestions);
   }
 
+  const science = meaningfulScience(learnMore, summaryText);
   // No outbound links in model prose; TSP only as a plain-text name; never the supplier's site.
   const plainSections = (list: AnswerSection[]) =>
     list.map(x => ({ ...x, body: withoutLinks(x.body) })).filter(x => x.body);
@@ -302,8 +326,8 @@ export function validateLlmAnswer(input: {
       mode: "llm",
       summary: withoutLinks(summaryText) || fromDraft(draft.summary),
       sections: plainSections(sections).map(s => ({ ...s, body: stripCitationMarkers(s.body) })),
-      learnMore: learnMore.length
-        ? plainSections(learnMore).map(s => ({ ...s, body: fromModel(s.body) }))
+      learnMore: science.length
+        ? plainSections(science).map(s => ({ ...s, body: fromModel(s.body) }))
         : draft.learnMore?.map(s => ({ ...s, body: fromDraft(s.body) })),
       research: finalResearch,
       evidenceNote: evidenceNote ? withoutLinks(evidenceNote) : evidenceNote,
@@ -311,6 +335,7 @@ export function validateLlmAnswer(input: {
       followUps: followUps.map(withoutLinks).filter(Boolean),
       suggestions: suggestions.map(withoutLinks).filter(Boolean),
       products,
+      productIntent,
       showDisclaimer: draft.showDisclaimer || products.length > 0,
       topics: draft.topics,
     },

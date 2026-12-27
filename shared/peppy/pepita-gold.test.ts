@@ -153,7 +153,7 @@ describe("Pepita gold set", () => {
     expect(e.research.length).toBeGreaterThan(0); // → "References (n)"
     const v = await ask("What can help with vertigo and feeling off balance?");
     expect(v.layout).toBe("symptom");
-    expect(v.accordions!.map(a => a.title)).toEqual(["Common causes of vertigo", "How these peptides may help", "When to see a doctor"]);
+    expect(v.accordions!.map(a => a.title)).toEqual(["Common causes of vertigo", "How these peptides relate", "When to see a doctor"]);
     expect(v.supportive!.length).toBeGreaterThanOrEqual(3);
     expect(v.summary).toMatch(/^Vertigo and balance problems have many causes/);
     const sl = await ask("I can't sleep well");

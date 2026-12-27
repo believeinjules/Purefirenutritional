@@ -130,7 +130,7 @@ export const TOPICS: Topic[] = [
       /\b(sleep\w*|insomnia|can'?t sleep|cannot sleep|trouble sleeping|fall(?:ing)? asleep|stay(?:ing)? asleep|wak(?:e|ing) up (?:at night|in the night|at \d)|night waking|circadian|jet ?lag|bedtime|restless nights?)\b/i,
     ],
     summary:
-      "Endoluten is a natural pineal gland peptide complex; the pineal gland releases melatonin at night to keep the body clock in step with light and dark, and researchers have investigated whether these peptides support the gland's own melatonin rhythm rather than adding the hormone. Pinealon, a brain peptide complex (AC-5), is studied for neuroprotection, but direct sleep evidence in people is limited.",
+      "Endoluten is a natural pineal gland peptide complex; the pineal gland releases melatonin at night to keep the body clock in step with light and dark, and researchers have investigated whether these peptides support the gland's own melatonin rhythm rather than adding the hormone. Pinealon is a synthetic brain peptide studied for protecting nerve cells, but direct sleep evidence in people is limited.",
     sections: [
       {
         heading: "What the research says",
@@ -201,7 +201,7 @@ export const TOPICS: Topic[] = [
       /\b(joints?|knees?|hips?|ankles?|cartilage|stiff(?:ness)?|achy|aching|ache|mobility|connective tissue|running pain|hurts? when i run|sore when i run)\b/i,
     ],
     summary:
-      "Sigumir is a natural cartilage and bone peptide complex intended to signal cartilage cells, while Prime Peptide Joints pairs IPH peptides with glucosamine and MSM, and Prime Peptide Collagen adds marine collagen with vitamin C and copper for connective tissue. The difference is a tissue-specific peptide course versus daily structural nutrients, and collagen has its own controlled-trial research.",
+      "Sigumir is a natural cartilage and bone peptide complex intended to signal cartilage cells, while Prime Peptide Joints pairs IPH peptides with glucosamine and MSM, and Prime Peptide Collagen adds marine collagen with vitamin C and copper for connective tissue. They differ in formulation: a tissue-specific peptide course versus daily structural nutrients, and collagen has its own controlled-trial research.",
     sections: [
       {
         heading: "See a clinician or physio if",
@@ -298,7 +298,7 @@ export const TOPICS: Topic[] = [
       /\b(epitalon|epithalon|epitalone|epithalamin\w*|aedg|ala-glu-asp-gly|pineal|epiphys\w*|telomer\w*|telomerase)\b/i,
     ],
     summary:
-      "Epitalon is the synthetic tetrapeptide AEDG (Ala-Glu-Asp-Gly), modelled on a pineal gland extract from Khavinson's group, and Pure Fire doesn't sell it. Endoluten is the closest product we carry: the natural pineal peptide complex, in which mass spectrometry has detected the AEDG sequence. Researchers have investigated both mainly for melatonin rhythm and cell-ageing biology.",
+      "Epitalon is a synthetic peptide made of four amino acids (Ala-Glu-Asp-Gly), modelled on a pineal gland extract studied by Khavinson's group. Researchers have investigated it mainly for melatonin rhythm and how cells age. Pure Fire doesn't sell Epitalon; the related natural pineal peptide complex is shown below.",
     sections: [
       {
         heading: "What the research shows",
@@ -453,7 +453,7 @@ export const TOPICS: Topic[] = [
       /\b(work|works|effective|evidence|proof|legit|scam)\b.*\b(khavinson|bioregulators?|cytomax\w*|cytogens?)\b/i,
     ],
     summary:
-      "Researchers have investigated Khavinson peptides in cell cultures, ageing animals and older adults given the original injectable preparations, and the work suggests short peptides can act as tissue-specific signals that influence gene activity. Most of it comes from Khavinson's own network and used injectables rather than capsules, so independent controlled trials of the oral products are still needed.",
+      "Researchers have investigated Khavinson peptides in cell cultures, ageing animals and older adults given the original injectable preparations. This work suggests short peptides may act as signals that influence gene activity in specific tissues. Most of it comes from Khavinson's own network, so independent controlled trials of the oral products are still needed.",
     sections: [
       {
         heading: "How to read product claims",
@@ -508,7 +508,7 @@ export const TOPICS: Topic[] = [
       /\bnatural\b.{0,20}\bsynthetic\b.{0,20}\bpeptides?\b|\bsynthetic\b.{0,20}\bnatural\b.{0,20}\bpeptides?\b/i,
     ],
     summary:
-      "Peptide bioregulators are very short chains of amino acids, usually 2–4, that Khavinson's group proposes act as tissue-specific signals influencing which genes are switched on. Cytomaxes are peptide complexes extracted from young animal organs, Cytogens are synthesized copies of key short peptides, and Revilab formulas blend several peptides with vitamins and plant extracts.",
+      "Peptide bioregulators are very short chains of amino acids, usually two to four. Khavinson's group proposes that they act as signals to specific tissues, influencing which genes cells switch on. Cytomaxes are natural complexes extracted from young animal organs, Cytogens are synthesized copies of key short peptides, and Revilab formulas blend several peptides with vitamins and plant extracts.",
     sections: [
       {
         heading: "The proposed mechanism",
@@ -550,7 +550,7 @@ export const TOPICS: Topic[] = [
       /\b(eyes?|eyesight|vision|visual|sight|retina\w*|macula\w*|lutein|zeaxanthin|screen strain|eye strain|dry eyes?)\b/i,
     ],
     summary:
-      "Visoluten is a natural eye-tissue peptide complex intended to signal retinal cells, while Revilab ML 03 combines brain, retina and vascular-wall peptides with lutein, zeaxanthin and astaxanthin. The difference is a single-tissue peptide course versus a daily formula with carotenoids, which have the larger human research base. Any sudden change in vision should be checked the same day.",
+      "Visoluten is a natural eye-tissue peptide complex intended to signal retinal cells, while Revilab ML 03 combines brain, retina and vascular-wall peptides with lutein, zeaxanthin and astaxanthin. They differ in formulation: a single-tissue peptide course versus a daily formula with carotenoids, which have the larger human research base. Any sudden change in vision should be checked the same day.",
     sections: [
       {
         heading: "What the research says",
@@ -614,7 +614,7 @@ export const TOPICS: Topic[] = [
       /\b(heart|cardio\w*|circulation|blood vessels?|vascular|veins?|arter\w*|blood flow|omega-?3s?|fish oil)\b/i,
     ],
     summary:
-      "Ventfort is a natural blood-vessel peptide complex, and Revilab ML 04 combines heart-muscle, vascular-wall and pineal peptides with resveratrol, rutin and omega-3s. Researchers have investigated vascular peptides in ageing vessel-wall cells and old rats, where they raised cell-renewal markers. The difference is a single-tissue course versus a daily multi-peptide formula; chest pain or pressure needs urgent care.",
+      "Ventfort is a natural blood-vessel peptide complex, and Revilab ML 04 combines heart-muscle, vascular-wall and pineal peptides with resveratrol, rutin and omega-3s. Researchers have investigated vascular peptides in ageing vessel-wall cells and old rats, where they raised cell-renewal markers. They differ in formulation: a single-tissue course versus a daily multi-peptide formula; chest pain or pressure needs urgent care.",
     sections: [
       {
         heading: "What the research says about peptides",
@@ -695,11 +695,11 @@ export const TOPICS: Topic[] = [
       /\b(cortexin|korteksin)\b/i,
     ],
     summary:
-      "Cerluten is a natural brain peptide complex, while Prime Peptide Brain builds on the IPH AGAP tetrapeptide with magnesium, choline, GABA and zinc. Researchers have investigated short brain peptides in neuron cultures, where they reduced age-related changes and oxidative stress. The difference is a tissue-specific course versus a daily peptide-plus-nutrient formula.",
+      "Cerluten is a natural brain peptide complex, while Prime Peptide Brain builds on the IPH AGAP tetrapeptide with magnesium, choline, GABA and zinc. Researchers have investigated short brain peptides in neuron cultures, where they reduced age-related changes and oxidative stress. They differ in formulation: a tissue-specific course versus a daily peptide-plus-nutrient formula.",
     sections: [
       {
         heading: "What the research says about brain peptides",
-        body: "Research note: short brain peptides studied in the literature (such as EDR and KED) protected neurons and raised serotonin-related activity in cell studies and are proposed as neuroprotective, but human data are thin and come from the originating group.",
+        body: "Short brain peptides studied in the literature (such as EDR and KED) protected neurons and raised serotonin-related activity in cell studies and are proposed as neuroprotective, but human data are thin and come from the originating group.",
       },
       {
         heading: "See a doctor if",
@@ -771,7 +771,7 @@ export const TOPICS: Topic[] = [
       /\b(immune|immunity|immune system|catch(?:ing)? (?:every )?colds?|get sick (?:often|a lot)|always sick|natural defen[cs]es|blood[- ]forming|blood formation|bone marrow|hematopoie\w*|haematopoie\w*)\b/i,
     ],
     summary:
-      "Vladonix is a natural thymus peptide complex, and Revilab ML 02 combines T-cell, B-cell, bone-marrow and liver peptides with omega-3s. Researchers have investigated thymus peptides in immune-cell cultures, where they shifted T-cell development and immune-signalling genes. The difference is a single-tissue course versus a daily multi-peptide formula; frequent illness or unexplained fevers should be checked.",
+      "Vladonix is a natural thymus peptide complex, and Revilab ML 02 combines T-cell, B-cell, bone-marrow and liver peptides with omega-3s. Researchers have investigated thymus peptides in immune-cell cultures, where they shifted T-cell development and immune-signalling genes. They differ in formulation: a single-tissue course versus a daily multi-peptide formula; frequent illness or unexplained fevers should be checked.",
     sections: [
       {
         heading: "What the research says",
@@ -854,7 +854,7 @@ export const TOPICS: Topic[] = [
       /\b(liver|hepat\w*|bile|gallbladder|detox\w*|alcohol metabolism|hangover)\b/i,
     ],
     summary:
-      "Svetinorm is a natural liver peptide complex, and Revilab ML 01 combines pineal, immune and liver peptides with resveratrol, choline and omega-3s. Researchers have investigated liver peptides in cells from older people and ageing rats, where enzyme activity shifted toward younger levels. The difference is a single-tissue course versus a broader daily formula; yellowing skin or eyes needs a doctor's check.",
+      "Svetinorm is a natural liver peptide complex, and Revilab ML 01 combines pineal, immune and liver peptides with resveratrol, choline and omega-3s. Researchers have investigated liver peptides in cells from older people and ageing rats, where enzyme activity shifted toward younger levels. They differ in formulation: a single-tissue course versus a broader daily formula; yellowing skin or eyes needs a doctor's check.",
     sections: [
       {
         heading: "What the research says",
@@ -980,7 +980,7 @@ export const TOPICS: Topic[] = [
       /\b(digest\w*|gut|bloat\w*|stomach|indigestion|reflux|heartburn|constipat\w*|bowel)\b/i,
     ],
     summary:
-      "Stamakort is a natural stomach peptide complex, and Revilab ML 06 combines liver, pancreas and stomach-wall peptides with licorice root and artichoke extract. Researchers have investigated digestive-tissue peptides in ageing cell cultures and old monkeys, where pancreatic function markers improved. The difference is a single-tissue course versus a daily multi-peptide formula; blood in the stool needs a doctor.",
+      "Stamakort is a natural stomach peptide complex, and Revilab ML 06 combines liver, pancreas and stomach-wall peptides with licorice root and artichoke extract. Researchers have investigated digestive-tissue peptides in ageing cell cultures and old monkeys, where pancreatic function markers improved. They differ in formulation: a single-tissue course versus a daily multi-peptide formula; blood in the stool needs a doctor.",
     sections: [
       {
         heading: "What the research says",
@@ -1060,7 +1060,7 @@ export const TOPICS: Topic[] = [
     label: "Kidney health",
     patterns: [/\b(kidneys?|renal|urinary tract)\b/i],
     summary:
-      "Pielotax is a natural kidney peptide complex, while Renefort is a herbal formula with cowberry leaf, horsetail and magnesium for normal filtration. Researchers have investigated kidney peptides in ageing kidney-cell cultures and rats, where they activated cell-renewal markers. The difference is a tissue-specific peptide course versus a daily herbal formula, and anyone with a kidney concern should ask their clinician first.",
+      "Pielotax is a natural kidney peptide complex, while Renefort is a herbal formula with cowberry leaf, horsetail and magnesium for normal filtration. Researchers have investigated kidney peptides in ageing kidney-cell cultures and rats, where they activated cell-renewal markers. They differ in formulation: a tissue-specific peptide course versus a daily herbal formula, and anyone with a kidney concern should ask their clinician first.",
     sections: [
       {
         heading: "What the research says",
@@ -1216,7 +1216,7 @@ export const TOPICS: Topic[] = [
       /\b(menopaus\w*|perimenopaus\w*|hot flash\w*|hot flush\w*|night sweats|periods?|menstrua\w*|pms|female hormones?|women'?s health|hormonal balance)\b/i,
     ],
     summary:
-      "Zhenoluten is a natural ovarian peptide complex, while GPL Femme combines pineal, brain, vascular, liver, thyroid and ovarian peptides with alpha-lipoic acid in one formula. Researchers have investigated organ-specific peptides mainly in cell and animal work, and the finished products have no published trials. The difference is a single-tissue course versus a broader daily formula.",
+      "Zhenoluten is a natural ovarian peptide complex, while GPL Femme combines pineal, brain, vascular, liver, thyroid and ovarian peptides with alpha-lipoic acid in one formula. Researchers have investigated organ-specific peptides mainly in cell and animal work, and the finished products have no published trials. They differ in formulation: a single-tissue course versus a broader daily formula.",
     sections: [
       {
         heading: "What the research says",
@@ -1410,7 +1410,7 @@ export const TOPICS: Topic[] = [
       /\b(stress\w*|anxious|worr\w*|overwhelm\w*|burn ?out|burnt out|low mood|mood|irritab\w*|calm)\b/i,
     ],
     summary:
-      "Glandokort is a natural adrenal gland peptide complex, believed to support the body's everyday stress response, while Felicita is a mood-support formula for a balanced, positive mood and stress resilience. Low mood lasting over two weeks deserves support from a clinician.",
+      "Glandokort is a natural adrenal gland peptide complex, intended to support the body's everyday stress response, while Felicita is a mood-support formula for a balanced, positive mood and stress resilience. Low mood lasting over two weeks deserves support from a clinician.",
     sections: [
       {
         heading: "What the research says",

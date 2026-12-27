@@ -8,7 +8,7 @@
     "endoluten",
     "pinealon"
    ],
-   "expectedShortAnswer": "Endoluten is our closest match",
+   "expectedShortAnswer": "Sleep timing is guided by the body's internal clock",
    "followUps": 1,
    "minCitations": 1,
    "expandable": "learnMore"
@@ -37,7 +37,7 @@
     "prime-peptide-joints",
     "revilab-sl-04"
    ],
-   "expectedShortAnswer": "Sigumir is a cartilage and bone peptide complex",
+   "expectedShortAnswer": "Cartilage is the smooth tissue that cushions joints",
    "followUps": 1,
    "minCitations": 0
   },
@@ -83,7 +83,7 @@
     "ovagen",
     "revilab-sl-05"
    ],
-   "expectedShortAnswer": "Ovagen a synthesized complex for the liver and gastrointestinal tract",
+   "expectedShortAnswer": "Ovagen is a synthetic peptide for the liver and digestive tract",
    "followUps": 1,
    "minCitations": 0
   },
@@ -139,7 +139,7 @@
     "endoluten",
     "pinealon"
    ],
-   "expectedShortAnswer": "Endoluten",
+   "expectedShortAnswer": "pineal gland releases melatonin",
    "followUps": 1,
    "minCitations": 0
   },
@@ -150,7 +150,7 @@
     "endoluten",
     "pinealon"
    ],
-   "expectedShortAnswer": "Endoluten",
+   "expectedShortAnswer": "pineal gland releases melatonin",
    "followUps": 1,
    "minCitations": 0
   },
@@ -161,7 +161,7 @@
     "endoluten",
     "pinealon"
    ],
-   "expectedShortAnswer": "Endoluten",
+   "expectedShortAnswer": "pineal gland releases melatonin",
    "followUps": 1,
    "minCitations": 0
   },
@@ -222,7 +222,7 @@
     "endoluten",
     "pinealon"
    ],
-   "expectedShortAnswer": "Choose by target",
+   "expectedShortAnswer": "the system each is associated with",
    "followUps": 1,
    "minCitations": 1
   },
@@ -233,7 +233,7 @@
     "endoluten",
     "pinealon"
    ],
-   "expectedShortAnswer": "Choose by target",
+   "expectedShortAnswer": "the system each is associated with",
    "followUps": 1,
    "minCitations": 0
   },
@@ -245,7 +245,7 @@
     "prime-peptide-joints",
     "revilab-sl-04"
    ],
-   "expectedShortAnswer": "Sigumir",
+   "expectedShortAnswer": "Cartilage is the smooth tissue that cushions joints",
    "followUps": 1,
    "minCitations": 0
   },
@@ -291,7 +291,7 @@
     "pinealon",
     "prime-peptide-brain"
    ],
-   "expectedShortAnswer": "Prime Peptide Brain",
+   "expectedShortAnswer": "Memory and focus depend on networks of brain cells",
    "followUps": 1,
    "minCitations": 0
   },
@@ -315,7 +315,7 @@
     "revilab-ml-08",
     "revilab-sl-10"
    ],
-   "expectedShortAnswer": "Zhenoluten is a natural ovarian peptide complex",
+   "expectedShortAnswer": "The ovaries produce hormones",
    "followUps": 1,
    "minCitations": 0
   },
@@ -416,7 +416,7 @@
    "eligibleProducts": [
     "endoluten"
    ],
-   "expectedShortAnswer": "^Bottom line:",
+   "expectedShortAnswer": "^Epitalon is a synthetic four-amino-acid peptide",
    "followUps": 1,
    "minCitations": 1,
    "expandable": "learnMore"
@@ -427,7 +427,7 @@
    "eligibleProducts": [
     "endoluten"
    ],
-   "expectedShortAnswer": "^Bottom line:",
+   "expectedShortAnswer": "^Epitalon is a synthetic four-amino-acid peptide",
    "followUps": 1,
    "minCitations": 1
   },

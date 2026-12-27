@@ -57,11 +57,12 @@ describe("Section 16 Acceptance Spec — 12 Realistic Customer Questions", () =>
     expect(res.research.every(r => validResearchIds.has(r.id))).toBe(true);
   });
 
-  it("2. Which one would you recommend? (qualified preference without clinical superiority)", () => {
+  it("2. Which one would you recommend? (meaningful difference without preference or clinical superiority)", () => {
     const take = buildPepitasTake(brainPair, pairOverlap);
     expect(take).toMatch(/Pinealon/i);
     expect(take).toMatch(/Cerluten/i);
-    expect(take).toMatch(/prefer|lean toward|worth exploring/i);
+    expect(take).toMatch(/formulated/i);
+    expect(take).not.toMatch(/lean toward|I'd choose/i);
     expect(take).not.toMatch(/\bis clinically superior\b|proven more effective|better efficacy/i);
   });
 

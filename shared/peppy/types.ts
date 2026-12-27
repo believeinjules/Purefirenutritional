@@ -170,6 +170,8 @@ export interface PeppyResponse {
   level?: "show" | "explore" | "deep";
   /** How much of the answer is shown before "Explore the science" (shared/peppy/disclosure.ts). */
   depth?: "simple" | "standard" | "complex" | "detailed" | "complete";
+  /** Whether the product cards are related products (discovery) or an explicit recommendation. */
+  productIntent?: "discovery" | "recommendation";
   /** Curated gold answer id, when one was used. */
   gold?: string;
   /** Month-by-month manufacturer courses (L2/L3 only). */

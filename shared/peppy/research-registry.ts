@@ -1235,6 +1235,22 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     origin: "curated",
   },
   {
+    id: "pmid:12019356",
+    kind: "pubmed",
+    title: "REVIEW. Melatonin and the thyroid gland.",
+    authors: "Lewinski A, Karbownik M",
+    journal: "Neuro endocrinology letters",
+    year: "2002",
+    pmid: "12019356",
+    url: "https://pubmed.ncbi.nlm.nih.gov/12019356/",
+    studyType: "review",
+    finding:
+      "Experimental studies suggest a mutual relationship between the pineal gland and the thyroid, with melatonin mostly inhibiting thyroid growth and function.",
+    limitation:
+      "Mostly experimental and animal evidence; confirming the relationship in human studies has been difficult.",
+    origin: "curated",
+  },
+  {
     id: "pmid:19024016",
     kind: "pubmed",
     title: "Effect of tetrapeptides Lys-Glu-Asp-Gly and Ala-Glu-Asp-Gly on the structure and function of the thyroid gland in neonatally hypophysectomized chickens.",

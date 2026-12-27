@@ -20,8 +20,8 @@ describe("Pepita progressive disclosure", () => {
   it("answers a simple product question directly with one cited finding", async () => {
     const r = await ask("What is Pinealon?");
     expect(r.depth).toBe("simple");
-    expect(r.summary).toMatch(/^Pinealon is a synthetic peptide composed of three amino acids \(EDR\)/);
-    expect(r.summary).toContain("Its clinical benefits in humans remain insufficiently established.");
+    expect(r.summary).toMatch(/^Pinealon is a short synthetic peptide developed to support brain health\. It consists of three amino acids/);
+    expect(r.summary).toContain("Most of this evidence comes from laboratory research.");
     expect(r.summary).not.toMatch(/The research so far is on its ingredient/);
     expect(answerWordCount(r.summary)).toBeLessThanOrEqual(80);
     const cites = resolveCitations(r.summary, r.research).filter(s => s.type === "citation");
@@ -42,7 +42,8 @@ describe("Pepita progressive disclosure", () => {
   it("explains the mechanism when asked how peptides work, and expands on request", async () => {
     const how = await ask("How do peptide bioregulators work?");
     expect(how.topics[0]).toBe("bioregulators");
-    expect(resolveCitations(how.summary, how.research).filter(s => s.type === "citation").length).toBe(2);
+    expect(resolveCitations(how.summary, how.research).filter(s => s.type === "citation").length).toBe(1);
+    expect(how.learnMore?.some(s => s.body.includes("PEPT1"))).toBe(true);
     const detail = await ask("Explain in detail how peptides regulate gene expression");
     expect(detail.depth).toBe("detailed");
     expect(answerWordCount(detail.summary)).toBeGreaterThan(answerWordCount(how.summary));

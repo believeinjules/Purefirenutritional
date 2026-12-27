@@ -8,7 +8,8 @@ import { inline, buildMentions } from "./RichText";
 import SafetyCallout from "./SafetyCallout";
 import StudyCitation from "./StudyCitation";
 import PepitaProductCard from "./PepitaProductCard";
-import { EVIDENCE_CATEGORY, answerProducts } from "@/lib/pepitaPreview";
+import { EVIDENCE_CATEGORY, answerProducts, relevantProduct } from "@/lib/pepitaPreview";
+import { asksForRecommendation } from "@shared/peppy/communication";
 import { discloseAnswer, questionDepth } from "@shared/peppy/disclosure";
 import { RELATED_NOTE_SEPARATOR, RELATED_QUESTION_MARKER } from "@shared/peppy/related-topics";
 import { createCitationNumbering, hasCitationMarkers, stripCitationMarkers } from "@shared/peppy/citations";
@@ -64,7 +65,12 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
   // 0–2 contextual questions; no generic chips.
   const followUps = urgent ? [] : answer.followUps.slice(0, 2);
   const learnMore = urgent ? [] : [...(disclosed.overflow ? [{ body: disclosed.overflow }] : []), ...(answer.learnMore ?? [])];
-  const hasLearnMore = learnMore.length > 0 || answer.research.length > 0;
+  // Offer "Explore the science" only when it adds something beyond the answer itself.
+  const soleStudyCited = answer.research.length === 1 && hasCitationMarkers(answer.summary);
+  const hasLearnMore = learnMore.length > 0 || (answer.research.length > 0 && !soleStudyCited);
+  const recommending = (answer.productIntent ?? (question && asksForRecommendation(question) ? "recommendation" : "discovery")) === "recommendation";
+  const cardsLabel = recommending ? "Recommended products" : "Related products";
+  const onlyNamedProduct = cards.length === 1 && relevantProduct(cards, question) !== null;
   const research = answer.research.slice(0, MAX_RESEARCH_LINKS);
   const medicalFirst = !!answer.safety && answer.safety.level !== "info";
   const medicalCaution = urgent || medicalFirst || answer.layout === "symptom";
@@ -131,11 +137,11 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
       {protocols.map(pr => <PepitaProtocol key={pr.id} protocol={pr} />)}
 
       {cards.length > 0 && layout === "symptom" && (
-        <section className="rounded-2xl border border-orange-100 bg-orange-50/40 p-2.5" aria-label="Peptides that may be helpful">
+        <section className="rounded-2xl border border-orange-100 bg-orange-50/40 p-2.5" aria-label={cardsLabel}>
           <p className="mb-2 flex items-center gap-2 px-1 font-semibold text-orange-600" data-testid="pepita-helpful-heading">
-            <Sparkles className="h-4 w-4" aria-hidden="true" /> Peptides that may be helpful
+            <Sparkles className="h-4 w-4" aria-hidden="true" /> {cardsLabel}
           </p>
-          <ul className="space-y-2" data-testid="pepita-product-cards" aria-label="Suggested products">
+          <ul className="space-y-2" data-testid="pepita-product-cards" aria-label={cardsLabel}>
             {cards.map(c => (
               <li key={c.product.id} className="min-w-0">
                 <PepitaProductCard suggestion={c} fallbackResearch={answer.research} variant="row" />
@@ -146,13 +152,18 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
       )}
 
       {cards.length > 0 && layout !== "symptom" && (
-        <ul className="space-y-1.5" data-testid="pepita-product-cards" aria-label="Suggested products">
-          {cards.map(c => (
-            <li key={c.product.id} className="min-w-0">
-              <PepitaProductCard suggestion={c} fallbackResearch={answer.research} variant={layout === "dosing" && cards.length === 1 ? "hero" : "card"} />
-            </li>
-          ))}
-        </ul>
+        <div>
+          {!facts && !layout && !onlyNamedProduct && (
+            <p className="mb-1.5 text-sm font-semibold text-gray-900" data-testid="pepita-products-heading">{cardsLabel}</p>
+          )}
+          <ul className="space-y-1.5" data-testid="pepita-product-cards" aria-label={cardsLabel}>
+            {cards.map(c => (
+              <li key={c.product.id} className="min-w-0">
+                <PepitaProductCard suggestion={c} fallbackResearch={answer.research} variant={layout === "dosing" && cards.length === 1 ? "hero" : "card"} />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {answer.supportive && answer.supportive.length > 0 && (

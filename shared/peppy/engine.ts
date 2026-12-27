@@ -26,9 +26,12 @@ import { RESEARCH_REGISTRY } from "./research-registry.js";
 import { getProductFacts } from "../product-facts.js";
 import { goldResponse, matchGold } from "./gold.js";
 import { answerWordCount, asksForDetail } from "./disclosure.js";
+import { analyzeCompareOverlap, buildPepitasTake } from "../compare.js";
+import { RELATION_ASK, asksForRecommendation, cardRelevance, isPinealThyroidQuestion, productIntentFor, readerLevel, type ReaderLevel } from "./communication.js";
+import { WELLNESS_OVERLAPS } from "./wellness-overlaps.js";
+import { PINEAL_THYROID, TOPIC_EDUCATION, citeEducation, educationSources, type TopicEducation } from "./education.js";
 import {
   GENERAL_PEPTIDE_SOURCE,
-  conciseLineage,
   ingredientAnswer,
   isKhavinsonPeptide,
   productFindings,
@@ -194,6 +197,24 @@ function topicScores(text: string): Topic[] {
   );
   return scored.map(s => s.topic);
 }
+
+/** The topic that best describes a product listed under several topics. */
+const PRODUCT_HOME_TOPIC: Record<string, string> = {
+  pinealon: "brain",
+  endoluten: "sleep",
+  vladonix: "immune",
+  crystagen: "immune",
+  "revilab-ml-03": "brain",
+  "revilab-sl-02": "brain",
+  "revilab-sl-05": "digestion",
+  "prime-peptide-collagen": "skin",
+  "prime-peptide-omega": "immune",
+  "revilab-ml-01": "longevity",
+  levain: "stress",
+  imusil: "immune",
+  "complex-3d": "liver",
+  "anti-age-nb-activity": "fatigue",
+};
 
 function topicsForProduct(productId: string): Topic[] {
   return TOPICS.filter(t => t.products.some(p => p.id === productId));
@@ -569,7 +590,7 @@ function productSuggestions(
       !isCompliantEvidenceNote(tp.evidenceNote)
     )
       continue;
-    out.push(withCardFacts({ product, why: tp.why, evidenceNote: tp.evidenceNote }, tp));
+    out.push(withCardFacts({ product, why: cardRelevance(tp.why), evidenceNote: tp.evidenceNote }, tp));
     if (out.length >= max) break;
   }
   return out;
@@ -654,15 +675,18 @@ export function productWhyFromCatalog(
   topic?: Topic
 ): string {
   const curated = topic?.products.find(p => p.id === product.id)?.why;
-  if (curated) return curated;
+  if (curated) return cardRelevance(curated);
   const benefit = product.benefits[0];
-  const ingredients = product.ingredients.slice(0, 3).join(", ");
+  const ingredients = product.ingredients
+    .slice(0, 3)
+    .map(i => i.replace(/\s*\((?:AA|AC|A)-\d+\)/g, "").replace(/ peptide complex$/i, ""))
+    .map(i => toInlinePhrase(i))
+    .join(", ");
   const parts: string[] = [];
-  if (ingredients) parts.push(`Contains ${toInlinePhrase(ingredients)}`);
-  if (benefit)
-    parts.push(
-      `${parts.length ? "the catalog lists it for" : "The catalog lists it for"} ${toInlinePhrase(benefit)}`
-    );
+  if (ingredients) parts.push(`Contains ${ingredients}`);
+  if (benefit && !/^(?:supports|contains|is|helps|provides)\b/i.test(benefit))
+    parts.push(`${parts.length ? "intended for" : "Intended for"} ${toInlinePhrase(benefit)}`);
+  else if (benefit && !parts.length) parts.push(benefit);
   const line = parts.length
     ? `${parts.join("; ")}.`
     : `${product.name} is in our catalog.`;
@@ -799,6 +823,19 @@ export function composeFallback(
     };
   }
 
+  // "Yes" to an offered science follow-up answers that follow-up.
+  const accepted = acceptedScienceOffer(analysis);
+  if (accepted) {
+    const next = analyze({ message: accepted, history: [], catalog });
+    if (!next.redFlag && !next.safetyKind) return composeFallback(next, catalog, liveSources, usedSuggestions);
+  }
+
+  // How two body systems relate: explain the biology and show a related product for each.
+  if (!analysis.redFlag && !analysis.safetyKind && !analysis.guards.disease && analysis.mentioned.length === 0 && !analysis.continuation) {
+    const relation = composeRelationAnswer(analysis, catalog, liveSources, used);
+    if (relation) return withRequestedDetail(relation, analysis.message);
+  }
+
   // 0) Curated gold answers (progressive disclosure v11). Red-flag gold answers put medical advice first.
   const gold = matchGold(analysis.message);
   const broad = gold && ["symptom", "combining", "efficacy"].includes(gold.intent);
@@ -812,6 +849,22 @@ export function composeFallback(
     else if (!g.learnMore && t && !g.layout && gold.intent !== "red-flag") {
       const science = topicScience(t, catalog);
       if (science.length) g.learnMore = science;
+    }
+    const education = gold.intent === "symptom" ? TOPIC_EDUCATION[GOLD_EDUCATION[gold.id] ?? ""] : undefined;
+    const evidenceAsk = analysis.intent === "evidence" && !!education;
+    if (education && evidenceAsk && t && !asksForRecommendation(analysis.message)) {
+      const sources = pickSources([...educationSources(education.evidence + (education.advanced ?? "")), ...t.sourceIds], [], 2);
+      const science = (t.learnMore ?? topicScience(t, catalog));
+      const answer = topicEvidenceAnswer(education, science, sources);
+      g.research = sources;
+      g.summary = answer.summary;
+      g.learnMore = nonEmpty(answer.rest);
+      g.followUps = [];
+    } else if (education && !asksForRecommendation(analysis.message)) {
+      const sources = pickSources([...educationSources(education.evidence + (education.advanced ?? "")), ...g.research.map(s => s.id)], [], 2);
+      g.research = sources;
+      g.summary = citeEducation(educationText(education, readerLevel(analysis.message, analysis.history)), sources);
+      if (!g.layout) g.followUps = [education.followUp];
     }
     return gold.intent === "red-flag" || g.layout ? g : withRequestedDetail(g, analysis.message);
   }
@@ -926,14 +979,11 @@ export function composeFallback(
         : topic.sections)
     );
 
+    // Related products are shown for discovery as well as for explicit recommendations.
     const allowProducts =
       analysis.productsAllowed &&
       !diseaseBlocked &&
-      topic.productPolicy !== "never" &&
-      (topic.productPolicy === "symptom" ||
-        analysis.intent === "product-finding" ||
-        analysis.intent === "info" ||
-        analysis.intent === "general");
+      topic.productPolicy !== "never";
     const maxProducts =
       topic.productPolicy === "ingredient"
         ? 1
@@ -960,34 +1010,56 @@ export function composeFallback(
         body: "Because you mentioned a diagnosed condition, I won't suggest products for it — supplements aren't a treatment. Please involve your doctor before adding anything.",
       };
     }
-    return withRequestedDetail({
-      ...base(analysis),
-      summary: diseaseBlocked
-        ? `${conditionLead(analysis.message)} ${topic.summary}`
-        : analysis.continuation
-          ? topic.slotFollowUps && recap
-            ? `Thanks, that helps: ${recap}. ${refinedLead(topic, products, analysis.profile)}`
-            : `Thanks — that helps. ${topic.summary}`
-          : topic.id === "bioregulators" && MECHANISM_ASK.test(analysis.message)
-            ? bioregulatorMechanism()
-            : topic.id === "bioregulators" && ORIGIN_ASK.test(analysis.message)
-              ? "Natural bioregulators, called Cytomaxes, are peptide complexes extracted from young animal organs. Synthetic ones, called Cytogens, are synthesized copies of key short peptides. Revilab formulas blend several synthesized peptides with vitamins and plant extracts. Neither origin has been established as clinically superior."
-              : `${notSoldLead(analysis.message)}${topic.summary}`,
-      sections: cleanSections(sections, catalog),
-      learnMore: topic.learnMore
-        ? cleanSections(topic.learnMore, catalog)
-        : topic.id === "bioregulators" && MECHANISM_ASK.test(analysis.message) && !analysis.continuation && !diseaseBlocked
-          ? bioregulatorScience()
-          : nonEmpty(topicScience(topic, catalog)),
-      research: pickSources(topic.sourceIds, liveSources),
-      evidenceNote: topic.evidenceNote,
-      safety,
-      followUps: askFollowUps
+    const level = readerLevel(analysis.message, analysis.history);
+    const intent = productIntentFor(analysis.message, analysis.history, analysis.continuation);
+    const education = topicEducationFor(topic, analysis.message);
+    const educational = !!education && intent === "discovery" && !notSoldLead(analysis.message);
+    const research = pickSources(topic.sourceIds, liveSources);
+    const evidenceAnswer = educational && analysis.intent === "evidence" && !diseaseBlocked
+      ? topicEvidenceAnswer(education, topic.learnMore ? cleanSections(topic.learnMore, catalog) : topicScience(topic, catalog), research)
+      : null;
+    const reverseAging = educational && topic.id === "longevity" && /\brevers\w*\b/i.test(analysis.message);
+    const body = evidenceAnswer
+      ? evidenceAnswer.summary
+      : reverseAging
+        ? citeEducation(["Nothing has been shown to reverse aging in people.", education.intro, education.evidence].join(" "), research)
+        : educational ? citeEducation(educationText(education, level), research) : topic.summary;
+    const mechanism = topic.id === "bioregulators" && MECHANISM_ASK.test(analysis.message);
+    const followUps = evidenceAnswer
+      ? []
+      : educational && !analysis.continuation && !diseaseBlocked
+      ? [education.followUp].filter(q => !used.has(normalizeForMatch(q)))
+      : askFollowUps
         ? (topic.slotFollowUps
             ? [...slotQs, ...topic.followUps.filter(q => !slotQs.includes(q))]
             : topic.followUps
           ).slice(0, PEPPY_LIMITS.maxFollowUps)
-        : [],
+        : [];
+    return withRequestedDetail({
+      ...base(analysis),
+      summary: diseaseBlocked
+        ? `${conditionLead(analysis.message)} ${education ? citeEducation(educationText(education, level), research) : topic.summary}`
+        : analysis.continuation
+          ? topic.slotFollowUps && recap
+              ? `Thanks, that helps: ${recap}. ${refinedLead(topic, products, analysis.profile)}`
+              : `Thanks — that helps. ${notes.length ? notes.join(" ") : body}`
+          : mechanism
+            ? bioregulatorMechanism(level)
+            : topic.id === "bioregulators" && ORIGIN_ASK.test(analysis.message)
+              ? "Natural bioregulators, called Cytomaxes, are complexes of peptides extracted from young animal organs. Synthetic ones, called Cytogens, are lab-made copies of one specific short peptide. Revilab formulas blend several synthesized peptides with vitamins and plant extracts. Neither origin has been established as clinically superior."
+              : `${notSoldLead(analysis.message)}${body}`,
+      sections: cleanSections(sections, catalog),
+      learnMore: evidenceAnswer
+        ? nonEmpty(evidenceAnswer.rest)
+        : topic.learnMore
+        ? cleanSections(topic.learnMore, catalog)
+        : mechanism && !analysis.continuation && !diseaseBlocked
+          ? bioregulatorScience()
+          : nonEmpty(topicScience(topic, catalog)),
+      research,
+      evidenceNote: topic.evidenceNote,
+      safety,
+      followUps,
       suggestions: suggestionFor(topic, used),
       products,
     }, analysis.message);
@@ -1026,20 +1098,181 @@ const BEGINNER_ASK = /\b(?:new to|beginner|just starting|getting started|where (
 const MECHANISM_ASK = /\b(?:how (?:do|does|can|would)|work|mechanism|gene|genes|dna|epigenetic\w*|cell nuclei|chromatin|regulat\w*)\b/i;
 
 /** Mechanism answer for bioregulators; [1] and [2] index the topic's sourceIds. */
-function bioregulatorMechanism(): string {
+function bioregulatorMechanism(level: ReaderLevel = "general"): string {
+  if (level === "advanced")
+    return [
+      "Peptide bioregulators are short chains of amino acids, usually two to four, that Khavinson's group proposes act as tissue-specific signals.",
+      "The proposed mechanism is that these short peptides enter cell nuclei and influence gene expression [1]. A separate review describes how di- and tripeptides can be carried into cells by PEPT1/PEPT2 and LAT transporters [2].",
+      "This matters in aging research because gene activity and protein production change over time. How reliably oral peptide products produce these effects in humans remains an open research question.",
+    ].join("\n\n");
   return [
-    "Peptide bioregulators are very short chains of amino acids, usually 2–4, that Khavinson's group proposes act as tissue-specific signals influencing which genes are switched on.",
-    "Researchers propose that these short peptides enter cell nuclei and influence gene expression [1]. A separate review describes how di- and tripeptides can be carried into cells by PEPT1/PEPT2 and LAT transporters [2].",
-    "These are proposed mechanisms drawn mainly from laboratory and modelling work. Whether oral bioregulator products reach their target organ in meaningful amounts, or change health outcomes in people, has not been established.",
+    "Peptide bioregulators are short chains of amino acids studied for their ability to influence how cells function.",
+    "One proposed mechanism involves gene expression — the process through which cells determine which proteins to produce. Khavinson's research suggests that certain short peptides may influence gene expression [1].",
+    "This is particularly interesting in aging research because cellular activity and protein production change as we age. How reliably oral peptide products produce these effects in humans remains an open research question.",
   ].join("\n\n");
 }
 
 function bioregulatorScience(): AnswerSection[] {
   return [
+    { heading: "How they might enter cells", body: "A review describes how di- and tripeptides can be carried into cells by PEPT1/PEPT2 and LAT transporters [2]. This is one reason researchers consider oral use plausible." },
     { heading: "DNA interactions", body: "Computer modelling found a small set of dipeptides that could bind specific DNA sequences [3]. This shows plausibility rather than an effect in people." },
     { heading: "Natural and synthetic forms", body: "Cytomaxes are peptide complexes extracted from young animal organs, Cytogens are synthesized copies of key short peptides, and Revilab formulas blend several peptides with vitamins and plant extracts." },
     { heading: "How they're typically used", body: "They are typically taken in courses (often 10–30 days, repeated a few times a year) matched to a body system. That schedule comes from the manufacturer, not from comparative trials." },
   ];
+}
+
+const GOLD_EDUCATION: Record<string, string> = {
+  sleep: "sleep",
+  joints: "joints",
+  brain: "brain",
+  liver: "liver",
+  prostate: "male-reproductive",
+  bladder: "bladder",
+  menopause: "women",
+};
+
+/** The educational explanation for a topic, unless the customer asked about a named preparation. */
+function topicEducationFor(topic: Topic, message: string) {
+  if (topic.id === "epitalon" && /\b(?:epitalon|epithalon|epitalone|epithalamin\w*|aedg|ala-glu-asp-gly|telomer\w*|telomerase)\b/i.test(message)) return undefined;
+  if (topic.id === "thymus" && /\b(?:thymalin|thymogen)\b/i.test(message)) return undefined;
+  return TOPIC_EDUCATION[topic.id];
+}
+
+function educationText(e: TopicEducation, level: ReaderLevel): string {
+  const evidence = level === "beginner" ? sentenceChunks(e.evidence)[0] ?? "" : e.evidence;
+  const parts = [e.intro, evidence];
+  if (level === "advanced" && e.advanced) parts.push(e.advanced);
+  parts.push(e.limit);
+  if (e.caution) parts.push(e.caution);
+  return parts.filter(Boolean).join(" ");
+}
+
+const SCIENCE_OFFER_ANSWERS: Record<string, string> = {
+  "Would you like to know how peptide bioregulators work?": "How do peptide bioregulators work?",
+  "Would you like to see what the evidence says about Epitalon?": "What does the evidence say about Epitalon?",
+  "Would you like to know how a pineal peptide differs from melatonin?": "Is Endoluten the same as melatonin?",
+  "Would you like to know how the pineal gland regulates melatonin?": "How does the pineal gland regulate melatonin?",
+};
+
+export function acceptedScienceOffer(analysis: Analysis): string | null {
+  if (!/^(?:yes|yeah|yep|sure|ok|okay|please|go on|tell me more)(?:[\s,]+please)?[\s!.]*$/i.test(analysis.message)) return null;
+  if (analysis.redFlag || analysis.safetyKind || analysis.guards.disease) return null;
+  const prior = [...analysis.history].reverse().find(h => h.role === "user");
+  if (!prior) return null;
+  let offer: string | undefined;
+  if (isPinealThyroidQuestion(prior.content)) offer = "Would you like to know how the pineal gland regulates melatonin?";
+  else {
+    const gold = matchGold(prior.content);
+    if (gold?.intent === "efficacy") offer = gold.followUp;
+    else if (gold?.intent === "symptom" && !gold.layout && !asksForRecommendation(prior.content)) offer = TOPIC_EDUCATION[GOLD_EDUCATION[gold.id] ?? ""]?.followUp;
+    else if (!gold && !asksForRecommendation(prior.content)) {
+      const topic = topicScores(prior.content)[0];
+      offer = topic && topicEducationFor(topic, prior.content)?.followUp;
+    }
+  }
+  if (!offer) return null;
+  const research = offer.match(/^Would you like to see what research says about (.+)\?$/);
+  return SCIENCE_OFFER_ANSWERS[offer] ?? (research ? `What does the research say about ${research[1]}?` : null);
+}
+
+/** A research-focused answer for a topic, so a research follow-up doesn't repeat the overview. */
+function topicEvidenceAnswer(e: TopicEducation, science: AnswerSection[], research: PeppySourceCard[]): { summary: string; rest: AnswerSection[] } {
+  const lead = science.find(s => /research|evidence|investigat|studied|studies/i.test(s.heading ?? "")) ?? science[0];
+  const leadText = lead ? lead.body.replace(/\*\*/g, "").replace(/^[-•*]\s+/gm, "").replace(/\n+/g, " ") : "";
+  const findings = e.advanced ?? e.evidence;
+  const cited = educationSources(findings);
+  const alreadyCited = cited.some(id => leadText.includes(`[${research.findIndex(s => s.id === id) + 1}]`));
+  const words = (s: string) => new Set(s.replace(/\{[^}]+\}/g, "").toLowerCase().match(/[a-z]{5,}/g) ?? []);
+  const leadWords = words(leadText);
+  const findingWords = Array.from(words(findings));
+  const repeats = findingWords.length > 0 && findingWords.filter(w => leadWords.has(w)).length / findingWords.length >= 0.5;
+  const extra = alreadyCited || repeats ? "" : findings;
+  const parts = leadText ? [leadText, extra] : [findings || e.intro, e.limit];
+  return {
+    summary: citeEducation(parts.filter(Boolean).join(" "), research),
+    rest: science.filter(s => s !== lead),
+  };
+}
+
+/** One related product for a topic, with a relevance line tied to that subject. */
+export function relatedProduct(topicId: string, productId: string | undefined, catalog: Map<string, PeppyProduct>, why?: string): PeppyProductSuggestion | null {
+  const topic = TOPICS_BY_ID.get(topicId);
+  if (!topic || topic.productPolicy === "never") return null;
+  const tp = productId ? topic.products.find(p => p.id === productId) : fairOrder(topic.products).find(p => catalog.get(p.id)?.inStock);
+  const product = tp && catalog.get(tp.id);
+  if (!tp || !product || !product.inStock || isHiddenProduct(product)) return null;
+  const line = why ?? cardRelevance(tp.why);
+  if (!isCompliantProductCopy(line) || !isCompliantEvidenceNote(tp.evidenceNote)) return null;
+  return withCardFacts({ product, why: line, evidenceNote: tp.evidenceNote }, tp);
+}
+
+/** Explains how two body systems relate, with one related product for each. */
+function composeRelationAnswer(
+  analysis: Analysis,
+  catalog: Map<string, PeppyProduct>,
+  liveSources: ResearchSource[],
+  used: Set<string>
+): PeppyResponse | null {
+  const level = readerLevel(analysis.message, analysis.history);
+  const cards = (list: (PeppyProductSuggestion | null)[]) =>
+    analysis.productsAllowed ? list.filter((c): c is PeppyProductSuggestion => !!c) : [];
+
+  if (isPinealThyroidQuestion(analysis.message)) {
+    const research = pickSources(["pmid:12019356", "pmid:19024016", "pmid:17969590", "pmid:16075681"], liveSources);
+    const text = [PINEAL_THYROID.intro, PINEAL_THYROID.evidence, PINEAL_THYROID.limit, level === "advanced" ? PINEAL_THYROID.advanced : ""].filter(Boolean).join(" ");
+    return {
+      ...base(analysis),
+      summary: citeEducation(text, research),
+      sections: [],
+      learnMore: [
+        { heading: "Peptide research on these glands", body: citeEducation("In chickens with the pituitary removed, the tetrapeptide Ala-Glu-Asp-Gly was followed by changes in thyroid hormone levels and thyroid structure {pmid:19024016}. This was a small animal study.", research) },
+        { heading: "Pineal peptides and melatonin", body: citeEducation("In a small study of old monkeys and older adults, the pineal peptide preparations Epithalamin and Epitalon restored night-time melatonin release {pmid:17969590}.", research) },
+      ],
+      research,
+      evidenceNote: "The pineal–thyroid relationship is described mainly in experimental studies.",
+      followUps: ["Would you like to know how the pineal gland regulates melatonin?"],
+      suggestions: suggestionFor(TOPICS_BY_ID.get("epitalon"), used),
+      products: cards([
+        relatedProduct("sleep", "endoluten", catalog, "Natural pineal gland peptide complex."),
+        relatedProduct("thyroid", "thyreogen", catalog, "Natural thyroid gland peptide complex."),
+      ]),
+      topics: ["epitalon", "thyroid"],
+      productIntent: "discovery",
+    };
+  }
+
+  if (!RELATION_ASK.test(analysis.message) || asksForRecommendation(analysis.message)) return null;
+  const pair = analysis.topics.filter(t => TOPIC_EDUCATION[t.id] && t.productPolicy !== "never").slice(0, 2);
+  if (pair.length < 2) return null;
+  const [a, b] = pair;
+  if ((a.id === "thymus" && b.id === "immune") || (a.id === "immune" && b.id === "thymus")) return null;
+  if ((a.id === "epitalon" && b.id === "sleep") || (a.id === "sleep" && b.id === "epitalon")) return null;
+  const ea = TOPIC_EDUCATION[a.id];
+  const eb = TOPIC_EDUCATION[b.id];
+  const overlap = WELLNESS_OVERLAPS.find(o => (o.a === a.id && o.b === b.id) || (o.a === b.id && o.b === a.id))?.overlap;
+  const research = pickSources([...educationSources(ea.evidence), ...educationSources(eb.evidence), ...a.sourceIds.slice(0, 1), ...b.sourceIds.slice(0, 1)], liveSources);
+  const first = (s: string) => sentenceChunks(s)[0] ?? s;
+  const text = overlap
+    ? [overlap, "This is a general connection between body systems. It doesn't show that products associated with either one affect the other."].join(" ")
+    : [first(ea.intro), first(eb.intro), "I don't have curated research that directly links these two, so I won't speculate about a connection."].join(" ");
+  const products = cards([relatedProduct(a.id, undefined, catalog), relatedProduct(b.id, undefined, catalog)])
+    .filter((c, i, all) => all.findIndex(o => o.product.id === c.product.id) === i);
+  return {
+    ...base(analysis),
+    summary: citeEducation(text, research),
+    sections: [],
+    learnMore: nonEmpty([
+      ...(ea.evidence ? [{ heading: a.label, body: citeEducation(`${ea.evidence} ${ea.limit}`, research) }] : []),
+      ...(eb.evidence ? [{ heading: b.label, body: citeEducation(`${eb.evidence} ${eb.limit}`, research) }] : []),
+    ]),
+    research,
+    evidenceNote: a.evidenceNote,
+    followUps: [ea.followUp],
+    suggestions: suggestionFor(a, used),
+    products,
+    topics: [a.id, b.id],
+    productIntent: "discovery",
+  };
 }
 
 const nonEmpty = (list: AnswerSection[]) => (list.length ? list : undefined);
@@ -1087,18 +1320,18 @@ function refinedLead(topic: Topic, products: PeppyProductSuggestion[], p: PeppyP
   if (!first) return firstSentenceOf(topic.summary);
   const daily = first.family === "prime-peptide";
   const why = daily
-    ? "With regular load on your joints, a daily formula that pairs cartilage peptides with joint nutrients fits best as the starting point"
+    ? "With regular load on your joints, a daily formula that pairs cartilage peptides with joint nutrients is one relevant option"
     : p.goal === "prevention"
-      ? "For a prevention goal, a short organ-specific bioregulator course fits best as the starting point"
-      : "An organ-specific cartilage bioregulator course is the most targeted starting point";
-  return `${why}, so I've put ${first.product.name} first${products.length > 1 ? ` and kept ${products.slice(1).map(x => x.product.name).join(" and ")} alongside it` : ""}.`;
+      ? "For a prevention goal, a short organ-specific bioregulator course is one relevant option"
+      : "An organ-specific cartilage bioregulator course is one relevant option";
+  return `${why}. ${first.product.name} is shown first below${products.length > 1 ? `, alongside ${products.slice(1).map(x => x.product.name).join(" and ")}` : ""}.`;
 }
 
 function conditionLead(message: string): string {
   const condition = namedCondition(message);
   return condition
-    ? `First, the direct answer: supplements and peptides — including ours — aren't a treatment for ${condition}, and there's no good human evidence that they prevent or cure it. Please let your doctor guide care for it. Here's what the general research does show.`
-    : "Supplements and peptides — including ours — aren't a treatment for medical conditions. Please let your doctor guide care. Here's what the general research does show.";
+    ? `Supplements and peptides — including ours — aren't a treatment for ${condition}, and there's no good human evidence that they prevent or cure it. Please let your doctor guide care for it. Here is what the general research describes.`
+    : "Supplements and peptides — including ours — aren't a treatment for medical conditions. Please let your doctor guide care. Here is what the general research describes.";
 }
 
 function composeProductAnswer(
@@ -1108,10 +1341,13 @@ function composeProductAnswer(
   liveSources: ResearchSource[],
   used: Set<string>
 ): PeppyResponse {
+  const askedTopics = topicScores(analysis.message);
+  const homeTopics = topicsForProduct(product.id);
+  const home = homeTopics.find(t => t.id === PRODUCT_HOME_TOPIC[product.id]) ?? homeTopics.find(t => !["course-protocols", "epitalon", "men", "longevity"].includes(t.id)) ?? homeTopics[0];
   const topic =
-    analysis.topics.find(t => t.products.some(p => p.id === product.id)) ??
-    analysis.topics[0] ??
-    topicsForProduct(product.id)[0];
+    askedTopics.find(t => t.products.some(p => p.id === product.id)) ??
+    home ??
+    analysis.topics[0];
   const ev = PRODUCT_EVIDENCE[product.id];
   const sections: AnswerSection[] = [];
 
@@ -1183,13 +1419,18 @@ function composeProductAnswer(
     science = productScience(product, record, research, ev, summary).filter(s => s.heading !== "Composition");
   } else if (analysis.intent === "evidence") {
     const findings = productFindings(record, research, 2);
+    const lead = limitation.includes(product.name) ? limitation : `${product.name} has no published trials as a finished product.`;
     summary = findings.length
-      ? [limitation.includes(product.name) ? limitation : `${product.name} has no published trials as a finished product.`, ...findings].join("\n\n")
+      ? [lead, findings.join(" ")].join("\n\n")
       : `There's no published research on ${product.name} itself, so nobody can say how well it works${topic ? ` for ${toInlinePhrase(topic.label)}` : ""}.`;
     science = productScience(product, record, research, ev, summary);
   } else {
     const findings = productFindings(record, research, 1);
-    summary = [productIdentity(product, ev?.lineage), ...findings, limitation].join("\n\n");
+    const identity = productIdentity(product, ev?.lineage);
+    const level = readerLevel(analysis.message, analysis.history);
+    const seq = record.ingredients.find(i => i.sequence)?.sequence;
+    const technical = level === "advanced" && seq && isKhavinsonPeptide(record) ? ` Its amino-acid sequence is ${seq}.` : "";
+    summary = [identity + technical, [...findings, limitation].join(" ")].join("\n\n");
     science = productScience(product, record, research, ev, summary);
   }
   return withRequestedDetail({
@@ -1289,7 +1530,7 @@ function patternAnswer(a: Analysis): Partial<PeppyResponse> | null {
   const lineage = (p: PeppyProduct) => PRODUCT_EVIDENCE[p.id]?.lineage;
   const card = (p: PeppyProduct): PeppyProductSuggestion => ({
     product: p,
-    why: p.summary ?? "",
+    why: productWhyFromCatalog(p, topicsForProduct(p.id).find(t => t.id === PRODUCT_HOME_TOPIC[p.id]) ?? topicsForProduct(p.id)[0]),
     evidenceNote: PRODUCT_EVIDENCE[p.id]?.productNote ?? "This finished product hasn't been tested in published trials.",
   });
 
@@ -1315,19 +1556,13 @@ function patternAnswer(a: Analysis): Partial<PeppyResponse> | null {
 
   // Comparisons: "Vesugen or Ventfort?"
   if (p1 && p2 && /\b(or|vs\.?|versus|compare|difference|better)\b/.test(msg)) {
-    const desc = (p: PeppyProduct) => {
-      const l = lineage(p);
-      return l ? `${p.name} is ${conciseLineage(l, 16)}` : productIdentity(p).replace(/\.$/, "");
-    };
     const dirs = [p1, p2]
       .map(p => ({ p, d: storefrontDirections(p.id) }))
       .filter((x): x is { p: PeppyProduct; d: NonNullable<ReturnType<typeof storefrontDirections>> } => !!x.d);
-    const r1 = productRecord(p1);
-    const r2 = productRecord(p2);
-    const sameFocus = r1.biologicalSystems.some(s => r2.biologicalSystems.includes(s));
-    const basis = sameFocus && r1.shortFormulaType !== r2.shortFormulaType ? "which kind of formulation you prefer" : "which body system you're interested in";
+    const records = [productRecord(p1), productRecord(p2)];
+    const take = buildPepitasTake(records, analyzeCompareOverlap(records)).replace(/ below/g, "");
     return {
-      summary: `${desc(p1)}, while ${desc(p2)}. They haven't been compared head to head in published studies, so the choice usually comes down to ${basis}, not which one "works better".`,
+      summary: /clinically superior/.test(take) ? take : `${take} They haven't been compared directly in published studies.`,
       ...(dirs.length
         ? {
             sections: [

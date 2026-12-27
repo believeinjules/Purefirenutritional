@@ -1,8 +1,8 @@
 /**
  * Short, direct product answers for Pepita's built-in mode.
  *
- * Each answer says what the product is, gives at most one cited research finding, and
- * closes with one line on what remains unestablished. Composition details and further
+ * Each answer says what the product is and why it is of interest, gives at most one cited
+ * research finding, and notes the main limitation. Composition details and further
  * research go under "Explore the science".
  */
 import { buildCompareRecord, type CompareProductRecord } from "../compare.js";
@@ -23,7 +23,7 @@ interface ProductClaim {
 
 /** Statements that restate one verified study's finding. Product-specific ones come first. */
 const PRODUCT_CLAIMS: readonly ProductClaim[] = [
-  { sourceId: "pmid:39518916", productIds: ["pinealon"], claim: "In laboratory research, EDR has shown protective effects against age-related changes in neurons" },
+  { sourceId: "pmid:39518916", productIds: ["pinealon"], claim: "Researchers have studied Pinealon's potential role in protecting brain cells from age-related changes" },
   { sourceId: "pmid:21978084", productIds: ["pinealon"], claim: "In cell cultures, Pinealon limited oxidative stress and cell death" },
   { sourceId: "pmid:17969590", productIds: ["endoluten"], claim: "In a study of old monkeys and older adults, the related pineal preparations Epithalamin and Epitalon restored night-time melatonin release" },
   { sourceId: "pmid:29124531", productIds: ["endoluten"], claim: "Mass spectrometry has detected the AEDG sequence inside the pineal peptide complex" },
@@ -31,12 +31,14 @@ const PRODUCT_CLAIMS: readonly ProductClaim[] = [
   { sourceId: "pmid:35408963", productIds: ["crystagen", "vladonix"], claim: "In a human immune cell line, several Khavinson peptides changed cell proliferation and inflammatory signalling" },
   { sourceId: "pmid:32399807", productIds: ["cartalax"], claim: "In laboratory research, AED changed the expression of ageing-related genes in human bone-marrow stem cells" },
   { sourceId: "pmid:18306703", productIds: ["cartalax"], claim: "In rats, the AED peptide limited bone-density loss after ovary removal" },
+  { sourceId: "pmid:36611900", productIds: ["vesugen"], claim: "A research review examines ageing-related inflammation in heart and vessel cells and where vascular peptides might act" },
   { sourceId: "pmid:32399807", productIds: ["vesugen"], claim: "In laboratory research, KED changed the expression of ageing-related genes in human bone-marrow stem cells" },
   { sourceId: "pmid:30859383", productIds: ["visoluten"], claim: "A research overview describes how retinal peptides are proposed to act on gene expression in the retina" },
   { sourceId: "pmid:25408528", productIds: ["ventfort"], claim: "In ageing vascular cell cultures, short vascular peptides increased cell-renewal markers" },
   { sourceId: "pmid:27383168", productIds: ["ventfort"], claim: "In old rats, a vascular peptide preparation increased microvessel density in the brain cortex" },
-  { sourceId: "pmid:36611900", productIds: ["chelohart", "ventfort", "vesugen"], claim: "A research review examines ageing-related inflammation in heart and vessel cells and where vascular peptides might act" },
+  { sourceId: "pmid:36611900", productIds: ["chelohart", "ventfort"], claim: "A research review examines ageing-related inflammation in heart and vessel cells and where vascular peptides might act" },
   { sourceId: "pmid:24958378", productIds: ["pielotax"], claim: "In ageing kidney-cell cultures, a kidney polypeptide complex activated cell-renewal markers" },
+  { sourceId: "pmid:16075681", productIds: ["thyreogen"], claim: "A controlled study examined a thyroid peptide bioregulator in older residents with reduced thyroid function" },
   { sourceId: "pmid:29624410", productIds: ["panaxod"], claim: "A systematic review of 10 studies found modest evidence that ginseng reduces fatigue" },
   { sourceId: "pmid:33742704", productIds: ["prime-peptide-collagen"], claim: "A meta-analysis of 19 trials found that hydrolysed collagen improved skin hydration and elasticity compared with placebo" },
   { sourceId: "pmid:39518916", sequences: ["KED"], claim: "In laboratory research, the KED peptide reduced age-related changes in neurons" },
@@ -57,7 +59,7 @@ const PRODUCT_CLAIMS: readonly ProductClaim[] = [
 /** General mechanism statement, used only for peptide products with no product-specific finding. */
 const GENERAL_CLAIM: ProductClaim = {
   sourceId: "pmid:34834147",
-  claim: "Researchers propose that short peptides can enter cell nuclei and influence gene expression",
+  claim: "Khavinson's research suggests that short peptides may enter cell nuclei and influence gene expression",
 };
 
 export const GENERAL_PEPTIDE_SOURCE = GENERAL_CLAIM.sourceId;
@@ -90,9 +92,72 @@ export function productFindings(record: CompareProductRecord, sources: readonly 
   return out;
 }
 
+/** Tissue and intended purpose for each Khavinson bioregulator, from the catalog. */
+const KHAVINSON_TISSUE: Record<string, { tissue: string; purpose: string; why: string }> = {
+  bonomarlot: { tissue: "bone marrow", purpose: "support blood formation", why: "Bone marrow is where new blood cells are made." },
+  bonothyrk: { tissue: "parathyroid gland", purpose: "support parathyroid function", why: "The parathyroid glands help keep calcium balanced in the body." },
+  cartalax: { tissue: "cartilage", purpose: "support cartilage and joints", why: "Cartilage is the cushioning tissue in joints, and it renews itself slowly." },
+  cerluten: { tissue: "brain", purpose: "support brain and nervous system health", why: "It contains a mixture of peptides rather than one defined sequence." },
+  chelohart: { tissue: "heart muscle", purpose: "support heart health", why: "Heart muscle works continuously, which makes its upkeep a focus of aging research." },
+  chitomur: { tissue: "bladder", purpose: "support bladder function", why: "The bladder's lining and muscle work together to store and release urine." },
+  chonluten: { tissue: "bronchial", purpose: "support respiratory health", why: "The bronchi are the airways that carry air into the lungs." },
+  crystagen: { tissue: "thymus", purpose: "support immune function", why: "The thymus is where T cells, a key part of the immune system, mature." },
+  endoluten: { tissue: "pineal gland", purpose: "support the body's daily rhythm", why: "The pineal gland releases melatonin at night to help set the body clock." },
+  glandokort: { tissue: "adrenal gland", purpose: "support the body's stress response", why: "The adrenal glands release hormones that coordinate the stress response." },
+  gotratix: { tissue: "muscle", purpose: "support muscle function", why: "Muscle tissue continually rebuilds itself in response to activity." },
+  libidon: { tissue: "prostate", purpose: "support prostate health", why: "The prostate produces fluid that supports sperm." },
+  ovagen: { tissue: "liver", purpose: "support the liver and digestive tract", why: "The liver processes nutrients and clears many substances from the blood." },
+  pielotax: { tissue: "kidney", purpose: "support kidney function", why: "The kidneys filter waste from the blood and balance fluids." },
+  sigumir: { tissue: "cartilage and bone", purpose: "support joint health", why: "Cartilage cushions the joints and renews itself slowly." },
+  stamakort: { tissue: "stomach", purpose: "support stomach function", why: "The stomach lining is renewed frequently as it handles digestion." },
+  suprefort: { tissue: "pancreas", purpose: "support pancreatic function", why: "The pancreas makes digestive enzymes and hormones such as insulin." },
+  svetinorm: { tissue: "liver", purpose: "support liver function", why: "The liver processes nutrients and clears many substances from the blood." },
+  taxorest: { tissue: "bronchial", purpose: "support respiratory health", why: "The bronchi are the airways that carry air into the lungs." },
+  testoluten: { tissue: "testicular", purpose: "support male reproductive function", why: "The testes produce testosterone and sperm." },
+  thyreogen: { tissue: "thyroid gland", purpose: "support thyroid function", why: "The thyroid's hormones set the pace of the body's energy use." },
+  ventfort: { tissue: "blood vessel", purpose: "support circulation", why: "The lining of blood vessels helps regulate blood flow." },
+  vesugen: { tissue: "vascular", purpose: "support blood vessel health", why: "The lining of blood vessels helps regulate blood flow." },
+  visoluten: { tissue: "eye tissue", purpose: "support eye health", why: "The retina is the light-sensing layer at the back of the eye." },
+  vladonix: { tissue: "thymus", purpose: "support immune function", why: "The thymus is where T cells, a key part of the immune system, mature." },
+  zhenoluten: { tissue: "ovarian", purpose: "support ovarian function", why: "The ovaries produce hormones that shape the menstrual cycle." },
+};
+
 const IDENTITY_OVERRIDES: Record<string, string> = {
-  pinealon: "Pinealon is a synthetic peptide composed of three amino acids (EDR), studied primarily in relation to brain function and cellular aging.",
+  pinealon: "Pinealon is a short synthetic peptide developed to support brain health. It consists of three amino acids and belongs to the Khavinson peptide bioregulator family.",
   "revilab-anti-age-serum-5": "Revilab Evolution Anti-A.G.E. Serum №5 is a topical facial serum that combines a synthesized pineal peptide complex with cosmetic peptides, botanical actives and hyaluronic acid.",
+  "revilab-anti-age": "Revilab Anti-A.G.E. is an antioxidant formula that combines carnosine, taurine, alpha-lipoic acid, astaxanthin and rosemary extract.",
+  "prime-peptide-brain": "Prime Peptide Brain is a formula for focus and memory support that pairs the IPH AGAP peptide with magnesium, choline, GABA and zinc.",
+  "prime-peptide-joints": "Prime Peptide Joints is a joint support formula that pairs IPH peptide complexes with glucosamine, MSM and PEA.",
+  "prime-peptide-omega": "Prime Peptide Omega is an immune support formula that pairs a thymus-focused peptide with omega 3-6-9 fatty acids.",
+  "prime-peptide-protect": "Prime Peptide Protect is an antioxidant formula that pairs IPH peptides with broccoli extract and mushrooms.",
+  ensil: "Ensil is a formula for energy metabolism that combines CoQ10, L-carnitine and B vitamins.",
+  revimite: "Revimite is a formula that combines iron and B vitamins with plant extracts such as pomegranate and green tea.",
+  getrufline: "Getrufline is a chewable bitter herbal formula intended for digestive comfort.",
+  felicita: "Felicita is a mood-support formula intended for a balanced mood and stress resilience.",
+  "zinsil-t": "Zinsil-T is a formula that combines zinc, glycine and vitamin B6.",
+  "gpl-femme": "GPL Femme is a women's formula that combines pineal, brain, vascular, liver, thyroid and ovarian peptide complexes.",
+  "gpl-man": "GPL Man is a men's formula that combines pineal, brain, vascular, liver, pancreas and testes peptide complexes.",
+  "mesotel-ultra": "Mesotel Ultra is a choline-based liquid that also contains alpha-lipoic acid and brain and vascular peptide complexes.",
+  mesotel: "Mesotel is a choline-based formula intended for brain, liver and cardiovascular function.",
+  "mesotel-neo": "Mesotel Neo is a choline-based antioxidant formula with gotu kola, goji, zinc, vitamins and resveratrol.",
+  "mesotel-beauty": "Mesotel Beauty is a choline-based antioxidant formula for skin with gotu kola, goji, zinc and vitamins.",
+  "pinalex-tab": "Pinalex Tab is an eye-focused tablet that combines lutein, astaxanthin, blueberry and taurine with a retinal peptide complex.",
+  "alvenorm-forte": "Alvenorm Forte is an herbal liquid with thyme, Iceland moss, licorice root and plantain, traditionally used for the airways.",
+  volustom: "Volustom is a dietary fiber formula intended for digestive comfort and regularity.",
+  digemax: "Digemax is a digestive enzyme formula intended for comfortable digestion.",
+  imusil: "Imusil is a formula intended to support immune function and skin.",
+  "complex-3d": "Complex 3D is an antioxidant blend with vitamins C, E and A, selenium, cysteine and dihydroquercetin.",
+  "complex-3r": "Complex 3R is an antioxidant formula that combines dihydroquercetin, resveratrol and coenzyme Q10.",
+  levain: "Levain is a blend of nine plant adaptogens intended for stress resilience.",
+  likam: "Likam is a formula intended to support liver function and bile flow.",
+  mamiton: "Mamiton is an herbal formula with motherwort, hops, nettle and resveratrol, designed around the female reproductive system.",
+  pangluin: "Pangluin is a pancreas-focused formula intended for healthy carbohydrate metabolism.",
+  reviplant: "Reviplant is a botanical formula intended for liver and immune function.",
+  "reviform-cocktail": "Reviform Cocktail is a protein, vitamin and mineral shake.",
+  revifort: "Revifort is a formula that combines four mushrooms: shiitake, reishi, maitake and cordyceps.",
+  renefort: "Renefort is an herbal formula with cowberry leaf, horsetail and magnesium, intended for kidney function.",
+  "anti-age-nb-activity": "Anti-Age Complex NB Activity is described by its maker as an energy concentrate for everyday vitality.",
+  "anti-age-nb-health": "Anti-Age Complex NB Health is positioned by its maker as a protector against glycation, a process in which sugars attach to proteins.",
 };
 
 const sentence = (t: string) => (/[.!?]$/.test(t) ? t : `${t}.`);
@@ -125,10 +190,36 @@ export function conciseLineage(lineage: string, maxWords = 24): string {
   return plain;
 }
 
+const AMINO_COUNT: Record<number, string> = { 2: "two", 3: "three", 4: "four" };
+
+/** What a Khavinson bioregulator is and why its tissue is of interest. */
+function khavinsonIdentity(p: PeppyProduct, record: CompareProductRecord): string | null {
+  const t = KHAVINSON_TISSUE[p.id];
+  if (!t || !isKhavinsonPeptide(record)) return null;
+  if (/cytogen/i.test(record.shortFamily)) {
+    const seq = record.ingredients.find(i => i.sequence)?.sequence;
+    const count = seq ? AMINO_COUNT[seq.length] : undefined;
+    const length = count ? ` It consists of ${count} amino acids and belongs to the Khavinson peptide bioregulator family.` : " It belongs to the Khavinson peptide bioregulator family.";
+    return `${p.name} is a short synthetic ${t.tissue} peptide developed to ${t.purpose}.${length}`;
+  }
+  return `${p.name} is a natural ${t.tissue} peptide complex from the Khavinson bioregulator family, developed to ${t.purpose}. ${t.why}`;
+}
+
 /** One clean sentence saying what a product is. */
 export function productIdentity(p: PeppyProduct, lineage?: string): string {
   if (IDENTITY_OVERRIDES[p.id]) return IDENTITY_OVERRIDES[p.id];
-  if (lineage) return sentence(`${p.name} is ${conciseLineage(lineage)}`);
+  const record = productRecord(p);
+  const khavinson = khavinsonIdentity(p, record);
+  if (khavinson) return khavinson;
+  if (lineage) {
+    const short = conciseLineage(lineage);
+    const revilab = short.match(/^a (multi-peptide oral|sublingual liquid) formula( for (?:men|women))? that combines synthesized (.+?) peptides( with added nutrients)?$/);
+    if (revilab) {
+      const form = revilab[1].startsWith("sublingual") ? "an under-the-tongue liquid formula" : "a multi-peptide formula";
+      return `${p.name} is ${form}${revilab[2] ?? ""} that combines synthesized ${revilab[3]} peptide complexes${revilab[4] ? " with additional nutrients" : ""}.`;
+    }
+    return sentence(`${p.name} is ${short}`);
+  }
   const summary = (p.summary ?? "").replace(/\s+/g, " ").trim();
   if (!summary) return `${p.name} is in our catalog.`;
   const esc = p.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -138,13 +229,6 @@ export function productIdentity(p: PeppyProduct, lineage?: string): string {
     .replace(/,? developed at the St\. Petersburg Institute of Bioregulation and Gerontology/i, "")
     .replace(/[.…]+$/, "")
     .trim();
-  const record = productRecord(p);
-  if (isKhavinsonPeptide(record)) {
-    const seq = record.ingredients.find(i => i.sequence)?.sequence;
-    let base = first.replace(/^(?:A|An) /, m => m.toLowerCase());
-    if (seq && !base.includes(seq)) base = /\((AC-\d+);[^)]*\)/.test(base) ? base.replace(/\((AC-\d+);[^)]*\)/, `($1, ${seq})`) : `${base}, built on the ${seq} sequence`;
-    return sentence(`${p.name} is ${base}`);
-  }
   if (/^(?:enriched|built|formulated|designed)\b/i.test(first)) return sentence(`${p.name} is ${toInlinePhrase(first)}`);
   if (/^(?:supports|contains|combines|provides)\b/i.test(first)) return sentence(`${p.name} ${toInlinePhrase(first)}`);
   if (/^(?:a|an|the)\s/i.test(first)) return sentence(`${p.name} is ${toInlinePhrase(first)}`);
@@ -156,14 +240,29 @@ export function productIdentity(p: PeppyProduct, lineage?: string): string {
 
 /** One short closing line on what is not established. */
 export function productLimitation(p: PeppyProduct, note?: string): string {
-  if (p.id === "pinealon") return "Its clinical benefits in humans remain insufficiently established.";
-  if (!note) return "There is no published research on this exact product, so its effects have not been shown.";
+  if (p.id === "pinealon") return "Most of this evidence comes from laboratory research.";
+  if (p.id === "thyreogen") return "Thyreogen itself hasn't been tested in published trials, and it is not a substitute for thyroid medicine.";
+  if (p.id === "endoluten") return "Most of this research used injectable preparations, and Endoluten itself has no published human trials.";
+  if (p.id === "vladonix") return "This research used injectable Thymalin and laboratory models rather than Vladonix itself.";
+  if (p.id === "visoluten") return "Related human studies used injectable retinal preparations rather than Visoluten itself.";
+  if (p.id === "gotratix") return "There are no published trials of Gotratix itself.";
+  if (p.id === "prime-peptide-collagen") return "That research is on collagen in general rather than this finished formula.";
+  if (p.id === "retisil") return "Trials of lutein and zeaxanthin used specific formulas rather than Retisil itself.";
+  if (p.id === "revilab-anti-age-serum-5") return "The finished serum has not been tested in published clinical trials.";
+  if (p.id === "revilab-pro-elements") return "The finished formula itself has not been tested in published trials.";
+  if (!note) {
+    return isKhavinsonPeptide(productRecord(p))
+      ? "This is a proposed mechanism, and this exact product has not been tested in published research."
+      : "The finished formula itself has not been tested in published research.";
+  }
   const first = sentenceChunks(note.replace(/\s+/g, " ").trim())[0] ?? note;
   if (/as a finished formula has no PubMed-indexed trials/.test(first)) return "The finished formula itself has not been tested in published trials.";
-  if (answerWordCount(first) <= 24) return first;
+  if (/isn't indexed in PubMed/.test(first)) return "Most of this evidence comes from laboratory research rather than trials of the finished product.";
+  if (/no published human trials; .*research is (?:in cells|cell and rat work)/.test(first)) return "Most of this evidence comes from laboratory research.";
+  if (answerWordCount(first) <= 24) return first.replace("We found no PubMed-indexed human trials", "There are no published human trials");
   const clause = first.split(/;\s*/)[0].replace(/[.,]$/, "");
   if (answerWordCount(clause) >= 6) return sentence(clause);
-  return "Its clinical benefits in humans remain insufficiently established.";
+  return "Its effects in people have not been established.";
 }
 
 /** Deeper material for the collapsed "Explore the science" section. */
@@ -177,15 +276,25 @@ export function productScience(
   const out: AnswerSection[] = [];
   const more = productFindings(record, sources, 3).filter(f => !shown.includes(f));
   if (more.length) out.push({ heading: "Further research", body: more.join(" ") });
-  if (evidence) {
-    if (conciseLineage(evidence.lineage) !== evidence.lineage)
-      out.push({ heading: "Composition", body: sentence(`${p.name} is ${evidence.lineage}`) });
-    if (!shown.includes(evidence.productNote)) out.push({ heading: "What remains unestablished", body: evidence.productNote });
-  } else if (isKhavinsonPeptide(record)) {
+  const tissue = KHAVINSON_TISSUE[p.id];
+  const seq = record.ingredients.find(i => i.sequence)?.sequence;
+  if (p.id === "pinealon" || (tissue && /cytogen/i.test(record.shortFamily))) {
+    const why = tissue?.why ?? "Brain cells become more vulnerable to stress with age, which is why researchers study peptides associated with the brain.";
     out.push({
-      heading: "What remains unestablished",
-      body: "Most available research examines related peptides rather than this exact oral formulation, and clinical benefits in humans have not been established.",
+      heading: "Why researchers study it",
+      body: `${why}${seq ? ` Its amino-acid sequence is known as ${seq}.` : ""} Synthetic bioregulators like this are called Cytogens.`,
     });
+  } else if (tissue && /cytomax/i.test(record.shortFamily)) {
+    out.push({
+      heading: "How it's made",
+      body: `${p.name} is a Cytomax, a natural complex of peptides extracted from the tissue of young animals. The idea behind it is that these peptides may act as signals to the tissue they came from.`,
+    });
+  }
+  if (evidence) {
+    if (!tissue && !shown.includes(evidence.lineage) && (conciseLineage(evidence.lineage) !== evidence.lineage || /^revilab-/.test(p.id)))
+      out.push({ heading: "Composition", body: sentence(`${p.name} is ${evidence.lineage}`) });
+    const note = evidence.productNote.replace(/\s*Note: EU web page prints[^.]*\.?/, "").trim();
+    if (!shown.includes(note) && answerWordCount(note) >= 14) out.push({ heading: "Limits of the evidence", body: note });
   }
   return out;
 }
