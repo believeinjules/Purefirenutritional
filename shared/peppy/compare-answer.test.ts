@@ -98,7 +98,7 @@ describe("Compare with Pepita — server/engine & prompt safeguards", () => {
   });
 
   it("includes Julia's conversational rules and preferred scientific wording without unverified 'ongoing' claims", () => {
-    expect(PEPPY_SYSTEM_PROMPT).toContain("Keep initial answers concise (~40–90 words)");
+    expect(PEPPY_SYSTEM_PROMPT).toContain("about 40–80 words");
     expect(PEPPY_SYSTEM_PROMPT).toContain("Ask at most ONE clarifying question at a time");
     expect(PEPPY_SYSTEM_PROMPT).not.toContain("Research into this formulation is ongoing.");
     expect(PEPPY_SYSTEM_PROMPT).toContain("Do not claim that research is ongoing unless that is verified.");

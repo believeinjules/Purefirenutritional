@@ -503,6 +503,9 @@ export const TOPICS: Topic[] = [
     label: "How peptide bioregulators work",
     patterns: [
       /\b(bioregulators?|cytomax\w*|cytogens?|short peptides?|peptide bioregulat\w*|how (?:do|does) (?:the )?peptides? work|what are peptides?)\b/i,
+      /\bkhavinson(?:'s)? peptides?\b/i,
+      /\bpeptides?\b.{0,40}\b(?:gene expression|genes?|dna|epigenetic\w*|cell nuclei|chromatin)\b|\b(?:gene expression|dna|epigenetic\w*)\b.{0,40}\bpeptides?\b/i,
+      /\bnatural\b.{0,20}\bsynthetic\b.{0,20}\bpeptides?\b|\bsynthetic\b.{0,20}\bnatural\b.{0,20}\bpeptides?\b/i,
     ],
     summary:
       "Peptide bioregulators are very short chains of amino acids, usually 2–4, that Khavinson's group proposes act as tissue-specific signals influencing which genes are switched on. Cytomaxes are peptide complexes extracted from young animal organs, Cytogens are synthesized copies of key short peptides, and Revilab formulas blend several peptides with vitamins and plant extracts.",

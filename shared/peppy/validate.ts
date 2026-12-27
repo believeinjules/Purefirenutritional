@@ -62,6 +62,14 @@ export function parseLlmJson(raw: string): Record<string, unknown> | null {
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+
+/** Caps long prose on a sentence boundary, never mid-sentence. */
+function clampSentences(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "), cut.lastIndexOf(".\n"));
+  return end > 0 ? cut.slice(0, end + 1).trim() : clampText(text, max);
+}
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 function cleanList(v: unknown, max: number, maxLen: number): string[] {
@@ -103,7 +111,7 @@ export function validateLlmAnswer(input: {
 
   // Summary (required).
   const summaryClean = sanitizeAnswerProse(
-    clampText(str(data.summary), 900),
+    clampSentences(str(data.summary), 3200),
     names
   );
   report.removedSentences += summaryClean.removed;

@@ -25,6 +25,18 @@ import { findMentionedProducts } from "./catalog.js";
 import { RESEARCH_REGISTRY } from "./research-registry.js";
 import { getProductFacts } from "../product-facts.js";
 import { goldResponse, matchGold } from "./gold.js";
+import { answerWordCount, asksForDetail } from "./disclosure.js";
+import {
+  GENERAL_PEPTIDE_SOURCE,
+  conciseLineage,
+  ingredientAnswer,
+  isKhavinsonPeptide,
+  productFindings,
+  productIdentity,
+  productLimitation,
+  productRecord,
+  productScience,
+} from "./product-brief.js";
 import { isShippingQuestion, shippingAnswer } from "./shipping.js";
 import {
   DIETARY_QUESTION,
@@ -122,6 +134,10 @@ const EVIDENCE =
   /\b(does|do|did|is|are|can)\b.{0,60}\b(work|works|help|helps|effective|legit|real|proven|worth it)\b|\b(evidence|proof|studies|study|research|trials?|science behind|scam)\b/i;
 const SAFETY =
   /\b(safe|safety|side[- ]?effects?|interact\w*|contraindicat\w*|allerg\w*|dangerous|risks?|combine|combining|together with|mix(?:ing)? with|at the same time as|while (?:pregnant|breast ?feeding|nursing|on)|(?:take|use|taking)\b.{1,40}\bwith\b)\b/i;
+const PRICE =
+  /\b(?:price|prices|pricing|cost|costs|expensive|cheap|cheaper)\b|\bhow much (?:is|are|does|do)\b(?!.*\b(?:take|use|need|should)\b)/i;
+const INGREDIENTS = /\b(?:ingredients?|what(?:'s| is) in|what does .+ contain|composition|made of)\b/i;
+const FDA_APPROVAL = /\bfda\b.{0,30}\b(?:approv\w*|regulat\w*|evaluat\w*)|\b(?:approv\w*|regulat\w*|evaluat\w*)\b.{0,30}\bfda\b/i;
 const DOSAGE =
   /\b(how (?:much|many|often|long)|dosage|dosing|dose|doses|when (?:should|do) i take|how (?:do|should) i (?:take|use)|protocol|course length|cycle)\b/i;
 const INFO =
@@ -168,6 +184,8 @@ function topicScores(text: string): Topic[] {
     "revilab-origin": 4,
     "revilab-aa-complexes": 4,
   };
+  // "How do peptides work?" asks for the mechanism, not whether they work.
+  if (/\bhow (?:do|does|can|would)\b.{0,40}\bwork\b/.test(t)) priority.bioregulators = 4;
   scored.sort(
     (a, b) =>
       (priority[b.topic.id] ?? 0) - (priority[a.topic.id] ?? 0) ||
@@ -316,7 +334,7 @@ export function analyze(input: {
 
   let intent: Intent = "general";
   if (safetyKind || SAFETY.test(message)) intent = "safety";
-  else if (DOSAGE.test(message) && mentioned.length) intent = "dosage";
+  else if (DOSAGE.test(message) && mentioned.length && !PRICE.test(message)) intent = "dosage";
   else if (
     mentioned.length &&
     (EVIDENCE.test(message) ||
@@ -337,6 +355,7 @@ export function analyze(input: {
     mentioned.length === 0 &&
     !safetyKind &&
     !HEALTH_WORDS.test(message) &&
+    !FDA_APPROVAL.test(message) &&
     !continuation;
 
   const blocked = productsBlockedBy(guards) as string[];
@@ -752,17 +771,6 @@ const NOT_SOLD: { re: RegExp; lead: string }[] = [
     lead: "Cortexin is an injectable brain polypeptide preparation from Russian clinical research, and Pure Fire doesn't sell it. Here's what we carry for the same tissue. ",
   },
 ];
-/** "Cerluten — Cerluten is a … believed…" → "a … complex (A-5), extracted from …" (one clean sentence). */
-function shortDescription(p: PeppyProduct): string {
-  let t = (p.summary ?? "").trim();
-  if (!t) return "in our catalog";
-  const esc = p.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  t = t.replace(new RegExp(`^${esc}\\s*[—–-]\\s*`, "i"), "");
-  t = t.replace(new RegExp(`^${esc}\\s+is\\s+`, "i"), "");
-  const first = sentenceChunks(t)[0].replace(/[.…]+$/, "");
-  return first.replace(/^A /, "a ").replace(/^An /, "an ");
-}
-
 function notSoldLead(message: string): string {
   return NOT_SOLD.find(x => x.re.test(message))?.lead ?? "";
 }
@@ -801,7 +809,11 @@ export function composeFallback(
     );
     const t = TOPICS_BY_ID.get(gold.id) ?? TOPICS_BY_ID.get(gold.sourceIds.find(i => i.startsWith("topic:"))?.slice(6) ?? "");
     if (!g.learnMore && t?.learnMore) g.learnMore = t.learnMore;
-    return g;
+    else if (!g.learnMore && t && !g.layout && gold.intent !== "red-flag") {
+      const science = topicScience(t, catalog);
+      if (science.length) g.learnMore = science;
+    }
+    return gold.intent === "red-flag" || g.layout ? g : withRequestedDetail(g, analysis.message);
   }
 
   // 1) Emergencies short-circuit everything.
@@ -855,6 +867,25 @@ export function composeFallback(
       sections: [],
       suggestions: suggestionFor(undefined, used),
       showDisclaimer: false,
+      topics: [],
+    };
+  }
+
+  if (FDA_APPROVAL.test(analysis.message) && !analysis.guards.disease) {
+    const named = analysis.mentioned[0];
+    if (named?.id === "revilab-anti-age-serum-5")
+      return {
+        ...base(analysis),
+        summary: `${named.name} is a cosmetic skincare product, not a drug, so it is not subject to FDA premarket approval for effectiveness.`,
+        sections: [],
+        suggestions: suggestionFor(undefined, used),
+        topics: [],
+      };
+    return {
+      ...base(analysis),
+      summary: `${named ? named.name + " is sold as a dietary supplement." : "Our products are sold as dietary supplements."} Like other dietary supplements, ${named ? "it is" : "they are"} not subject to FDA premarket approval for effectiveness. I can walk you through the research, documentation or composition behind ${named ? "it" : "any product you're considering"}.`,
+      sections: [],
+      suggestions: suggestionFor(undefined, used),
       topics: [],
     };
   }
@@ -929,7 +960,7 @@ export function composeFallback(
         body: "Because you mentioned a diagnosed condition, I won't suggest products for it — supplements aren't a treatment. Please involve your doctor before adding anything.",
       };
     }
-    return {
+    return withRequestedDetail({
       ...base(analysis),
       summary: diseaseBlocked
         ? `${conditionLead(analysis.message)} ${topic.summary}`
@@ -937,9 +968,17 @@ export function composeFallback(
           ? topic.slotFollowUps && recap
             ? `Thanks, that helps: ${recap}. ${refinedLead(topic, products, analysis.profile)}`
             : `Thanks — that helps. ${topic.summary}`
-          : `${notSoldLead(analysis.message)}${topic.summary}`,
+          : topic.id === "bioregulators" && MECHANISM_ASK.test(analysis.message)
+            ? bioregulatorMechanism()
+            : topic.id === "bioregulators" && ORIGIN_ASK.test(analysis.message)
+              ? "Natural bioregulators, called Cytomaxes, are peptide complexes extracted from young animal organs. Synthetic ones, called Cytogens, are synthesized copies of key short peptides. Revilab formulas blend several synthesized peptides with vitamins and plant extracts. Neither origin has been established as clinically superior."
+              : `${notSoldLead(analysis.message)}${topic.summary}`,
       sections: cleanSections(sections, catalog),
-      learnMore: topic.learnMore ? cleanSections(topic.learnMore, catalog) : undefined,
+      learnMore: topic.learnMore
+        ? cleanSections(topic.learnMore, catalog)
+        : topic.id === "bioregulators" && MECHANISM_ASK.test(analysis.message) && !analysis.continuation && !diseaseBlocked
+          ? bioregulatorScience()
+          : nonEmpty(topicScience(topic, catalog)),
       research: pickSources(topic.sourceIds, liveSources),
       evidenceNote: topic.evidenceNote,
       safety,
@@ -951,15 +990,24 @@ export function composeFallback(
         : [],
       suggestions: suggestionFor(topic, used),
       products,
-    };
+    }, analysis.message);
   }
+
+  if (BEGINNER_ASK.test(analysis.message) && !analysis.guards.disease)
+    return {
+      ...base(analysis),
+      summary: "Welcome. Peptide bioregulators are short chains of amino acids, each associated with a particular body system, so the easiest place to start is the area you're most interested in. What first drew your interest to peptides?",
+      sections: [],
+      suggestions: suggestionFor(undefined, used),
+      topics: [],
+    };
 
   // 6) Health question we have no curated topic for.
   const live = pickSources([], liveSources, 3);
   return {
     ...base(analysis),
     summary: live.length
-      ? "I don't have a curated, fact-checked summary for that question yet, so I won't guess at an answer. The closest matches on PubMed are below — I haven't summarised them, so open the abstracts and check the study type before drawing conclusions."
+      ? "I don't have a curated, fact-checked summary for that question yet, so I won't guess at an answer. The closest matches on PubMed are under Explore the science — I haven't summarised them, so open the abstracts and check the study type before drawing conclusions."
       : "I don't have curated research on that specific question yet, so I'd rather not guess. If you tell me a bit more — the symptom or goal, how long it's been going on, and any medicines you take — I can point you to what the research says on related topics, or you can ask your clinician.",
     sections: [],
     research: live,
@@ -970,6 +1018,66 @@ export function composeFallback(
       ? []
       : ["What's the main symptom or goal, and how long has it been going on?"],
     suggestions: suggestionFor(undefined, used),
+  };
+}
+
+const ORIGIN_ASK = /\bnatural\b.*\bsynthetic\b|\bsynthetic\b.*\bnatural\b/i;
+const BEGINNER_ASK = /\b(?:new to|beginner|just starting|getting started|where (?:do|should) i (?:start|begin))\b.*\bpeptides?\b|\bpeptides?\b.*\b(?:beginner|where (?:do|should) i (?:start|begin))\b/i;
+const MECHANISM_ASK = /\b(?:how (?:do|does|can|would)|work|mechanism|gene|genes|dna|epigenetic\w*|cell nuclei|chromatin|regulat\w*)\b/i;
+
+/** Mechanism answer for bioregulators; [1] and [2] index the topic's sourceIds. */
+function bioregulatorMechanism(): string {
+  return [
+    "Peptide bioregulators are very short chains of amino acids, usually 2–4, that Khavinson's group proposes act as tissue-specific signals influencing which genes are switched on.",
+    "Researchers propose that these short peptides enter cell nuclei and influence gene expression [1]. A separate review describes how di- and tripeptides can be carried into cells by PEPT1/PEPT2 and LAT transporters [2].",
+    "These are proposed mechanisms drawn mainly from laboratory and modelling work. Whether oral bioregulator products reach their target organ in meaningful amounts, or change health outcomes in people, has not been established.",
+  ].join("\n\n");
+}
+
+function bioregulatorScience(): AnswerSection[] {
+  return [
+    { heading: "DNA interactions", body: "Computer modelling found a small set of dipeptides that could bind specific DNA sequences [3]. This shows plausibility rather than an effect in people." },
+    { heading: "Natural and synthetic forms", body: "Cytomaxes are peptide complexes extracted from young animal organs, Cytogens are synthesized copies of key short peptides, and Revilab formulas blend several peptides with vitamins and plant extracts." },
+    { heading: "How they're typically used", body: "They are typically taken in courses (often 10–30 days, repeated a few times a year) matched to a body system. That schedule comes from the manufacturer, not from comparative trials." },
+  ];
+}
+
+const nonEmpty = (list: AnswerSection[]) => (list.length ? list : undefined);
+
+/** Outcomes Pepita never surfaces in its own prose. */
+const HIDDEN_OUTCOME = /life ?span|mortality|surviv|tumou?r|cancer|oncolog/i;
+const SCIENCE_HEADING = /research|mechanism|established|uncertain|differ|vs\b|fit|sub-lines|omega|AA-1/i;
+
+/** A topic's deeper science, taken from its curated sections when it has no learnMore of its own. */
+function topicScience(topic: Topic, catalog: Map<string, PeppyProduct>): AnswerSection[] {
+  const out: AnswerSection[] = [];
+  for (const sec of topic.sections) {
+    if (!SCIENCE_HEADING.test(sec.heading ?? "")) continue;
+    const body = sec.body
+      .split("\n")
+      .map(line => {
+        const bullet = line.match(/^\s*[-•*]\s+/);
+        const kept = sentenceChunks(bullet ? line.slice(bullet[0].length) : line).filter(s => !HIDDEN_OUTCOME.test(s));
+        return kept.length ? (bullet ? "- " : "") + kept.join(" ") : "";
+      })
+      .filter(Boolean)
+      .join("\n");
+    if (answerWordCount(body) >= 12) out.push({ ...sec, body });
+  }
+  return cleanSections(out, catalog).slice(0, 3);
+}
+
+/** When the customer explicitly asks for detail, the deeper science is part of the answer itself. */
+function withRequestedDetail(response: PeppyResponse, message: string): PeppyResponse {
+  const more = response.learnMore ?? [];
+  if (!asksForDetail(message) || !more.length) return response;
+  const take = more.slice(0, 3);
+  const rest = more.slice(take.length);
+  return {
+    ...response,
+    level: "deep",
+    summary: [response.summary, ...take.map(s => s.body.replace(/^[-•*]\s+/gm, "").replace(/\n+/g, " "))].join("\n\n"),
+    learnMore: nonEmpty(rest),
   };
 }
 
@@ -1051,26 +1159,45 @@ function composeProductAnswer(
       "This finished product hasn't been tested in published trials.",
   };
   const evidenceOk = isCompliantEvidenceNote(card.evidenceNote);
-  return {
+  const record = productRecord(product);
+  const sourceIds = ev?.sourceIds.length ? ev.sourceIds : isKhavinsonPeptide(record) ? [GENERAL_PEPTIDE_SOURCE] : [];
+  const research = pickSources(sourceIds, liveSources, 4);
+  const limitation = productLimitation(product, ev?.productNote);
+  const ingredientsAsked = INGREDIENTS.test(analysis.message) ? ingredientAnswer(product, ev?.lineage) : null;
+  let summary: string;
+  let science: AnswerSection[] = [];
+  if (analysis.intent === "dosage") summary = dosing!.text;
+  else if (dietaryNote) summary = product.name + ": " + dietaryNote;
+  else if (PRICE.test(analysis.message) && analysis.intent !== "safety" && product.priceUSD > 0) {
+    summary = `${product.name} starts at $${Number.isInteger(product.priceUSD) ? product.priceUSD : product.priceUSD.toFixed(2)}.${showCard && evidenceOk && product.inStock ? " The product card below shows the available sizes." : ""}`;
+  } else if (analysis.intent === "safety") {
+    const combining = /\b(?:interact\w*|combine|combining|together with|mix(?:ing)? with|at the same time as|(?:take|use|taking)\b.{1,40}\bwith)\b/i.test(analysis.message);
+    const lead = combining
+      ? `There are no published interaction studies for ${product.name}, so that combination hasn't been tested. Check with your pharmacist or doctor before combining it with anything else.`
+      : isKhavinsonPeptide(record)
+        ? sideEffectsResponse([product]).summary
+        : `${product.name} hasn't been through systematic safety studies, so its side effects aren't well documented.`;
+    summary = `${lead} Stop and seek care for signs of an allergic reaction, such as a rash, itching or swelling.`;
+  } else if (ingredientsAsked) {
+    summary = ingredientsAsked;
+    science = productScience(product, record, research, ev, summary).filter(s => s.heading !== "Composition");
+  } else if (analysis.intent === "evidence") {
+    const findings = productFindings(record, research, 2);
+    summary = findings.length
+      ? [limitation.includes(product.name) ? limitation : `${product.name} has no published trials as a finished product.`, ...findings].join("\n\n")
+      : `There's no published research on ${product.name} itself, so nobody can say how well it works${topic ? ` for ${toInlinePhrase(topic.label)}` : ""}.`;
+    science = productScience(product, record, research, ev, summary);
+  } else {
+    const findings = productFindings(record, research, 1);
+    summary = [productIdentity(product, ev?.lineage), ...findings, limitation].join("\n\n");
+    science = productScience(product, record, research, ev, summary);
+  }
+  return withRequestedDetail({
     ...base(analysis),
-    summary:
-      analysis.intent === "evidence"
-        ? ev && ev.sourceIds.length
-          ? `Short answer: there's no published trial of ${product.name} itself, so nobody can say how well it works. What exists is research on its ingredient or related preparations — mostly lab, animal and small human studies — summarised below.`
-          : `Short answer: there's no published research on ${product.name} itself, so nobody can say how well it works${topic ? ` for ${toInlinePhrase(topic.label)}` : ""}. Below is what's in it and what's known in general.`
-        : analysis.intent === "dosage"
-          ? dosing!.text
-          : dietaryNote
-          ? product.name + ": " + dietaryNote
-          : // v3: answer naturally, right away (no report-style opener).
-            [
-              what,
-              ev
-                ? `${firstSentenceOf(ev.productNote)} The research so far is on its ingredient or related preparations, not this exact product.`
-                : "There's no published research on this exact product, so its effects haven't been shown.",
-            ].join(" "),
+    summary,
     sections: cleanSections(sections, catalog),
-    research: pickSources(ev?.sourceIds ?? [], liveSources, 4),
+    learnMore: nonEmpty(cleanSections(science, catalog)),
+    research,
     evidenceNote: ev ? ev.productNote : undefined,
     safety: dosing
       ? {
@@ -1102,7 +1229,7 @@ function composeProductAnswer(
       ? { product: product.name, dose: dosing.dose ?? verified(product.id, "labelDirections") ?? "", source: dosing.source ?? "Manufacturer label directions" }
       : undefined,
     topics: topic ? [topic.id] : [],
-  };
+  }, analysis.message);
 }
 
 /** Answer about one or more AA-1..AA-17 codes from the verified Revilab glossary. */
@@ -1188,12 +1315,19 @@ function patternAnswer(a: Analysis): Partial<PeppyResponse> | null {
 
   // Comparisons: "Vesugen or Ventfort?"
   if (p1 && p2 && /\b(or|vs\.?|versus|compare|difference|better)\b/.test(msg)) {
-    const desc = (p: PeppyProduct) => (lineage(p) ? `${p.name} is ${lineage(p)}` : `${p.name} is ${shortDescription(p)}`);
+    const desc = (p: PeppyProduct) => {
+      const l = lineage(p);
+      return l ? `${p.name} is ${conciseLineage(l, 16)}` : productIdentity(p).replace(/\.$/, "");
+    };
     const dirs = [p1, p2]
       .map(p => ({ p, d: storefrontDirections(p.id) }))
       .filter((x): x is { p: PeppyProduct; d: NonNullable<ReturnType<typeof storefrontDirections>> } => !!x.d);
+    const r1 = productRecord(p1);
+    const r2 = productRecord(p2);
+    const sameFocus = r1.biologicalSystems.some(s => r2.biologicalSystems.includes(s));
+    const basis = sameFocus && r1.shortFormulaType !== r2.shortFormulaType ? "which kind of formulation you prefer" : "which body system you're interested in";
     return {
-      summary: `${desc(p1)}, while ${desc(p2)}. They haven't been compared head to head in published studies, so the choice usually comes down to which body system you're interested in, not which one "works better".`,
+      summary: `${desc(p1)}, while ${desc(p2)}. They haven't been compared head to head in published studies, so the choice usually comes down to ${basis}, not which one "works better".`,
       ...(dirs.length
         ? {
             sections: [

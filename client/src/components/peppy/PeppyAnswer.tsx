@@ -8,7 +8,8 @@ import { inline, buildMentions } from "./RichText";
 import SafetyCallout from "./SafetyCallout";
 import StudyCitation from "./StudyCitation";
 import PepitaProductCard from "./PepitaProductCard";
-import { EVIDENCE_CATEGORY, answerProducts, shortAnswer } from "@/lib/pepitaPreview";
+import { EVIDENCE_CATEGORY, answerProducts } from "@/lib/pepitaPreview";
+import { discloseAnswer, questionDepth } from "@shared/peppy/disclosure";
 import { RELATED_NOTE_SEPARATOR, RELATED_QUESTION_MARKER } from "@shared/peppy/related-topics";
 import { createCitationNumbering, hasCitationMarkers, stripCitationMarkers } from "@shared/peppy/citations";
 
@@ -25,32 +26,44 @@ interface Props {
   onAnswerFollowUp?: (question: string) => void;
 }
 
+/** Drops dosing directions the facts block above the answer already shows. */
+function withoutRepeatedDose(text: string, dose: string | undefined): string {
+  if (!dose || dose.length < 12) return text;
+  const core = dose.trim().replace(/[.]+$/, "");
+  if (!text.includes(core)) return text;
+  const rest = text
+    .replace(/^Past manufacturer recommendations for .+? have included: "[^"]*" \([^)]*\)\s*/, "")
+    .replace(new RegExp(`^The manufacturer's directions for [^:]+: ${core.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[.]*\\s*`), "");
+  return rest.trim() || text;
+}
+
 /** Inline research links under the answer (hover/tap for the lay summary). */
 const MAX_RESEARCH_LINKS = 2;
 
 /**
- * One Pepita answer (v10): up to 3 product cards first (price, size, Add to Cart, inline
- * details), then a short answer (2–3 sentences, 40–65 words), inline research links, 1–2 follow-up questions as chips,
- * and the deeper science (physiology, mechanisms, how the products differ, what each study
- * investigated, manufacturer protocols) in a collapsed "Learn more". Always ends with the doctor line.
+ * One Pepita answer: the conversational answer first, then up to 3 separate product cards,
+ * the deeper science and source list in one collapsed "Explore the science" section,
+ * and 1–2 follow-up questions as chips.
  */
 export default function PeppyAnswer({ answer, question, onAsk, disabled, headingId, onDoctorQuestions, onAnswerFollowUp }: Props) {
   const [showAllSources, setShowAllSources] = useState(false);
   const urgent = answer.mode === "urgent";
   // A multi-turn related-question note is appended after RELATED_NOTE_SEPARATOR; show it in full
-  // under the answer instead of letting the 3-sentence short answer cut it off.
+  // under the answer.
   const noteAt =
     !urgent && answer.summary.includes(RELATED_QUESTION_MARKER)
       ? answer.summary.lastIndexOf(RELATED_NOTE_SEPARATOR)
       : -1;
   const relatedNote = noteAt >= 0 ? answer.summary.slice(noteAt + RELATED_NOTE_SEPARATOR.length).trim() : "";
   const mainSummary = noteAt >= 0 ? answer.summary.slice(0, noteAt) : answer.summary;
-  const text = shortAnswer(withoutGenericDoctorLines(mainSummary), 3, answer.research.length > 0);
+  const depth = urgent || answer.dosingFacts || answer.layout ? "complete" : (answer.depth ?? (question ? questionDepth(question) : "standard"));
+  const prose = withoutRepeatedDose(withoutGenericDoctorLines(mainSummary), answer.dosingFacts?.dose);
+  const disclosed = discloseAnswer(prose, depth);
   const cards = urgent ? [] : answerProducts(answer.products, question);
   const mentions = buildMentions(cards.map(c => c.product));
   // 0–2 contextual questions; no generic chips.
   const followUps = urgent ? [] : answer.followUps.slice(0, 2);
-  const learnMore = urgent ? [] : (answer.learnMore ?? []);
+  const learnMore = urgent ? [] : [...(disclosed.overflow ? [{ body: disclosed.overflow }] : []), ...(answer.learnMore ?? [])];
   const hasLearnMore = learnMore.length > 0 || answer.research.length > 0;
   const research = answer.research.slice(0, MAX_RESEARCH_LINKS);
   const medicalFirst = !!answer.safety && answer.safety.level !== "info";
@@ -60,7 +73,6 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
   const layout = urgent ? undefined : answer.layout;
   const accordions = urgent ? [] : (answer.accordions ?? []);
   const curated = !!layout; // mockup layouts: References live in the accordions, no "Learn more"
-  const learnMoreBodies = learnMore.map(sec => shortAnswer(sec.body, 12, answer.research.length > 0));
   // One numbering for the whole answer. Answers written without markers (deterministic fallbacks)
   // get citations only where a statement is directly supported by one of their studies.
   const hasMarkers = [answer.summary, ...learnMore.map(s => s.body)].some(hasCitationMarkers);
@@ -68,8 +80,22 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
     numbering: createCitationNumbering(),
     autoCite: !hasMarkers && !urgent && !curated,
   };
-  const answerBody = inline(text, mentions, answer.research, citationContext);
-  const learnMoreRendered = learnMoreBodies.map(body => inline(body, null, answer.research, citationContext));
+  const answerBody = disclosed.visible.map((para, i) => (
+    <p key={i}>{inline(para, mentions, answer.research, citationContext)}</p>
+  ));
+  // Curated fallback science may be uncited even when the summary carries markers.
+  const scienceContext = answer.mode === "fallback" && !urgent && !curated ? { ...citationContext, autoCite: true } : citationContext;
+  const learnMoreRendered = learnMore.map(sec => {
+    const ctx = hasCitationMarkers(sec.body) ? citationContext : scienceContext;
+    const lines = sec.body.split("\n").map(l => l.trim()).filter(Boolean);
+    if (lines.length > 1 && lines.every(l => /^[-•*]\s+/.test(l)))
+      return (
+        <ul className="list-disc space-y-1 pl-5">
+          {lines.map((l, i) => <li key={i}>{inline(l.replace(/^[-•*]\s+/, ""), null, answer.research, ctx)}</li>)}
+        </ul>
+      );
+    return <p>{inline(lines.map(l => l.replace(/^[-•*]\s+/, "")).join(" "), null, answer.research, ctx)}</p>;
+  });
   const listedSources = citationContext.numbering.ordered(answer.research);
 
   return (
@@ -98,7 +124,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
         </dl>
       )}
 
-      <div className="text-gray-900" data-testid="pepita-answer-text">
+      <div className="space-y-2 text-gray-900" data-testid="pepita-answer-text">
         {answerBody}
       </div>
 
@@ -142,39 +168,16 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
 
       {curated && (accordions.length > 0 || research.length > 0) && <PepitaAccordions items={accordions} research={research} />}
 
-      {!curated && answer.research.length > 0 && (
-        <div className="text-sm" data-testid="pepita-research-links">
-          <button
-            type="button"
-            aria-expanded={showAllSources}
-            data-testid="pepita-toggle-sources"
-            onClick={() => setShowAllSources(v => !v)}
-            className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-[#7B1E2B] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
-          >
-            {showAllSources
-              ? "Hide cited sources"
-              : `View ${answer.research.length} cited source${answer.research.length === 1 ? "" : "s"}`}
-          </button>
-          {showAllSources && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pb-1" data-testid="pepita-sources-list">
-              {listedSources.map((s, i) => (
-                <StudyCitation key={s.id} source={s} n={i + 1} />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
       {!curated && hasLearnMore && (
         <details className="group rounded-xl border border-gray-200 bg-gray-50 px-3 py-1 text-sm text-gray-700" data-testid="pepita-learn-more">
           <summary className="flex min-h-[44px] cursor-pointer select-none items-center font-medium text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">
-            Learn more
+            Explore the science
           </summary>
           <div className="mb-2 space-y-3">
             {learnMore.map((sec, i) => (
               <div key={i}>
                 {sec.heading && <p className="font-medium text-gray-900">{sec.heading}</p>}
-                <p>{learnMoreRendered[i]}</p>
+                {learnMoreRendered[i]}
               </div>
             ))}
             {answer.research.length > 0 && (
@@ -193,7 +196,29 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
                     </li>
                   ))}
                 </ul>
-                {answer.evidenceNote && <p className="mt-1.5 text-xs text-gray-500">{answer.evidenceNote}</p>}
+                {answer.evidenceNote && !learnMore.some(sec => sec.body.includes(answer.evidenceNote ?? "")) && <p className="mt-1.5 text-xs text-gray-500">{answer.evidenceNote}</p>}
+              </div>
+            )}
+            {answer.research.length > 0 && (
+              <div className="text-sm" data-testid="pepita-research-links">
+                <button
+                  type="button"
+                  aria-expanded={showAllSources}
+                  data-testid="pepita-toggle-sources"
+                  onClick={() => setShowAllSources(v => !v)}
+                  className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-[#7B1E2B] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E2B]"
+                >
+                  {showAllSources
+                    ? "Hide cited sources"
+                    : `View ${answer.research.length} cited source${answer.research.length === 1 ? "" : "s"}`}
+                </button>
+                {showAllSources && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pb-1" data-testid="pepita-sources-list">
+                    {listedSources.map((s, i) => (
+                      <StudyCitation key={s.id} source={s} n={i + 1} />
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>

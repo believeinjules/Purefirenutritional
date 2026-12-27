@@ -168,6 +168,8 @@ export interface PeppyResponse {
   mode: PeppyMode;
   /** Progressive-disclosure level: show (L1 default), explore (L2), deep (L3, explicitly asked). */
   level?: "show" | "explore" | "deep";
+  /** How much of the answer is shown before "Explore the science" (shared/peppy/disclosure.ts). */
+  depth?: "simple" | "standard" | "complex" | "detailed" | "complete";
   /** Curated gold answer id, when one was used. */
   gold?: string;
   /** Month-by-month manufacturer courses (L2/L3 only). */

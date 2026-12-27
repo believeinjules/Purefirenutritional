@@ -123,7 +123,7 @@ export function composeCompareAnswer(
         })
         .join("; ") +
       ". These formulations differ in composition, and direct comparative research is limited.";
-  } else if (/formula|type|family|cytomax|cytogen|revilab/.test(q)) {
+  } else if (/formula|type|family|cytomax|cytogen/.test(q) || (/revilab/.test(q) && !/choose|pick|why|instead|prefer/.test(q))) {
     summary =
       records
         .map(r => `**${r.name}** is a ${r.family} (${r.formulaType.toLowerCase()})`)

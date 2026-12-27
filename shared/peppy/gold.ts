@@ -347,7 +347,7 @@ export const GOLD: GoldAnswer[] = [
   },
   {
     id: "efficacy", level: "show", intent: "efficacy",
-    patterns: [/\b(do|does|will)\b.{0,20}\b(peptides?|bioregulators?|khavinson|they|these|it)\b.{0,15}\b(work|actually work|effective|do anything)\b/i],
+    patterns: [/(?<!\bhow )\b(do|does|will)\b.{0,20}\b(peptides?|bioregulators?|khavinson|they|these|it)\b.{0,15}\b(work|actually work|effective|do anything)\b/i],
     summary: "Possibly, but the evidence is early. Researchers have shown short peptides are active in cells and ageing animals, and small human studies used injectable preparations; independent controlled trials of the oral products are still missing.",
     products: [],
     sourceIds: ["topic:khavinson-evidence"],

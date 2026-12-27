@@ -26,6 +26,7 @@ import {
 import { productAlternatives, productFamily, productResearch, productWhyFromCatalog, protocolLine } from "./engine.js";
 import { sanitizeCompareIds } from "../compare.js";
 import { composeCompareAnswer, mentionsAllComparedProducts } from "./compare-answer.js";
+import { questionDepth, type AnswerDepth } from "./disclosure.js";
 
 /** Only short plain strings in known slots (the profile comes from the browser). */
 export function sanitizeProfile(p: unknown): PeppyProfile | undefined {
@@ -263,5 +264,31 @@ export async function answerPeppy(
   const result = await answerPeppyUnfiltered(...args);
   // Multi-turn related-question note (after the LLM rewrite, so every mode keeps it).
   const response = applyRelatedTopics(result.response, result.analysis, args[1].catalog);
-  return { ...result, response: withoutHiddenProducts(response) };
+  const depth = answerDepth(response, result.analysis);
+  return { ...result, response: withoutHiddenProducts({ ...response, depth }) };
+}
+
+/** Safety, dosing, urgent and store-policy answers are shown in full; others follow the question's depth. */
+function answerDepth(response: PeppyResponse, analysis: Analysis): AnswerDepth {
+  if (
+    response.mode === "urgent" ||
+    analysis.redFlag ||
+    analysis.safetyKind ||
+    analysis.intent === "safety" ||
+    analysis.intent === "dosage" ||
+    analysis.shippingQuestion ||
+    analysis.greeting ||
+    (analysis.offTopic && !response.topics.includes("compare")) ||
+    response.dosingFacts ||
+    response.layout ||
+    (response.safety && response.safety.level !== "info") ||
+    (analysis.guards.disease && response.safety)
+  )
+    return "complete";
+  if (response.level === "deep") return "detailed";
+  return questionDepth(analysis.message, {
+    products: analysis.mentioned.length,
+    intent: analysis.intent,
+    comparing: response.topics.includes("compare"),
+  });
 }
