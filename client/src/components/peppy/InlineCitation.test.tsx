@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import PeppyAnswer from "./PeppyAnswer";
-import { parseInlineCitations } from "./RichText";
+import { inline, parseInlineCitations } from "./RichText";
 import type { PeppyResponse, PeppySourceCard } from "@shared/peppy/types";
 import { citationRelevance, createCitationNumbering, normalizeCitationText } from "@shared/peppy/citations";
 import { citationEvidenceLine, originalStudyUrl, shortCitationByline } from "./InlineCitation";
@@ -214,6 +214,22 @@ describe("Claim-specific research citations", () => {
     expect(a).toContain("EDR");
     expect(b).toContain("KED");
     expect(a).not.toBe(b);
+  });
+
+  it("keeps a numbered citation on the same line as the word before it", () => {
+    const nodes = inline(
+      "In laboratory research, EDR has shown protective effects against age-related changes in neurons. [1]",
+      null,
+      [neurons],
+      { numbering: createCitationNumbering() }
+    );
+    const { container } = render(<p>{nodes}</p>);
+    const text = container.textContent ?? "";
+    expect(container.querySelectorAll("button[data-citation-number]")).toHaveLength(1);
+    expect(text).toContain("neurons. [1]");
+    const keep = container.querySelector("[data-citation-keep]");
+    expect(keep?.textContent).toBe("neurons. [1]");
+    expect(keep?.className).toContain("inline-block");
   });
 
   it("keeps a citation written after the full stop with its own statement", () => {

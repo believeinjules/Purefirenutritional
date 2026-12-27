@@ -95,9 +95,23 @@ export function inline(
   }
   const segments = parseInlineCitations(text, sources, context ?? { numbering: createCitationNumbering() });
   let boldOpen = false;
-  return segments.map((seg, idx) => {
+  // Keep a bold span intact when a citation lands inside it.
+  const renderText = (text: string, key: string): ReactNode => {
+    let body = boldOpen ? `**${text}` : text;
+    boldOpen = (body.match(/\*\*/g)?.length ?? 0) % 2 === 1;
+    if (boldOpen) body = body.replace(/\s*$/, s => `**${s}`);
+    return <Fragment key={key}>{withBold(body, m, key)}</Fragment>;
+  };
+  // Browsers may break the line between a word and the inline citation that
+  // follows it, even across a non-breaking space, which leaves "[1]" alone on
+  // the next line. Group the preceding word and its citation(s) in an
+  // inline-block so they move to the next line together. max-width keeps an
+  // unusually long word from causing horizontal overflow.
+  const nodes: ReactNode[] = [];
+  for (let idx = 0; idx < segments.length; idx++) {
+    const seg = segments[idx];
     if (seg.type === "citation") {
-      return (
+      nodes.push(
         <InlineCitation
           key={`cit-${idx}`}
           source={seg.source}
@@ -106,13 +120,40 @@ export function inline(
           citationKey={`${seg.number}-${idx}`}
         />
       );
+      continue;
     }
-    // Keep a bold span intact when a citation lands inside it.
-    let body = boldOpen ? `**${seg.text}` : seg.text;
-    boldOpen = (body.match(/\*\*/g)?.length ?? 0) % 2 === 1;
-    if (boldOpen) body = body.replace(/\s*$/, s => `**${s}`);
-    return <Fragment key={`seg-${idx}`}>{withBold(body, m, String(idx))}</Fragment>;
-  });
+    const next = segments[idx + 1];
+    const tail = next?.type === "citation" && !/\n\s*$/.test(seg.text) ? seg.text.match(/^([\s\S]*?)(\S+\s*)$/) : null;
+    if (!tail) {
+      nodes.push(renderText(seg.text, String(idx)));
+      continue;
+    }
+    if (tail[1]) nodes.push(renderText(tail[1], String(idx)));
+    const group: ReactNode[] = [renderText(tail[2], `${idx}-tail`)];
+    let j = idx + 1;
+    while (j < segments.length && segments[j].type === "citation") {
+      const c = segments[j];
+      if (c.type === "citation") {
+        group.push(
+          <InlineCitation
+            key={`cit-${j}`}
+            source={c.source}
+            claim={c.claim}
+            number={c.number}
+            citationKey={`${c.number}-${j}`}
+          />
+        );
+      }
+      j++;
+    }
+    nodes.push(
+      <span key={`keep-${idx}`} className="inline-block max-w-full align-baseline" data-citation-keep="">
+        {group}
+      </span>
+    );
+    idx = j - 1;
+  }
+  return nodes;
 }
 
 export default function RichText({
