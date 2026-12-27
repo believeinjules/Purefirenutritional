@@ -956,12 +956,6 @@ export const TOPICS: Topic[] = [
           "No published trials of Revilab SL 06 itself.",
       },
       {
-        id: "rinolax",
-        why: "Herbal formula for nasal, sinus and throat comfort.",
-        evidenceNote:
-          "No published trials of Rinolax itself.",
-      },
-      {
         id: "alvenorm-forte",
         why: "A herbal liquid with thyme, Iceland moss, liquorice root and plantain, traditionally used for the airways.",
         evidenceNote:

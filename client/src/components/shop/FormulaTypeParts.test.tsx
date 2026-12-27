@@ -13,6 +13,7 @@ import {
 import { INGREDIENTS_NOTE } from "@/data/pdpCopy/shared";
 import { PHASE2_COPY, PHASE2_GAPS } from "@/data/pdpCopy/phase2";
 import { PRODUCT_FACTS } from "@shared/product-facts";
+import { isHiddenProduct } from "@shared/hidden-products";
 
 vi.mock("@/components/QuickAddToCart", () => ({ default: () => null }));
 
@@ -144,13 +145,14 @@ describe("gating and shared parts", () => {
 });
 
 describe("round 3 on every rolled-out capsule page", () => {
-  const MISSING_DIRECTIONS = ["sigumir", "suprefort", "thyreogen", "vladonix", ...PHASE2_GAPS.noVerifiedDirections];
+  // Hidden products (e.g. Rinolax, temporarily off the site) are not rolled out, so they are not expected here.
+  const MISSING_DIRECTIONS = ["sigumir", "suprefort", "thyreogen", "vladonix", ...PHASE2_GAPS.noVerifiedDirections].filter((id) => !isHiddenProduct({ id }));
   const PHASE2 = new Set(Object.keys(PHASE2_COPY));
   const ML_PACKAGE_TEXT = "Adults: 1 capsule once a day with meals. Course duration: 4–6 weeks; the course can be repeated within a year if needed.";
 
   it("rolled out: 21 Cytomax + 6 Cytogen + 9 Revilab ML + 42 phase 2; never Prime or hidden products", () => {
     const ids = Object.keys(FORMULA_PDP_CONTENT);
-    expect(ids).toHaveLength(36 + 42);
+    expect(ids).toHaveLength(36 + 41);
     expect(PHASE2.size).toBe(42);
     for (const id of ids) expect(id, id).not.toMatch(/^prime-peptide-|^(calsil-t|indosine|panaxod)$/);
     for (const id of ids) expect(FORMULA_PDP_CONTENT[id].streamlined, id).toBeDefined();
