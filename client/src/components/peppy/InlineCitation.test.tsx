@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import PeppyAnswer from "./PeppyAnswer";
 import { parseInlineCitations } from "./RichText";
@@ -86,12 +86,52 @@ describe("Science-first SUPPORTING RESEARCH inline hyperlinks", () => {
     expect(card.textContent).toContain("Research scope:");
     expect(card.textContent).toContain("Read study");
     expect(card.textContent).toContain("Full text / PDF");
+    expect(card.style.backgroundColor).toBe("rgb(255, 253, 249)");
+    expect(card.style.width).toContain("444px");
     expect(screen.queryByTestId("pepita-consult-line")).toBeNull();
     expect(screen.queryByTestId("pepita-health-footer")).toBeNull();
 
     // Expanding cited sources toggle shows the list
     fireEvent.click(toggleBtn);
     expect(screen.getByTestId("pepita-sources-list")).toBeTruthy();
+  });
+
+  it("dismisses desktop popover via close button, outside click, and Escape without closing parent dialogs", () => {
+    const parentEscHandler = vi.fn();
+    window.addEventListener("keydown", parentEscHandler);
+
+    try {
+      render(
+        <div>
+          <div data-testid="outside-area">Outside</div>
+          <PeppyAnswer answer={sampleAnswer} onAsk={() => {}} headingId="test-dismiss" />
+        </div>
+      );
+
+      const linkBtn = screen.getByTestId("inline-citation-link-1");
+
+      // 1. Dismiss via close button
+      fireEvent.click(linkBtn);
+      expect(screen.getByTestId("inline-citation-card-1")).toBeTruthy();
+      const closeButtons = screen.getAllByRole("button", { name: "Close supporting research" });
+      fireEvent.click(closeButtons[0]);
+      expect(screen.queryByTestId("inline-citation-card-1")).toBeNull();
+
+      // 2. Dismiss via clicking outside
+      fireEvent.click(linkBtn);
+      expect(screen.getByTestId("inline-citation-card-1")).toBeTruthy();
+      fireEvent.mouseDown(screen.getByTestId("outside-area"));
+      expect(screen.queryByTestId("inline-citation-card-1")).toBeNull();
+
+      // 3. Dismiss via Escape without propagating to parent dialog's bubble-phase Escape listener
+      fireEvent.click(linkBtn);
+      expect(screen.getByTestId("inline-citation-card-1")).toBeTruthy();
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(screen.queryByTestId("inline-citation-card-1")).toBeNull();
+      expect(parentEscHandler).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener("keydown", parentEscHandler);
+    }
   });
 
   it("defensively converts legacy [1][2] markers into contextual phrase links with zero visible bracketed numbers", () => {

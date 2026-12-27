@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, ExternalLink, FileText, X } from "lucide-react";
 import type { PeppySourceCard, StudyType } from "@shared/peppy/types";
@@ -145,63 +145,79 @@ function SourceEntry({
       : `${scope} · ${design}. Not a direct evaluation of the commercial oral formulation.`;
 
   return (
-    <div className="space-y-2.5 text-left text-xs leading-relaxed text-stone-700">
-      {/* 1. Study Title (primary focal point) */}
+    <div className={compact ? "space-y-2.5 text-left" : "space-y-3.5 text-left"}>
+      {/* 1. Study Title + Publication Details + Scientific Domain */}
       <div>
         <h4
           id={headingId}
-          className="font-serif text-[15px] font-bold leading-snug text-stone-900"
+          className={
+            compact
+              ? "font-serif text-[15px] font-bold leading-snug text-stone-900"
+              : "font-serif text-[16.5px] font-bold leading-[1.3] text-stone-900"
+          }
         >
           {source.title}
         </h4>
 
         {/* 2. Authors · Journal · Year */}
-        <p className="mt-1 text-[11px] text-stone-500">
+        <p className="mt-1 text-[12px] leading-snug text-stone-500">
           {[source.authors, source.journal, source.year ? String(source.year) : null]
             .filter(Boolean)
             .join(" · ")}
         </p>
 
         {/* 3. Subtle burgundy scientific domain line */}
-        <p className="mt-1 text-[11px] font-medium text-[#6E1F33]">
+        <p className="mt-1.5 text-[11px] font-semibold tracking-[0.02em] text-[#6E1F33]">
           {domain}
         </p>
       </div>
 
-      {/* 4. What was investigated / found */}
+      {/* 4. Findings — what was investigated / found */}
       {source.finding && (
-        <p className={compact ? "line-clamp-3 text-xs leading-relaxed text-stone-700" : "text-xs leading-relaxed text-stone-700"}>
+        <p
+          className={
+            compact
+              ? "line-clamp-3 text-[12.5px] leading-relaxed text-stone-800"
+              : "text-[13px] leading-[1.6] text-stone-800"
+          }
+        >
           {source.finding}
         </p>
       )}
 
-      {/* 5. Why it matters */}
+      {/* 5. Relevance — Why it matters */}
       {!compact && (
-        <div>
-          <p className="text-[11px] font-semibold text-stone-900">Why it matters</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-stone-700">
+        <div className="space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-600">
+            Why it matters
+          </p>
+          <p className="text-[13px] leading-[1.55] text-stone-700">
             {whyItMatters}
           </p>
         </div>
       )}
 
-      {/* 6. Quiet Research scope footer line */}
+      {/* 6. Quiet Research scope block */}
       <p
-        className="text-[11px] leading-snug text-stone-500"
+        className={
+          compact
+            ? "text-[11px] leading-snug text-stone-500"
+            : "rounded-lg bg-[#F5EFE6] px-3 py-2 text-[11.5px] leading-snug text-stone-600"
+        }
         data-testid="citation-research-scope"
       >
-        <span className="font-medium text-stone-600">Research scope: </span>
+        <span className="font-semibold text-stone-700">Research scope: </span>
         {scopeFooterText}
       </p>
 
-      {/* 7. Clean bottom link bar */}
+      {/* 7. Bottom link bar — research & full-text links grouped together */}
       {!compact && (
-        <div className="flex flex-wrap items-center gap-4 border-t border-stone-100 pt-2">
+        <div className="flex flex-wrap items-center gap-5 border-t border-[#E8E0D4] pt-3">
           <a
             href={readUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#6E1F33] hover:underline"
+            className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#6E1F33] hover:underline"
           >
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             Read study
@@ -213,7 +229,7 @@ function SourceEntry({
               href={fullTextUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-stone-700 hover:text-[#6E1F33] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-stone-700 hover:text-[#6E1F33] hover:underline"
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               Full text / PDF
@@ -233,6 +249,11 @@ interface FixedBoxStyle {
   maxHeight: number;
 }
 
+const DESKTOP_CARD_WIDTH = 444;
+const DESKTOP_PREVIEW_WIDTH = 424;
+const VIEWPORT_MARGIN = 16;
+const TRIGGER_GAP = 10;
+
 export interface InlineCitationProps {
   phrase: string;
   sources: readonly PeppySourceCard[];
@@ -242,14 +263,19 @@ export interface InlineCitationProps {
 /**
  * Universal contextual inline scientific hyperlink:
  * - Editorial burgundy underlined phrase, zero numbered superscripts
- * - Desktop: hover preview + click-pinned viewport-clamped SUPPORTING RESEARCH card (fixed header, internal scroll)
+ * - Desktop: opaque warm-ivory hover preview + click-pinned viewport-clamped SUPPORTING RESEARCH popover
+ *   (natural height, intelligent positioning, fallback scrolling only when taller than available viewport)
  * - Mobile/touch: tap opens responsive SUPPORTING RESEARCH bottom sheet (fixed header, internal scroll)
  */
 export default function InlineCitation({ phrase, sources, citationKey = "1" }: InlineCitationProps) {
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [isFinePointer, setIsFinePointer] = useState(true);
-  const [boxStyle, setBoxStyle] = useState<FixedBoxStyle>({ top: 80, left: 16, maxHeight: 420 });
+  const [boxStyle, setBoxStyle] = useState<FixedBoxStyle>({
+    top: 80,
+    left: VIEWPORT_MARGIN,
+    maxHeight: 680,
+  });
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -272,35 +298,113 @@ export default function InlineCitation({ phrase, sources, citationKey = "1" }: I
     setPinned(false);
   }, []);
 
-  const computeFixedBox = useCallback(() => {
-    const el = triggerRef.current;
-    if (!el || typeof window === "undefined") return;
-    const rect = el.getBoundingClientRect();
-    const cardWidth = Math.min(380, window.innerWidth - 32);
-    const margin = 12;
-    const gap = 8;
-    const spaceBelow = window.innerHeight - rect.bottom - margin - gap;
-    const spaceAbove = rect.top - margin - gap;
-    const placeBelow = spaceBelow >= 300 || spaceBelow >= spaceAbove;
-    const left = Math.min(Math.max(margin, rect.left), window.innerWidth - cardWidth - margin);
+  const computeFixedBox = useCallback(
+    (mode?: "card" | "preview") => {
+      const el = triggerRef.current;
+      if (!el || typeof window === "undefined") return;
+      const rect = el.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isCard = mode ? mode === "card" : pinned;
+      const preferredWidth = isCard ? DESKTOP_CARD_WIDTH : DESKTOP_PREVIEW_WIDTH;
+      const cardWidth = Math.min(preferredWidth, vw - VIEWPORT_MARGIN * 2);
 
-    if (placeBelow) {
-      const maxHeight = Math.min(460, Math.max(200, spaceBelow));
-      setBoxStyle({ top: Math.round(rect.bottom + gap), left: Math.round(left), maxHeight: Math.round(maxHeight) });
-    } else {
-      const maxHeight = Math.min(460, Math.max(200, spaceAbove));
-      const bottom = Math.round(window.innerHeight - rect.top + gap);
-      setBoxStyle({ bottom, left: Math.round(left), maxHeight: Math.round(maxHeight) });
-    }
-  }, []);
+      // Horizontal clamp: align to trigger left, shift inward when near right/left edges
+      const left = Math.min(
+        Math.max(VIEWPORT_MARGIN, rect.left),
+        Math.max(VIEWPORT_MARGIN, vw - cardWidth - VIEWPORT_MARGIN)
+      );
+
+      // Measure actual natural content height when mounted, otherwise estimate cleanly
+      const activeEl = isCard ? cardRef.current : previewRef.current;
+      let neededHeight = isCard ? (sources.length > 1 ? 560 : 340) : 260;
+      if (activeEl) {
+        const headerEl = activeEl.firstElementChild as HTMLElement | null;
+        const bodyEl = activeEl.children[1] as HTMLElement | null;
+        if (headerEl && bodyEl) {
+          neededHeight = headerEl.offsetHeight + bodyEl.scrollHeight + 4;
+        } else {
+          neededHeight = activeEl.scrollHeight;
+        }
+      }
+
+      const spaceBelow = Math.floor(vh - rect.bottom - VIEWPORT_MARGIN - TRIGGER_GAP);
+      const spaceAbove = Math.floor(rect.top - VIEWPORT_MARGIN - TRIGGER_GAP);
+      const fullViewportMax = Math.max(220, Math.floor(vh - VIEWPORT_MARGIN * 2));
+
+      // 1. Prefer placing below if content fits completely without scrolling
+      if (neededHeight <= spaceBelow) {
+        setBoxStyle({
+          top: Math.round(rect.bottom + TRIGGER_GAP),
+          left: Math.round(left),
+          maxHeight: Math.max(220, spaceBelow),
+        });
+        return;
+      }
+
+      // 2. Otherwise place above if content fits completely without scrolling
+      if (neededHeight <= spaceAbove) {
+        setBoxStyle({
+          bottom: Math.round(vh - rect.top + TRIGGER_GAP),
+          left: Math.round(left),
+          maxHeight: Math.max(220, spaceAbove),
+        });
+        return;
+      }
+
+      // 3. Content exceeds both strict sides: use the larger side if it holds most of the card,
+      //    otherwise float within the full viewport height so scrolling is only a last resort.
+      const bestSide = Math.max(spaceBelow, spaceAbove);
+      const targetHeight = Math.min(neededHeight, fullViewportMax);
+
+      if (bestSide >= 320 && bestSide >= targetHeight * 0.72) {
+        if (spaceBelow >= spaceAbove) {
+          setBoxStyle({
+            top: Math.round(rect.bottom + TRIGGER_GAP),
+            left: Math.round(left),
+            maxHeight: bestSide,
+          });
+        } else {
+          setBoxStyle({
+            bottom: Math.round(vh - rect.top + TRIGGER_GAP),
+            left: Math.round(left),
+            maxHeight: bestSide,
+          });
+        }
+        return;
+      }
+
+      // Anchor near trigger while clamping cleanly inside [VIEWPORT_MARGIN, vh - VIEWPORT_MARGIN]
+      const clampedTop = Math.max(
+        VIEWPORT_MARGIN,
+        Math.min(vh - VIEWPORT_MARGIN - targetHeight, Math.round(rect.top - 24))
+      );
+      setBoxStyle({
+        top: clampedTop,
+        left: Math.round(left),
+        maxHeight: fullViewportMax,
+      });
+    },
+    [pinned, sources.length]
+  );
+
+  // Re-measure right after mounting the popover so natural height drives final placement before paint
+  useLayoutEffect(() => {
+    if (!open) return;
+    computeFixedBox(pinned ? "card" : "preview");
+  }, [open, pinned, computeFixedBox]);
 
   useEffect(() => {
     if (!open) return;
-    computeFixedBox();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeAll();
+      if (e.key === "Escape") {
+        // Capture-phase stop ensures dismissing the research popover does not also close Compare with Pepita
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeAll();
+      }
     };
-    const onDocClick = (e: MouseEvent) => {
+    const onDocMouseDown = (e: MouseEvent) => {
       const target = e.target as Node;
       if (
         triggerRef.current?.contains(target) ||
@@ -311,18 +415,18 @@ export default function InlineCitation({ phrase, sources, citationKey = "1" }: I
       }
       closeAll();
     };
-    const onViewportChange = () => computeFixedBox();
-    window.addEventListener("keydown", onKey);
+    const onViewportChange = () => computeFixedBox(pinned ? "card" : "preview");
+    window.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", onViewportChange);
     window.addEventListener("scroll", onViewportChange, true);
-    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("mousedown", onDocMouseDown);
     return () => {
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("resize", onViewportChange);
       window.removeEventListener("scroll", onViewportChange, true);
-      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("mousedown", onDocMouseDown);
     };
-  }, [open, closeAll, computeFixedBox]);
+  }, [open, pinned, closeAll, computeFixedBox]);
 
   if (!sources || sources.length === 0) {
     return <>{phrase}</>;
@@ -358,20 +462,27 @@ export default function InlineCitation({ phrase, sources, citationKey = "1" }: I
           bottom: boxStyle.bottom,
           left: boxStyle.left,
           maxHeight: boxStyle.maxHeight,
-          width: "min(360px, calc(100vw - 32px))",
+          width: `min(${DESKTOP_PREVIEW_WIDTH}px, calc(100vw - ${VIEWPORT_MARGIN * 2}px))`,
+          backgroundColor: "#FFFDF9",
         }}
-        className="hidden sm:flex sm:flex-col z-[70] overflow-hidden rounded-xl border border-stone-200 bg-white shadow-lg"
+        className="hidden sm:flex sm:flex-col z-[70] overflow-hidden rounded-2xl border border-[#D8CEC0] bg-[#FFFDF9] opacity-100 ring-1 ring-stone-900/[0.06] shadow-[0_18px_42px_-12px_rgba(32,20,16,0.20),0_4px_14px_-2px_rgba(32,20,16,0.08)]"
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-stone-100 bg-[#FAF7F2]/80 px-3.5 py-2">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6E1F33]">
+        <div
+          style={{ backgroundColor: "#F5EFE6" }}
+          className="flex shrink-0 items-center justify-between border-b border-[#E5DCCF] bg-[#F5EFE6] px-4 py-2.5"
+        >
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#6E1F33]">
             Supporting Research
           </span>
-          <span className="text-[10px] text-stone-400">Click for full details</span>
+          <span className="text-[10.5px] text-stone-500">Click for full details</span>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-3.5">
+        <div
+          style={{ backgroundColor: "#FFFDF9" }}
+          className="min-h-0 flex-1 overflow-y-auto bg-[#FFFDF9] px-4 py-3.5"
+        >
           <SourceEntry source={sources[0]} compact />
           {multiple && (
-            <p className="mt-2 border-t border-stone-100 pt-1.5 text-[11px] font-medium text-[#6E1F33]">
+            <p className="mt-2.5 border-t border-[#E8E0D4] pt-2 text-[11px] font-medium text-[#6E1F33]">
               +{sources.length - 1} more supporting {sources.length - 1 === 1 ? "study" : "studies"} — click to view all
             </p>
           )}
@@ -391,27 +502,37 @@ export default function InlineCitation({ phrase, sources, citationKey = "1" }: I
         bottom: boxStyle.bottom,
         left: boxStyle.left,
         maxHeight: boxStyle.maxHeight,
-        width: "min(380px, calc(100vw - 32px))",
+        width: `min(${DESKTOP_CARD_WIDTH}px, calc(100vw - ${VIEWPORT_MARGIN * 2}px))`,
+        backgroundColor: "#FFFDF9",
       }}
-      className="hidden sm:flex sm:flex-col z-[70] overflow-hidden rounded-xl border border-stone-200 bg-white shadow-2xl"
+      className="hidden sm:flex sm:flex-col z-[70] overflow-hidden rounded-2xl border border-[#D8CEC0] bg-[#FFFDF9] opacity-100 ring-1 ring-stone-900/[0.06] shadow-[0_22px_54px_-12px_rgba(32,20,16,0.26),0_6px_18px_-4px_rgba(32,20,16,0.10)]"
     >
-      <div className="flex shrink-0 items-center justify-between border-b border-stone-200/80 bg-[#FAF7F2] px-4 py-2.5">
+      <div
+        style={{ backgroundColor: "#F5EFE6" }}
+        className="flex shrink-0 items-center justify-between border-b border-[#E5DCCF] bg-[#F5EFE6] px-5 py-3"
+      >
         <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E1F33]">
           Supporting Research{multiple ? ` (${sources.length})` : ""}
         </span>
         <button
           type="button"
-          onClick={closeAll}
+          onClick={e => {
+            e.stopPropagation();
+            closeAll();
+          }}
           aria-label="Close supporting research"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-stone-500 hover:bg-stone-200/60 hover:text-stone-900"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#DFD5C7] bg-[#FFFDF9] text-stone-600 transition-colors hover:border-stone-400 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E1F33]"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        <div className="space-y-4">
+      <div
+        style={{ backgroundColor: "#FFFDF9" }}
+        className="min-h-0 flex-1 overflow-y-auto bg-[#FFFDF9] px-5 py-4"
+      >
+        <div className="space-y-5">
           {sources.map((src, idx) => (
-            <div key={src.id} className={idx > 0 ? "border-t border-stone-200/80 pt-4" : ""}>
+            <div key={src.id} className={idx > 0 ? "border-t border-[#E5DCCF] pt-5" : ""}>
               <SourceEntry source={src} headingId={idx === 0 ? headingId : undefined} />
             </div>
           ))}
@@ -465,7 +586,7 @@ export default function InlineCitation({ phrase, sources, citationKey = "1" }: I
       onMouseEnter={() => {
         if (!isFinePointer) return;
         cancelClose();
-        computeFixedBox();
+        computeFixedBox("preview");
         setHovered(true);
       }}
       onMouseLeave={() => {
@@ -482,7 +603,7 @@ export default function InlineCitation({ phrase, sources, citationKey = "1" }: I
         onClick={e => {
           e.stopPropagation();
           cancelClose();
-          computeFixedBox();
+          computeFixedBox("card");
           setPinned(v => !v);
           setHovered(false);
         }}
