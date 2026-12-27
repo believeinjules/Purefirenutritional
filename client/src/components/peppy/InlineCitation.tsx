@@ -127,10 +127,13 @@ function SourceEntry({
   source,
   headingId,
   compact = false,
+  sheet = false,
 }: {
   source: PeppySourceCard;
   headingId?: string;
   compact?: boolean;
+  /** Mobile bottom sheet: keeps the published (1c1fa0c) mobile typography and layout unchanged. */
+  sheet?: boolean;
 }) {
   const scope = classifyEvidenceScope(source);
   const design = classifyStudyDesign(source);
@@ -145,13 +148,21 @@ function SourceEntry({
       : `${scope} · ${design}. Not a direct evaluation of the commercial oral formulation.`;
 
   return (
-    <div className={compact ? "space-y-2.5 text-left" : "space-y-3.5 text-left"}>
+    <div
+      className={
+        sheet
+          ? "space-y-2.5 text-left text-xs leading-relaxed text-stone-700"
+          : compact
+            ? "space-y-2.5 text-left"
+            : "space-y-3.5 text-left"
+      }
+    >
       {/* 1. Study Title + Publication Details + Scientific Domain */}
       <div>
         <h4
           id={headingId}
           className={
-            compact
+            compact || sheet
               ? "font-serif text-[15px] font-bold leading-snug text-stone-900"
               : "font-serif text-[16.5px] font-bold leading-[1.3] text-stone-900"
           }
@@ -160,14 +171,20 @@ function SourceEntry({
         </h4>
 
         {/* 2. Authors · Journal · Year */}
-        <p className="mt-1 text-[12px] leading-snug text-stone-500">
+        <p className={sheet ? "mt-1 text-[11px] text-stone-500" : "mt-1 text-[12px] leading-snug text-stone-500"}>
           {[source.authors, source.journal, source.year ? String(source.year) : null]
             .filter(Boolean)
             .join(" · ")}
         </p>
 
         {/* 3. Subtle burgundy scientific domain line */}
-        <p className="mt-1.5 text-[11px] font-semibold tracking-[0.02em] text-[#6E1F33]">
+        <p
+          className={
+            sheet
+              ? "mt-1 text-[11px] font-medium text-[#6E1F33]"
+              : "mt-1.5 text-[11px] font-semibold tracking-[0.02em] text-[#6E1F33]"
+          }
+        >
           {domain}
         </p>
       </div>
@@ -176,9 +193,11 @@ function SourceEntry({
       {source.finding && (
         <p
           className={
-            compact
-              ? "line-clamp-3 text-[12.5px] leading-relaxed text-stone-800"
-              : "text-[13px] leading-[1.6] text-stone-800"
+            sheet
+              ? "text-xs leading-relaxed text-stone-700"
+              : compact
+                ? "line-clamp-3 text-[12.5px] leading-relaxed text-stone-800"
+                : "text-[13px] leading-[1.6] text-stone-800"
           }
         >
           {source.finding}
@@ -187,37 +206,54 @@ function SourceEntry({
 
       {/* 5. Relevance — Why it matters */}
       {!compact && (
-        <div className="space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-600">
-            Why it matters
-          </p>
-          <p className="text-[13px] leading-[1.55] text-stone-700">
-            {whyItMatters}
-          </p>
-        </div>
+        sheet ? (
+          <div>
+            <p className="text-[11px] font-semibold text-stone-900">Why it matters</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-stone-700">{whyItMatters}</p>
+          </div>
+        ) : (
+          <div className="space-y-1">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-600">
+              Why it matters
+            </p>
+            <p className="text-[13px] leading-[1.55] text-stone-700">{whyItMatters}</p>
+          </div>
+        )
       )}
 
       {/* 6. Quiet Research scope block */}
       <p
         className={
-          compact
+          compact || sheet
             ? "text-[11px] leading-snug text-stone-500"
             : "rounded-lg bg-[#F5EFE6] px-3 py-2 text-[11.5px] leading-snug text-stone-600"
         }
         data-testid="citation-research-scope"
       >
-        <span className="font-semibold text-stone-700">Research scope: </span>
+        <span className={sheet ? "font-medium text-stone-600" : "font-semibold text-stone-700"}>
+          Research scope:{" "}
+        </span>
         {scopeFooterText}
       </p>
 
       {/* 7. Bottom link bar — research & full-text links grouped together */}
       {!compact && (
-        <div className="flex flex-wrap items-center gap-5 border-t border-[#E8E0D4] pt-3">
+        <div
+          className={
+            sheet
+              ? "flex flex-wrap items-center gap-4 border-t border-stone-100 pt-2"
+              : "flex flex-wrap items-center gap-5 border-t border-[#E8E0D4] pt-3"
+          }
+        >
           <a
             href={readUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#6E1F33] hover:underline"
+            className={
+              sheet
+                ? "inline-flex items-center gap-1 text-xs font-semibold text-[#6E1F33] hover:underline"
+                : "inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#6E1F33] hover:underline"
+            }
           >
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             Read study
@@ -229,7 +265,11 @@ function SourceEntry({
               href={fullTextUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-stone-700 hover:text-[#6E1F33] hover:underline"
+              className={
+                sheet
+                  ? "inline-flex items-center gap-1 text-xs font-medium text-stone-700 hover:text-[#6E1F33] hover:underline"
+                  : "inline-flex items-center gap-1.5 text-[12.5px] font-medium text-stone-700 hover:text-[#6E1F33] hover:underline"
+              }
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               Full text / PDF
@@ -322,7 +362,10 @@ export default function InlineCitation({ phrase, sources, citationKey = "1" }: I
         const headerEl = activeEl.firstElementChild as HTMLElement | null;
         const bodyEl = activeEl.children[1] as HTMLElement | null;
         if (headerEl && bodyEl) {
-          neededHeight = headerEl.offsetHeight + bodyEl.scrollHeight + 4;
+          const cs = getComputedStyle(activeEl);
+          const borders =
+            (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+          neededHeight = headerEl.offsetHeight + bodyEl.scrollHeight + borders;
         } else {
           neededHeight = activeEl.scrollHeight;
         }
@@ -330,7 +373,10 @@ export default function InlineCitation({ phrase, sources, citationKey = "1" }: I
 
       const spaceBelow = Math.floor(vh - rect.bottom - VIEWPORT_MARGIN - TRIGGER_GAP);
       const spaceAbove = Math.floor(rect.top - VIEWPORT_MARGIN - TRIGGER_GAP);
-      const fullViewportMax = Math.max(220, Math.floor(vh - VIEWPORT_MARGIN * 2));
+      // Keep the usual viewport margin unless the content only fits by using the margin area;
+      // internal scrolling is reserved for content taller than the whole viewport.
+      const edgeInset = neededHeight <= vh - VIEWPORT_MARGIN * 2 ? VIEWPORT_MARGIN : 0;
+      const fullViewportMax = Math.max(220, Math.floor(vh - edgeInset * 2));
 
       // 1. Prefer placing below if content fits completely without scrolling
       if (neededHeight <= spaceBelow) {
@@ -352,35 +398,16 @@ export default function InlineCitation({ phrase, sources, citationKey = "1" }: I
         return;
       }
 
-      // 3. Content exceeds both strict sides: use the larger side if it holds most of the card,
-      //    otherwise float within the full viewport height so scrolling is only a last resort.
-      const bestSide = Math.max(spaceBelow, spaceAbove);
+      // 3. Neither side fits the full content: shift the popover within the viewport,
+      //    keeping it as close to the trigger as practical, so the full content is visible.
+      //    Internal scrolling is only needed when the content exceeds the whole viewport.
       const targetHeight = Math.min(neededHeight, fullViewportMax);
-
-      if (bestSide >= 320 && bestSide >= targetHeight * 0.72) {
-        if (spaceBelow >= spaceAbove) {
-          setBoxStyle({
-            top: Math.round(rect.bottom + TRIGGER_GAP),
-            left: Math.round(left),
-            maxHeight: bestSide,
-          });
-        } else {
-          setBoxStyle({
-            bottom: Math.round(vh - rect.top + TRIGGER_GAP),
-            left: Math.round(left),
-            maxHeight: bestSide,
-          });
-        }
-        return;
-      }
-
-      // Anchor near trigger while clamping cleanly inside [VIEWPORT_MARGIN, vh - VIEWPORT_MARGIN]
-      const clampedTop = Math.max(
-        VIEWPORT_MARGIN,
-        Math.min(vh - VIEWPORT_MARGIN - targetHeight, Math.round(rect.top - 24))
-      );
+      const minTop = edgeInset;
+      const maxTop = Math.max(minTop, vh - edgeInset - targetHeight);
+      const preferredTop = Math.round(rect.bottom + TRIGGER_GAP);
+      const top = Math.min(Math.max(preferredTop, minTop), maxTop);
       setBoxStyle({
-        top: clampedTop,
+        top: Math.round(top),
         left: Math.round(left),
         maxHeight: fullViewportMax,
       });
@@ -571,7 +598,7 @@ export default function InlineCitation({ phrase, sources, citationKey = "1" }: I
           <div className="space-y-4">
             {sources.map((src, idx) => (
               <div key={src.id} className={idx > 0 ? "border-t border-stone-200/80 pt-4" : ""}>
-                <SourceEntry source={src} headingId={idx === 0 ? headingId : undefined} />
+                <SourceEntry source={src} headingId={idx === 0 ? headingId : undefined} sheet />
               </div>
             ))}
           </div>
