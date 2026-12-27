@@ -2,7 +2,6 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type { PeppySourceCard, StudyType } from "@shared/peppy/types";
-import { citationRelevance } from "@shared/peppy/citations";
 
 export type EvidenceScope =
   | "Exact peptide research"
@@ -78,80 +77,184 @@ function safeUrl(url: string | undefined): string | null {
   }
 }
 
-function resolveFullTextUrl(source: PeppySourceCard): string | null {
-  const full = safeUrl(source.fullTextUrl);
-  if (full) return full;
-  if (/pmc\.ncbi\.nlm\.nih\.gov|\.pdf(\?|$)/i.test(source.url)) return safeUrl(source.url);
+const CYRILLIC_LOOKALIKES: Record<string, string> = {
+  "А": "A", "В": "B", "С": "C", "Е": "E", "Н": "H", "К": "K", "М": "M", "О": "O", "Р": "P", "Т": "T", "Х": "X",
+  "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x",
+};
+
+/** PubMed occasionally stores a Cyrillic look-alike letter inside a Latin surname. */
+function latinizeLookalikes(value: string): string {
+  return value.replace(/[\u0400-\u04FF]/g, ch => CYRILLIC_LOOKALIKES[ch] ?? ch);
+}
+
+function surnameOf(author: string): string {
+  const tokens = latinizeLookalikes(author).trim().split(/\s+/).filter(Boolean);
+  // Drop trailing initials such as "VK" or "VKh", keeping multi-word surnames such as "de Miranda".
+  while (tokens.length > 1) {
+    const last = tokens[tokens.length - 1].replace(/\./g, "");
+    const letters = /^[A-Za-z\u00C0-\u024F]+$/.test(last);
+    const initials = letters && last.length <= 4 && (last === last.toUpperCase() || /^[A-Z][A-Za-z]*[A-Z]/.test(last));
+    if (!initials) break;
+    tokens.pop();
+  }
+  return tokens.join(" ");
+}
+
+/**
+ * Short byline for the citation panel, e.g. "Kraskovskaya et al. · 2024".
+ * Falls back to the journal or publisher when no authors are recorded, and omits missing parts.
+ */
+export function shortCitationByline(source: Pick<PeppySourceCard, "authors" | "journal" | "year">): string {
+  const raw = source.authors?.trim() ?? "";
+  const year = source.year?.trim().match(/\b(19|20)\d{2}\b/)?.[0] ?? "";
+  let who = "";
+  if (raw) {
+    const parts = raw.split(/\s*,\s*|\s+and\s+/).map(p => p.trim()).filter(Boolean);
+    const more = parts.some(p => /^et\.?\s*al\.?$/i.test(p));
+    const names = parts.filter(p => !/^et\.?\s*al\.?$/i.test(p)).map(surnameOf).filter(Boolean);
+    if (names.length === 0) who = latinizeLookalikes(raw);
+    else if (more || names.length >= 3) who = `${names[0]} et al.`;
+    else if (names.length === 2) who = `${names[0]} and ${names[1]}`;
+    else who = names[0];
+  } else {
+    who = source.journal?.trim() ?? "";
+  }
+  return [who, year].filter(Boolean).join(" · ");
+}
+
+function studyTypeLabel(source: PeppySourceCard): string {
+  const described = `${source.title} ${source.finding ?? ""}`;
+  if (
+    source.studyType !== "guidance" &&
+    /computer model|molecular docking|in[- ]silico/i.test(described) &&
+    (/^(computer model|molecular docking)/i.test((source.finding ?? "").trim()) ||
+      /in-silico|docking only|computer modelling/i.test(source.limitation ?? ""))
+  ) {
+    return "Computer-modelling study";
+  }
+  switch (source.studyType) {
+    case "rct":
+      return "Randomized trial in people";
+    case "clinical":
+      return "Clinical study in people";
+    case "observational":
+      return "Observational study in people";
+    case "systematic-review":
+      return "Systematic review";
+    case "review":
+      return "Review";
+    case "animal":
+      return "Animal study";
+    case "in-vitro":
+      return /cell/i.test(`${described} ${source.limitation ?? ""}`) ? "Cell-culture study" : "Laboratory study";
+    case "guidance":
+      return "Health guidance";
+    default:
+      return "Study";
+  }
+}
+
+function sentenceCase(value: string): string {
+  const trimmed = value.trim().replace(/[.;,\s]+$/, "");
+  if (!trimmed) return "";
+  return trimmed[0].toUpperCase() + trimmed.slice(1);
+}
+
+/** Drops a leading clause that only repeats the study type. Later clauses stay intact. */
+function withoutRepeatedDesign(limitation: string, label: string): string {
+  const trimmed = limitation.trim();
+  if (/^(cell[- ]culture|cell-model|lab|laboratory) study only\.?$/i.test(trimmed)) return "";
+  const clauses = trimmed.split(/;\s*/);
+  if (clauses.length < 2) return trimmed;
+  const first = clauses[0].trim();
+  const generic =
+    /^(cell[- ]culture|cell-model|lab|laboratory) (study|result only|result)\b/i.test(first) &&
+    first.split(/\s+/).length <= 4 &&
+    /cell|laboratory/i.test(label);
+  return generic ? clauses.slice(1).join("; ") : trimmed;
+}
+
+/**
+ * Short line under the finding: the study type and its important verified limitation.
+ * Peptide studies that did not test a finished product keep that distinction.
+ */
+export function citationEvidenceLine(source: PeppySourceCard): string {
+  const label = studyTypeLabel(source);
+  const own = (source.limitation ?? "").trim();
+  const parts: string[] = [];
+  const cleaned = sentenceCase(withoutRepeatedDesign(own, label));
+  if (cleaned && cleaned.toLowerCase() !== label.toLowerCase()) parts.push(cleaned);
+
+  const combined = `${source.title} ${source.finding ?? ""}`;
+  const peptideWork =
+    /peptide|bioregulat/i.test(combined) ||
+    /\b(pinealon|edr|epitalon|epithalon|aedg|vesugen|ked|cartalax|aed|ovagen|edl|chonluten|edg|crystagen|edp|vilon|thymalin|cortexin|epithalamin)\b/i.test(combined);
+  const alreadySays = /oral|finished|commercial|capsule|supplement|product|formula/i.test(`${own} ${source.finding ?? ""}`);
+  if (peptideWork && source.studyType !== "guidance" && !alreadySays) {
+    parts.push("Did not evaluate the finished commercial formulation");
+  }
+  return [label, ...parts].join(" · ");
+}
+
+/** Verified original study page. Never a direct PDF download. */
+export function originalStudyUrl(source: Pick<PeppySourceCard, "url" | "pmid">): string | null {
+  const url = safeUrl(source.url);
+  if (url && !/\.pdf(\?|#|$)/i.test(url)) return url;
+  if (source.pmid && /^\d+$/.test(source.pmid)) return `https://pubmed.ncbi.nlm.nih.gov/${source.pmid}/`;
   return null;
 }
 
-function SourceEntry({
+function StudyPanel({
   source,
-  claim,
   headingId,
-  preview = false,
+  onClose,
 }: {
   source: PeppySourceCard;
-  claim: string;
-  headingId?: string;
-  preview?: boolean;
+  headingId: string;
+  onClose: () => void;
 }) {
-  const { relevance, limitations } = citationRelevance(claim, source);
-  const readUrl = safeUrl(source.url);
-  const fullTextUrl = resolveFullTextUrl(source);
-  const byline = [source.authors?.trim(), source.journal?.trim(), source.year ? String(source.year).trim() : ""]
-    .filter(Boolean)
-    .join(" · ");
+  const byline = shortCitationByline(source);
+  const evidence = citationEvidenceLine(source);
+  const studyUrl = originalStudyUrl(source);
+  const finding = source.finding?.trim();
 
   return (
-    <div className="space-y-3.5 text-left text-[13.5px] leading-[1.55] text-stone-800 [overflow-wrap:anywhere]">
-      <div className="border-b border-[#E5DCCF] pb-3.5">
-        <h4 id={headingId} className="font-serif text-[16px] font-bold leading-[1.3] text-stone-900">
-          {source.title}
-        </h4>
-        {byline && <p className="mt-1.5 text-[12px] leading-snug text-stone-600">{byline}</p>}
-      </div>
-
-      {source.finding && (
-        <p data-testid="citation-finding">
-          <span className="font-semibold text-[#6E1F33]">Finding: </span>
-          {source.finding}
+    <div className="relative px-5 pb-4 pt-5 text-left [overflow-wrap:normal] [word-break:normal]">
+      <button
+        type="button"
+        data-citation-close=""
+        onClick={e => {
+          e.stopPropagation();
+          onClose();
+        }}
+        aria-label="Close supporting research"
+        className="absolute right-2 top-2 inline-flex h-10 w-10 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-900/5 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E1F33]"
+      >
+        <X className="h-4 w-4" aria-hidden="true" />
+      </button>
+      <h4 id={headingId} className="pr-9 font-serif text-[17px] font-bold leading-[1.3] text-stone-900">
+        {source.title}
+      </h4>
+      {byline && <p className="mt-2 text-[13px] leading-snug text-stone-500">{byline}</p>}
+      {finding && (
+        <p className="mt-4 text-[14.5px] leading-[1.55] text-stone-800" data-testid="citation-finding">
+          {finding}
         </p>
       )}
-
-      <p data-testid="citation-relevance">
-        <span className="font-semibold text-[#6E1F33]">Relevance: </span>
-        {relevance}
-        {limitations && (
-          <span className="mt-1.5 block text-[12.5px] italic text-stone-600" data-testid="citation-research-scope">
-            Limitations: {limitations}
-          </span>
-        )}
-      </p>
-
-      {!preview && (readUrl || fullTextUrl) && (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-[#E5DCCF] pt-2.5">
-          {readUrl && (
-            <a
-              href={readUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[36px] items-center text-[13px] font-semibold text-[#6E1F33] underline decoration-[#6E1F33]/35 underline-offset-4 hover:decoration-[#6E1F33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E1F33]"
-            >
-              Read study<span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          )}
-          {fullTextUrl && (
-            <a
-              href={fullTextUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[36px] items-center text-[13px] font-semibold text-[#6E1F33] underline decoration-[#6E1F33]/35 underline-offset-4 hover:decoration-[#6E1F33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E1F33]"
-            >
-              Full text / PDF<span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          )}
-        </div>
+      {evidence && (
+        <p className="mt-3 text-[13px] leading-snug text-stone-500" data-testid="citation-evidence">
+          {evidence}
+        </p>
+      )}
+      {studyUrl && (
+        <a
+          href={studyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex min-h-[40px] items-center text-[14px] font-semibold text-[#6E1F33] underline decoration-[#6E1F33]/35 underline-offset-4 hover:decoration-[#6E1F33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E1F33]"
+        >
+          View original study<span className="sr-only"> (opens in a new tab)</span>
+        </a>
       )}
     </div>
   );
@@ -163,8 +266,7 @@ interface FixedBoxStyle {
   maxHeight: number;
 }
 
-const DESKTOP_CARD_WIDTH = 400;
-const DESKTOP_PREVIEW_WIDTH = 360;
+const DESKTOP_CARD_WIDTH = 392;
 const VIEWPORT_MARGIN = 16;
 const TRIGGER_GAP = 8;
 
@@ -205,9 +307,9 @@ export interface InlineCitationProps {
 /**
  * Numbered, claim-specific citation that opens exactly one study.
  * Desktop and tablet: compact popover anchored to the citation, kept inside the viewport.
- * Mobile: bottom sheet with a fixed header.
+ * Mobile: compact bottom sheet with a natural height.
  */
-export default function InlineCitation({ source, claim, number, citationKey = String(number) }: InlineCitationProps) {
+export default function InlineCitation({ source, number, citationKey = String(number) }: InlineCitationProps) {
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [isFinePointer, setIsFinePointer] = useState(true);
@@ -215,7 +317,6 @@ export default function InlineCitation({ source, claim, number, citationKey = St
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number | null>(null);
   const scrollRef = useRef<ScrollSnapshot | null>(null);
@@ -249,26 +350,21 @@ export default function InlineCitation({ source, claim, number, citationKey = St
   }, []);
 
   const computeFixedBox = useCallback(
-    (mode?: "card" | "preview") => {
+    () => {
       const el = triggerRef.current;
       if (!el || typeof window === "undefined") return;
       const rect = el.getBoundingClientRect();
       const vw = document.documentElement.clientWidth || window.innerWidth;
       const vh = window.innerHeight;
-      const isCard = mode ? mode === "card" : pinned;
-      const cardWidth = Math.min(isCard ? DESKTOP_CARD_WIDTH : DESKTOP_PREVIEW_WIDTH, vw - VIEWPORT_MARGIN * 2);
+      const cardWidth = Math.min(DESKTOP_CARD_WIDTH, vw - VIEWPORT_MARGIN * 2);
       const maxHeight = Math.max(120, Math.floor(vh - VIEWPORT_MARGIN * 2));
 
-      const activeEl = isCard ? cardRef.current : previewRef.current;
-      let neededHeight = 340;
+      const activeEl = cardRef.current;
+      let neededHeight = 280;
       if (activeEl) {
-        const headerEl = activeEl.firstElementChild as HTMLElement | null;
-        const bodyEl = activeEl.children[1] as HTMLElement | null;
-        if (headerEl && bodyEl) {
-          const cs = getComputedStyle(activeEl);
-          const borders = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
-          neededHeight = Math.ceil(headerEl.offsetHeight + bodyEl.scrollHeight + borders);
-        }
+        const cs = getComputedStyle(activeEl);
+        const borders = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+        neededHeight = Math.ceil(activeEl.scrollHeight + borders);
       }
       const height = Math.min(neededHeight, maxHeight);
       const clampLeft = (x: number) => Math.round(Math.min(Math.max(VIEWPORT_MARGIN, x), Math.max(VIEWPORT_MARGIN, vw - cardWidth - VIEWPORT_MARGIN)));
@@ -299,12 +395,12 @@ export default function InlineCitation({ source, claim, number, citationKey = St
       }
       setBoxStyle({ top: clampTop(below), left: alignedLeft, maxHeight });
     },
-    [pinned]
+    []
   );
 
   useLayoutEffect(() => {
     if (!open) return;
-    computeFixedBox(pinned ? "card" : "preview");
+    computeFixedBox();
   }, [open, pinned, computeFixedBox]);
 
   useEffect(() => {
@@ -343,7 +439,6 @@ export default function InlineCitation({ source, claim, number, citationKey = St
       if (
         triggerRef.current?.contains(target) ||
         cardRef.current?.contains(target) ||
-        previewRef.current?.contains(target) ||
         sheetRef.current?.contains(target)
       ) {
         return;
@@ -361,7 +456,7 @@ export default function InlineCitation({ source, claim, number, citationKey = St
       if (pinned && userScrolled && scrollRef.current && cardRef.current?.getClientRects().length) {
         scrollRef.current = captureScroll(triggerRef.current);
       }
-      computeFixedBox(pinned ? "card" : "preview");
+      computeFixedBox();
     };
     window.addEventListener("wheel", onUserScroll, { passive: true, capture: true });
     window.addEventListener("touchmove", onUserScroll, { passive: true, capture: true });
@@ -394,56 +489,19 @@ export default function InlineCitation({ source, claim, number, citationKey = St
 
   const canPortal = typeof document !== "undefined" && !!document.body;
   const surface = "overflow-hidden rounded-2xl border border-[#D8CEC0] bg-[#FFFDF9] opacity-100 shadow-[0_18px_44px_-12px_rgba(32,20,16,0.24),0_4px_14px_-4px_rgba(32,20,16,0.10)]";
-  const headerBar = "flex shrink-0 items-center justify-between gap-3 border-b border-[#E5DCCF] bg-[#F5EFE6] px-5 py-2.5";
-  const headerLabel = "text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E1F33]";
-  const closeButton = (
-    <button
-      type="button"
-      data-citation-close=""
-      onClick={e => {
-        e.stopPropagation();
-        closeAll();
-      }}
-      aria-label="Close supporting research"
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DFD5C7] bg-[#FFFDF9] text-stone-700 transition-colors hover:border-stone-400 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E1F33]"
-    >
-      <X className="h-4 w-4" aria-hidden="true" />
-    </button>
-  );
+  const desktopOpen = pinned || (isFinePointer && hovered);
 
-  const desktopPreview =
-    isFinePointer && hovered && !pinned ? (
-      <div
-        ref={previewRef}
-        role="tooltip"
-        data-testid={`inline-citation-preview-${citationKey}`}
-        onMouseEnter={cancelClose}
-        onMouseLeave={scheduleHoverClose}
-        style={{
-          position: "fixed",
-          top: boxStyle.top,
-          left: boxStyle.left,
-          maxHeight: boxStyle.maxHeight,
-          width: `min(${DESKTOP_PREVIEW_WIDTH}px, calc(100vw - ${VIEWPORT_MARGIN * 2}px))`,
-          backgroundColor: "#FFFDF9",
-        }}
-        className={`hidden sm:flex sm:flex-col z-[70] ${surface}`}
-      >
-        <div className={headerBar}>
-          <span className={headerLabel}>Supporting Research</span>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto bg-[#FFFDF9] px-5 py-4">
-          <SourceEntry source={source} claim={claim} preview />
-        </div>
-      </div>
-    ) : null;
-
-  const desktopCard = pinned ? (
+  const desktopCard = desktopOpen ? (
     <div
       ref={cardRef}
       role="dialog"
       aria-labelledby={headingId}
-      data-testid={`inline-citation-card-${citationKey}`}
+      data-testid={pinned ? `inline-citation-card-${citationKey}` : `inline-citation-preview-${citationKey}`}
+      data-citation-pinned={pinned ? "true" : "false"}
+      onMouseEnter={cancelClose}
+      onMouseLeave={() => {
+        if (!pinned) scheduleHoverClose();
+      }}
       style={{
         position: "fixed",
         top: boxStyle.top,
@@ -454,19 +512,15 @@ export default function InlineCitation({ source, claim, number, citationKey = St
       }}
       className={`hidden sm:flex sm:flex-col z-[70] ${surface}`}
     >
-      <div className={headerBar}>
-        <span className={headerLabel}>Supporting Research</span>
-        {closeButton}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#FFFDF9] px-5 py-4">
-        <SourceEntry source={source} claim={claim} headingId={headingId} />
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#FFFDF9]">
+        <StudyPanel source={source} headingId={headingId} onClose={() => closeAll()} />
       </div>
     </div>
   ) : null;
 
   const mobileSheet = pinned ? (
     <div
-      className="fixed inset-0 z-[70] flex items-end bg-black/45 sm:hidden"
+      className="fixed inset-0 z-[70] flex items-end bg-black/20 sm:hidden"
       onClick={() => closeAll()}
       data-testid={`inline-citation-sheet-${citationKey}`}
     >
@@ -479,16 +533,13 @@ export default function InlineCitation({ source, claim, number, citationKey = St
         style={{ backgroundColor: "#FFFDF9" }}
         className="flex max-h-[82vh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-[#D8CEC0] bg-[#FFFDF9] shadow-2xl"
       >
-        <div className={headerBar}>
-          <span className={headerLabel}>Supporting Research</span>
-          {closeButton}
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#FFFDF9] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
-          <SourceEntry source={source} claim={claim} headingId={sheetHeadingId} />
+        <div className="min-h-0 overflow-y-auto overscroll-contain bg-[#FFFDF9] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <StudyPanel source={source} headingId={sheetHeadingId} onClose={() => closeAll()} />
         </div>
       </div>
     </div>
   ) : null;
+
 
   return (
     <span
@@ -496,7 +547,7 @@ export default function InlineCitation({ source, claim, number, citationKey = St
       onMouseEnter={() => {
         if (!isFinePointer) return;
         cancelClose();
-        computeFixedBox("preview");
+        computeFixedBox();
         setHovered(true);
       }}
       onMouseLeave={() => {
@@ -521,7 +572,7 @@ export default function InlineCitation({ source, claim, number, citationKey = St
             return;
           }
           scrollRef.current = captureScroll(triggerRef.current);
-          computeFixedBox("card");
+          computeFixedBox();
           setPinned(true);
           setHovered(false);
         }}
@@ -530,7 +581,7 @@ export default function InlineCitation({ source, claim, number, citationKey = St
         [{number}]
       </button>
 
-      {canPortal ? createPortal(<>{desktopPreview}{desktopCard}{mobileSheet}</>, document.body) : null}
+      {canPortal ? createPortal(<>{desktopCard}{mobileSheet}</>, document.body) : null}
     </span>
   );
 }

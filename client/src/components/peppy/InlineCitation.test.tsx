@@ -5,6 +5,7 @@ import PeppyAnswer from "./PeppyAnswer";
 import { parseInlineCitations } from "./RichText";
 import type { PeppyResponse, PeppySourceCard } from "@shared/peppy/types";
 import { citationRelevance, createCitationNumbering, normalizeCitationText } from "@shared/peppy/citations";
+import { citationEvidenceLine, originalStudyUrl, shortCitationByline } from "./InlineCitation";
 import { shortAnswer } from "@/lib/pepitaPreview";
 
 const gene: PeppySourceCard = {
@@ -93,16 +94,19 @@ describe("Claim-specific research citations", () => {
     fireEvent.click(links[1]);
     const card = screen.getByTestId(/^inline-citation-card-2-/);
     expect(card.querySelectorAll("h4")).toHaveLength(1);
-    expect(card.textContent).toContain("Supporting Research");
-    expect(card.textContent).not.toMatch(/Supporting Research \(/);
+    expect(card.textContent).not.toContain("Supporting Research");
     expect(card.textContent).toContain(gene.title);
-    expect(card.textContent).toContain("Khavinson VK");
-    expect(card.textContent).toContain("2021");
-    expect(card.textContent).toContain("Finding:");
-    expect(card.textContent).toContain("Relevance:");
-    expect(card.textContent).toContain("Limitations:");
-    expect(card.textContent).toContain("Read study");
-    expect(card.textContent).toContain("Full text / PDF");
+    expect(card.textContent).toContain("Khavinson et al. · 2021");
+    expect(card.textContent).not.toContain("Finding:");
+    expect(card.textContent).not.toContain("Relevance:");
+    expect(card.textContent).not.toContain("the point made in the cited statement");
+    expect(card.textContent).toContain(gene.finding);
+    expect(card.textContent).toContain("Systematic review");
+    expect(card.textContent).toContain("View original study");
+    expect(card.textContent).not.toContain("Read study");
+    expect(card.textContent).not.toContain("Full text / PDF");
+    const studyLink = card.querySelector("a");
+    expect(studyLink?.getAttribute("href")).toBe(gene.url);
     expect(card.querySelectorAll("svg")).toHaveLength(1);
     expect(card.style.backgroundColor).toBe("rgb(255, 253, 249)");
     expect(screen.queryByTestId("pepita-consult-line")).toBeNull();
@@ -112,12 +116,26 @@ describe("Claim-specific research citations", () => {
     expect(listed[0].getAttribute("aria-label")).toContain(neurons.title);
   });
 
-  it("omits the full-text link when none is available", () => {
+  it("links the verified original study page rather than a PDF", () => {
     render(<PeppyAnswer answer={sampleAnswer} onAsk={() => {}} headingId="test-links" />);
     fireEvent.click(screen.getAllByTestId(/^inline-citation-link-1-/)[0]);
     const card = screen.getByTestId(/^inline-citation-card-1-/);
-    expect(card.textContent).toContain("Read study");
-    expect(card.textContent).not.toContain("Full text / PDF");
+    expect(card.textContent).toContain("View original study");
+    expect(card.querySelector("a")?.getAttribute("href")).toBe(neurons.url);
+    expect(card.textContent).toContain("Kraskovskaya et al. · 2024");
+    expect(card.textContent).toContain("Cell-culture study");
+    expect(card.textContent).toContain("No human cognitive outcome");
+  });
+
+  it("shortens author lines and handles missing authors", () => {
+    expect(shortCitationByline(neurons)).toBe("Kraskovskaya et al. · 2024");
+    expect(shortCitationByline({ authors: "Anisimov VN, Khavinson VKh", year: "2010" })).toBe("Anisimov and Khavinson · 2010");
+    expect(shortCitationByline({ authors: "Khavinson VKh", year: "2002" })).toBe("Khavinson · 2002");
+    expect(shortCitationByline({ journal: "JAMA", year: "2013" })).toBe("JAMA · 2013");
+    expect(shortCitationByline({ journal: "NCCIH (NIH)" })).toBe("NCCIH (NIH)");
+    expect(shortCitationByline({ authors: "Сhervyakova NA, Linkova NS, et al.", year: "2014" })).toBe("Chervyakova et al. · 2014");
+    expect(originalStudyUrl({ url: "https://example.com/paper.pdf", pmid: "39518916" })).toBe("https://pubmed.ncbi.nlm.nih.gov/39518916/");
+    expect(citationEvidenceLine(neurons)).toContain("No human cognitive outcome");
   });
 
   it("dismisses the popover via close button, outside click, and Escape without closing parent dialogs", () => {
