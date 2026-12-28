@@ -46,42 +46,36 @@ export const SHOP_SYSTEMS: ShopSystem[] = [
   {
     id: "brain",
     name: "Brain & Cognitive Vitality",
-    intro:
-      "For people who want to support focus, memory, and mental clarity as part of a long-term routine.",
+    intro: "Explore formulations focused on focus, memory, and mental clarity.",
     listed: ["prime-peptide-brain", "cerluten", "pinealon"],
     includes: (p) => p.id === "mesotel" || p.id === "mesotel-ultra",
   },
   {
     id: "recovery",
     name: "Recovery & Resilience",
-    intro:
-      "For people under steady physical or mental load who want to support how the body recovers.",
+    intro: "Explore formulations focused on physical recovery and resilience.",
     listed: ["gotratix", "chelohart", "revilab-ml-04", "revilab-sl-07"],
   },
   {
     id: "longevity",
     name: "Longevity & Healthy Aging",
-    intro: "For people thinking ahead, building a preventive routine for the years to come.",
+    intro: "Explore formulations focused on cellular regulation, healthy aging, and age-related biological processes.",
     listed: ["endoluten", "revilab-anti-age", "gpl-man", "gpl-femme"],
     includes: (p) => p.category === "ANTI AGING-LONGEVITY",
   },
   {
     id: "organ",
     name: "Organ & Foundational Support",
-    intro:
-      "For people who want targeted support for one specific organ or system, like liver, kidney, thyroid, or immune.",
+    intro: "Explore formulations focused on a specific organ or system, such as the liver, kidneys, thyroid, or immune system.",
     listed: ["vladonix", "thyreogen", "pielotax", "revilab-ml-06"],
     includes: isOrganBioregulator,
   },
 ];
 
-/** Shown under every intro. */
+/** Single compact Pepita line shown under every category intro. */
 export const SYSTEM_HELP_LINE = {
-  before: "Not sure which one fits?",
-  askPeppy: "Ask Pepita AI Concierge",
-  middle: ", or bring the",
-  doctorQuestions: "doctor questions",
-  after: "to your next appointment.",
+  before: "Not sure where to start?",
+  askPeppy: "Ask Pepita ↗",
 };
 
 export function getSystem(id: string | null | undefined): ShopSystem | undefined {

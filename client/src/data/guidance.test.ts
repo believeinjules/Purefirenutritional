@@ -30,11 +30,11 @@ describe("shop by system", () => {
       "Organ & Foundational Support",
     ]);
     expect(getSystem("organ")?.intro).toBe(
-      "For people who want targeted support for one specific organ or system, like liver, kidney, thyroid, or immune."
+      "Explore formulations focused on a specific organ or system, such as the liver, kidneys, thyroid, or immune system."
     );
     expect(
-      `${SYSTEM_HELP_LINE.before} ${SYSTEM_HELP_LINE.askPeppy}${SYSTEM_HELP_LINE.middle} ${SYSTEM_HELP_LINE.doctorQuestions} ${SYSTEM_HELP_LINE.after}`
-    ).toBe("Not sure which one fits? Ask Pepita AI Concierge, or bring the doctor questions to your next appointment.");
+      `${SYSTEM_HELP_LINE.before} ${SYSTEM_HELP_LINE.askPeppy}`
+    ).toBe("Not sure where to start? Ask Pepita ↗");
   });
 
   it("only lists product ids that exist in the catalog", () => {

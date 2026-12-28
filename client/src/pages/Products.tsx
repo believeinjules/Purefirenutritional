@@ -7,6 +7,7 @@ import {
   ArrowUpDown,
   LayoutGrid,
   List,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -34,7 +35,7 @@ import {
   matchesFormulaType,
   type FormulaTypeFilterValue,
 } from "@/components/shop/FormulaTypeParts";
-import { FORMULA_EXPLAINER_ID } from "@/data/formulaType";
+import { FORMULA_EXPLAINER_ID, FORMULA_TYPE_FILTERS } from "@/data/formulaType";
 import { SHOP_SORT_FEATURED, sortProducts } from "@/lib/shopSort";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -45,6 +46,23 @@ const CATEGORIES = [
   { label: "Anti-Aging & Longevity", value: "ANTI AGING-LONGEVITY" },
   { label: "Nutritional Supplements", value: "NUTRITIONAL SUPPLEMENTS" },
 ];
+
+
+/** A visible, removable pill for one active shop filter. */
+function ActiveFilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onRemove}
+      aria-label={`Remove filter: ${label}`}
+      className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-full border border-gray-300 bg-white text-xs font-medium text-gray-800 hover:border-gray-500 transition-colors"
+      data-testid="active-filter-chip"
+    >
+      {label}
+      <X className="w-3.5 h-3.5 text-gray-500" aria-hidden="true" />
+    </button>
+  );
+}
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 
@@ -173,7 +191,7 @@ export default function Products() {
       <main className="flex-1">
         {/* Hero Banner */}
         <div className="bg-white border-b">
-          <div className="max-w-7xl mx-auto px-4 py-10">
+          <div className="max-w-7xl mx-auto px-4 py-6">
             <h1 className="text-4xl font-bold tracking-tight mb-2">Our Products</h1>
             <p className="text-gray-500 max-w-2xl">
               Scientifically-backed peptide bioregulators, anti-aging solutions, and nutritional supplements for optimal health and longevity.
@@ -181,10 +199,10 @@ export default function Products() {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="max-w-7xl mx-auto px-4 py-5">
 
           {/* Search + Sort + View Toggle */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-6">
+          <div className="flex flex-col sm:flex-row gap-3 mb-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
@@ -243,7 +261,8 @@ export default function Products() {
 
           {/* Filters (preview): one disclosure holds Formula type + the existing category,
               system and body-system choices that used to sit in four chip rows. */}
-          <div className="mb-6">
+          <div className="mb-3">
+            <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               aria-expanded={filtersOpen}
@@ -258,6 +277,26 @@ export default function Products() {
                 <span className="text-xs text-gray-500">({activeFilterCount})</span>
               )}
             </button>
+            {formulaType !== "all" && (
+              <ActiveFilterChip
+                label={FORMULA_TYPE_FILTERS.find((f) => f.value === formulaType)?.label ?? formulaType}
+                onRemove={() => setFormulaType("all")}
+              />
+            )}
+            {activeCategory !== "all" && (
+              <ActiveFilterChip
+                label={
+                  activeSystem?.name ??
+                  CATEGORIES.find((c) => c.value === activeCategory)?.label ??
+                  activeCategory
+                }
+                onRemove={() => selectCollection("all")}
+              />
+            )}
+            {searchQuery.trim() && (
+              <ActiveFilterChip label={`Search: ${searchQuery.trim()}`} onRemove={() => setSearchQuery("")} />
+            )}
+            </div>
             <div
               id="shop-filters"
               hidden={!filtersOpen}
@@ -341,12 +380,12 @@ export default function Products() {
             </div>
           </div>
 
-          <FormulaExplainer open={explainerOpen} onToggle={setExplainerOpen} className="mb-8" />
+          <FormulaExplainer open={explainerOpen} onToggle={setExplainerOpen} className="mb-4" />
 
           {activeSystem && <SystemIntro system={activeSystem} />}
 
           {/* Results count */}
-          <p className="text-sm text-gray-500 mb-5">
+          <p className="text-sm text-gray-500 mb-3">
             {loading ? "Loading…" : `${filteredAndSorted.length} product${filteredAndSorted.length !== 1 ? "s" : ""}`}
           </p>
 

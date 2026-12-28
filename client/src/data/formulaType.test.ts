@@ -293,8 +293,9 @@ describe("formula type map", () => {
   });
 
   it("approved copy is verbatim", () => {
-    expect(EXPLAINER_TEXT).toContain("Neither type is better.");
-    expect(EXPLAINER_TEXT).toContain("one peptide or peptide complex");
+    expect(EXPLAINER_TEXT).toContain("Explore individual product pages to compare related formulations.");
+    expect(EXPLAINER_TEXT).not.toContain("Neither type is better");
+    expect(EXPLAINER_TEXT).toContain("One peptide or peptide complex associated with a specific organ or tissue");
     expect(MANUFACTURER_DIRECTIONS_LINE).toBe(
       "Follow the instructions on the current product packaging for serving size and course duration. A manufacturer-defined course describes the recommended usage schedule, not a guaranteed timeline for results.",
     );

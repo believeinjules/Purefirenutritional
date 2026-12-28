@@ -332,5 +332,15 @@ export const COMPARE_NOT_ESTABLISHED =
 export const COMPARE_NOTE = "Ingredient overlap is based on each product's listed composition.";
 
 export const EXPLAINER_HEADING = "Understanding the Formulas";
-export const EXPLAINER_TEXT =
-  "Focused Formulas, such as the Khavinson Cytomax® and Cytogen® lines, each contain one peptide or peptide complex associated with a single organ or tissue. Bonomarlot, for example, contains a bone marrow peptide complex. Combination Formulas, such as the Revilab ML and Revilab SL lines, combine several peptide complexes, often with vitamins or plant extracts. Some Combination Formulas contain the same type of peptide complex as a Focused Formula; where they do, the product page says so under \"Compare Related Formulas.\" Neither type is better. A Focused Formula contains one ingredient focus, and a Combination Formula combines several in one formula. A qualified healthcare professional can help you decide which suits you.";
+export const EXPLAINER_SECTIONS = [
+  {
+    heading: "Focused Formulas",
+    body: "One peptide or peptide complex associated with a specific organ or tissue, such as Cytomax® and Cytogen® preparations.",
+  },
+  {
+    heading: "Combination Formulas",
+    body: "Multiple peptide ingredients in a single formulation, sometimes combined with complementary nutrients, such as Revilab ML.",
+  },
+] as const;
+export const EXPLAINER_FOOTER = "Explore individual product pages to compare related formulations.";
+export const EXPLAINER_TEXT = [...EXPLAINER_SECTIONS.map((s) => `${s.heading} ${s.body}`), EXPLAINER_FOOTER].join(" ");

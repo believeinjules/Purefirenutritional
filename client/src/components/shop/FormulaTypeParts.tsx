@@ -13,7 +13,8 @@ import {
   COMPARE_NOT_ESTABLISHED,
   COMPARE_ROW_LABELS,
   EXPLAINER_HEADING,
-  EXPLAINER_TEXT,
+  EXPLAINER_FOOTER,
+  EXPLAINER_SECTIONS,
   FORMULA_EXPLAINER_ID,
   FORMULA_TYPE_FILTERS,
   FORMULA_TYPE_LABEL,
@@ -138,7 +139,15 @@ export function FormulaExplainer({
       <summary className="cursor-pointer select-none px-5 py-3 min-h-[44px] flex items-center text-sm font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 rounded-2xl">
         {EXPLAINER_HEADING}
       </summary>
-      <p className="px-5 pb-5 text-sm text-gray-600 leading-relaxed max-w-3xl">{EXPLAINER_TEXT}</p>
+      <div className="px-5 pb-4 text-sm text-gray-600 leading-relaxed max-w-3xl space-y-3">
+        {EXPLAINER_SECTIONS.map((section) => (
+          <div key={section.heading}>
+            <h3 className="font-semibold text-gray-900">{section.heading}</h3>
+            <p>{section.body}</p>
+          </div>
+        ))}
+        <p>{EXPLAINER_FOOTER}</p>
+      </div>
     </details>
   );
 }
