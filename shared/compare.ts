@@ -1103,6 +1103,43 @@ export function compareCardLine(r: CompareProductRecord): string {
 const containsLine = (r: CompareProductRecord) =>
   isNatural(r) || isSynthetic(r) ? `${r.name} contains ${contentsOf(r)}` : `${r.name} is ${describeFormulationClearly(r)}`;
 
+
+/**
+ * Products in the same formula category are not the same formulation: each natural extract
+ * carries its own tissue-specific peptide complex. Describe the shared category precisely.
+ */
+function sharedCategoryLead(records: CompareProductRecord[], sameFocus: boolean): string {
+  const all = records.length === 3 ? "All three are" : `${records[0].name} and ${records[1].name} are both`;
+  const type = records[0].shortFormulaType.toLowerCase();
+  let category: string;
+  let distinction: string;
+  if (records.every(isNatural)) {
+    category = "single-tissue natural peptide extracts";
+    distinction = "with its own tissue-specific peptide complex";
+  } else if (records.every(isSynthetic)) {
+    category = "defined synthetic short-peptide products";
+    distinction = "with its own peptide sequence";
+  } else if (type.includes("multi-peptide")) {
+    category = "multi-peptide formulas with added nutrients";
+    distinction = "combining its own set of peptide complexes";
+  } else if (type.includes("sublingual")) {
+    category = "sublingual multi-peptide drop formulas";
+    distinction = "combining its own set of peptide complexes";
+  } else if (type.includes("iph")) {
+    category = "IPH peptide and nutrient blends";
+    distinction = "with its own blend of ingredients";
+  } else if (type.includes("nutrient liquid")) {
+    category = "liquid peptide and nutrient formulas";
+    distinction = "with its own blend of ingredients";
+  } else {
+    category = "nutritional supplement formulas";
+    distinction = "with its own ingredient list";
+  }
+  if (sameFocus) return `${all} ${category}, each ${distinction}.`;
+  const separates = records.length === 3 ? "so their target tissue and biological focus separate them" : "so the main difference is their focus";
+  return `${all} ${category}, each ${distinction}, ${separates}.`;
+}
+
 /**
  * Pepita's Take: the most meaningful differences in two to four sentences.
  * The comparison table carries the details, so the narrative doesn't repeat them.
@@ -1206,8 +1243,8 @@ export function buildPepitasTake(
     }
     if (a.shortFormulaType === b.shortFormulaType) {
       if (focusOf(a) === focusOf(b))
-        return `${a.name} and ${b.name} are the same kind of formulation and are both associated with ${focusOf(a)}. Their ingredient lists below show where they differ.`;
-      return `${a.name} and ${b.name} are the same kind of formulation, so the main difference is their focus. ${a.name} is associated with ${focusOf(a)}, and ${b.name} with ${focusOf(b)}.`;
+        return `${sharedCategoryLead([a, b], true)} They are both associated with ${focusOf(a)}. Their ingredient lists below show where they differ.`;
+      return `${sharedCategoryLead([a, b], false)} ${a.name} is associated with ${focusOf(a)}, and ${b.name} with ${focusOf(b)}.`;
     }
     return `${a.name} is ${describeWithFocus(a)}, while ${b.name} is ${describeWithFocus(b)}. They differ in both formulation and focus.`;
   }
@@ -1218,7 +1255,7 @@ export function buildPepitasTake(
     return `Their most meaningful difference is how they're formulated. ${containsLine(f1)}, while ${containsLine(f2)}. ${blendDescription(multiRec)}`;
   }
   if (records.every(r => r.shortFormulaType === r1.shortFormulaType))
-    return `All three share the same kind of formulation, so their focus is what separates them. ${r1.name} is associated with ${focusOf(r1)}, ${r2.name} with ${focusOf(r2)}, and ${r3.name} with ${focusOf(r3)}.`;
+    return `${sharedCategoryLead(records, false)} ${r1.name} is associated with ${focusOf(r1)}, ${r2.name} with ${focusOf(r2)}, and ${r3.name} with ${focusOf(r3)}.`;
   return `Their most meaningful difference is how they're formulated. ${r1.name} is ${describeFormulationClearly(r1)}, ${r2.name} is ${describeFormulationClearly(r2)}, and ${r3.name} is ${describeFormulationClearly(r3)}.`;
 }
 

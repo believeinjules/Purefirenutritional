@@ -103,4 +103,22 @@ describe("shared/compare — verified product & evidence foundation", () => {
       sanitizeCompareIds(["cerluten", "calsil-t", "pinealon", "cerluten", "revilab-ml-03", "endoluten"])
     ).toEqual([...BRAIN_PILOT_COMPARE_IDS]);
   });
+
+
+  it("describes a shared formula category without saying the products share the same formulation", () => {
+    const rec = (id: string, name: string) => buildCompareRecord({ id, name, priceUSD: 72 });
+    const three = [rec("chitomur", "Chitomur"), rec("gotratix", "Gotratix"), rec("pielotax", "Pielotax")];
+    const take3 = buildPepitasTake(three, analyzeCompareOverlap(three));
+    expect(take3).toBe(
+      "All three are single-tissue natural peptide extracts, each with its own tissue-specific peptide complex, so their target tissue and biological focus separate them. Chitomur is associated with the bladder and urinary function, Gotratix with muscle tissue, and Pielotax with the kidneys."
+    );
+    const two = [rec("chitomur", "Chitomur"), rec("gotratix", "Gotratix")];
+    expect(buildPepitasTake(two, analyzeCompareOverlap(two))).not.toMatch(/same (?:kind of )?formulation/i);
+    const synthetic = [rec("pinealon", "Pinealon"), rec("vesugen", "Vesugen"), rec("cartalax", "Cartalax")];
+    const takeSynthetic = buildPepitasTake(synthetic, analyzeCompareOverlap(synthetic));
+    expect(takeSynthetic).not.toMatch(/same (?:kind of )?formulation/i);
+    expect(takeSynthetic).toContain("each with its own peptide sequence");
+    const blends = [rec("revilab-ml-01", "Revilab ML 01"), rec("revilab-ml-02", "Revilab ML 02"), rec("revilab-ml-03", "Revilab ML 03")];
+    expect(buildPepitasTake(blends, analyzeCompareOverlap(blends))).not.toMatch(/same (?:kind of )?formulation/i);
+  });
 });

@@ -161,14 +161,61 @@ function keepRelatedResearchInScience(
   if (nextSummary.length < 20) nextSummary = draft.summary;
 
   let nextScience = science ? [...science] : [];
-  const hasRelated = nextScience.some(s => s.heading === RELATED_HEADING || draftRelated.some(d => s.body.includes(d.body.slice(0, 40))));
-  if (!hasRelated) nextScience = [...draftRelated.map(s => ({ ...s })), ...nextScience];
+  const relatedIndexes = nextScience.flatMap((s, i) => (isRelatedScienceSection(s, relatedBody) ? [i] : []));
+  if (!relatedIndexes.length) nextScience = [...draftRelated.map(s => ({ ...s })), ...nextScience];
+  else if (relatedIndexes.length > 1) {
+    // Keep one related-preparation section: the most specific one, preferring a cited finding.
+    const best = relatedIndexes.reduce((a, b) => (relatedSectionScore(nextScience[b]) > relatedSectionScore(nextScience[a]) ? b : a));
+    nextScience = nextScience.filter((_, i) => !relatedIndexes.includes(i) || i === best);
+  }
   if (moved.length) {
-    const extra = moved.join(" ");
-    const index = nextScience.findIndex(s => s.heading === RELATED_HEADING);
-    if (index < 0) nextScience.unshift({ heading: RELATED_HEADING, body: extra });
+    const index = nextScience.findIndex(s => isRelatedScienceSection(s, relatedBody));
+    if (index < 0) nextScience.unshift({ heading: RELATED_HEADING, body: draftRelated[0].body });
   }
   return { summary: nextSummary, science: nextScience.length ? nextScience : science };
+}
+
+/** A science section that reports related-preparation research, whatever heading the model chose. */
+function isRelatedScienceSection(section: AnswerSection, relatedBody: string): boolean {
+  if (section.heading === RELATED_HEADING) return true;
+  if (/brochure|patent/i.test(section.heading ?? "")) return false;
+  if (/\brelated\b/i.test(section.heading ?? "") && /\b(?:preparations?|complex(?:es)?|polypeptides?|peptides?|tissue)/i.test(section.heading ?? "")) return true;
+  return describesRelatedFinding(section.body, relatedBody) && /\brelated\b/i.test(section.body);
+}
+
+function relatedSectionScore(section: AnswerSection): number {
+  return (/\[\d+\]/.test(section.body) ? 100 : 0) + section.body.length;
+}
+
+const BROCHURE_HEADING = "Manufacturer brochure report";
+
+/**
+ * The curated manufacturer brochure note is part of a product's evidence.
+ * When the live model writes its own Explore the science sections, keep that note.
+ */
+function keepBrochureNote(science: AnswerSection[] | undefined, draft: PeppyResponse): AnswerSection[] | undefined {
+  const notes = (draft.learnMore ?? []).filter(s => s.heading === BROCHURE_HEADING);
+  if (!notes.length) return science;
+  const next = science ? [...science] : [];
+  for (const note of notes) {
+    if (next.some(s => s.heading === BROCHURE_HEADING || /manufacturer(?:'s)? 2022 brochure/i.test(s.body))) continue;
+    const made = next.findIndex(s => s.heading === "How it's made");
+    if (made >= 0) next.splice(made, 0, { ...note });
+    else next.push({ ...note });
+  }
+  return next;
+}
+
+/**
+ * A manufacturer brochure can report observations of the product itself, so "published research"
+ * shouldn't be denied outright. Say peer-reviewed research instead.
+ */
+function qualifyPublishedResearch(summary: string, draft: PeppyResponse): string {
+  if (!(draft.learnMore ?? []).some(s => s.heading === BROCHURE_HEADING)) return summary;
+  return summary.replace(
+    /\bPublished (research|studies|trials) (on|about|of) ([A-Z][\w-]*(?: itself)?) (has|have) not been identified\b/g,
+    "Peer-reviewed $1 $2 $3 $4 not been identified in the literature reviewed"
+  );
 }
 
 export function validateLlmAnswer(input: {
@@ -439,8 +486,8 @@ export function validateLlmAnswer(input: {
     finalScience,
     draft
   );
-  const finalSummary = placed.summary;
-  finalScience = placed.science;
+  const finalSummary = qualifyPublishedResearch(placed.summary, draft);
+  finalScience = keepBrochureNote(placed.science, draft);
   const cited = citedSourcesOnly([finalSummary, ...(finalScience ?? []).map(s => s.body)], finalResearch);
 
   return {

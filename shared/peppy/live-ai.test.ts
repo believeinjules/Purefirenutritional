@@ -41,4 +41,64 @@ describe("live AI answers keep curated safeguards", () => {
     expect((await answerPeppy({ message: "What is Pinealon?" }, { catalog })).response.aiUnavailable).toBe(true);
     expect((await answerPeppy({ message: "How much is shipping?" }, { catalog })).response.aiUnavailable).toBeUndefined();
   });
+
+
+  it("does not repeat a related-preparation finding under two Explore the science headings", async () => {
+    const { response, meta } = await answerPeppy(
+      { message: "What is Gotratix?" },
+      {
+        catalog,
+        callLlm: async () =>
+          JSON.stringify({
+            summary:
+              "Gotratix is a natural muscle-tissue peptide complex (A-18) from the Khavinson bioregulator family, developed to support muscle function. Related muscle peptide research has examined cell activity in animal tissue cultures [1]. Published research on Gotratix itself has not been identified.",
+            learnMore: [
+              {
+                heading: "Research on a related muscle preparation",
+                body: "In animal tissue cultures, a related muscle polypeptide complex stimulated renewal of muscle cells [1]. This was not a study of the finished Gotratix product or of recovery in people.",
+              },
+            ],
+            sourceIds: ["pmid:28243903"],
+            products: [{ id: "gotratix" }],
+            followUps: [],
+            suggestions: [],
+          }),
+      }
+    );
+    expect(meta.llm).toBe("ok");
+    const related = (response.learnMore ?? []).filter(s => /related/i.test(s.heading ?? ""));
+    expect(related).toHaveLength(1);
+    expect(related[0].body).toContain("not a study of the finished Gotratix product");
+    expect(response.summary).not.toMatch(/examined cell activity/);
+    expect(response.summary).toContain("Peer-reviewed research on Gotratix itself has not been identified in the literature reviewed");
+    expect(response.summary).toContain("it is not research on Gotratix itself");
+  });
+
+  it.each(["Bonothyrk", "Glandokort"])("keeps the manufacturer brochure report under Explore the science for %s", async name => {
+    const { response, meta } = await answerPeppy(
+      { message: `What is ${name}?` },
+      {
+        catalog,
+        callLlm: async () =>
+          JSON.stringify({
+            summary: `${name} is a natural peptide complex from the Khavinson bioregulator family. Research specifically on ${name} was not identified in the literature reviewed.`,
+            learnMore: [
+              {
+                heading: "How peptide bioregulators are studied",
+                body: `Khavinson research proposes that some short peptides may influence gene activity inside cells [1]. This is a general proposed mechanism, not one demonstrated specifically for ${name}.`,
+              },
+            ],
+            sourceIds: ["pmid:34834147"],
+            products: [],
+            followUps: [],
+            suggestions: [],
+          }),
+      }
+    );
+    expect(meta.llm).toBe("ok");
+    const notes = (response.learnMore ?? []).filter(s => s.heading === "Manufacturer brochure report");
+    expect(notes).toHaveLength(1);
+    expect(notes[0].body).toContain(name);
+    expect(notes[0].body).toContain("not a verified peer-reviewed publication");
+  });
 });
