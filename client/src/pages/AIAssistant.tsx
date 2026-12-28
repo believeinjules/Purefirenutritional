@@ -145,30 +145,24 @@ export default function AIAssistant() {
     setShowDisclaimer(false);
   };
 
-  // Mobile: keep chat content clear of the sticky site header and the sticky composer. The real
-  // heights are measured (they change with safe-area insets and text size) and exposed as
-  // scroll-padding, so scrollIntoView / focus / anchor jumps never land under either bar.
+  // Keep chat content clear of the sticky site header. The composer sits below the
+  // conversation in normal flow, so it never covers product cards or their controls.
   useEffect(() => {
     const nav = document.querySelector("nav");
-    const composer = document.querySelector<HTMLElement>("[data-testid=pepita-composer]");
     const root = document.documentElement;
     const apply = () => {
       const top = (nav?.getBoundingClientRect().height ?? 64) + 8;
-      const bottom = (composer?.getBoundingClientRect().height ?? 72) + 8;
       root.style.setProperty("--pf-nav-h", `${top}px`);
       root.style.scrollPaddingTop = `${top}px`;
-      root.style.scrollPaddingBottom = `${bottom}px`;
     };
     apply();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(apply) : null;
     if (nav) ro?.observe(nav);
-    if (composer) ro?.observe(composer);
     window.addEventListener("resize", apply);
     return () => {
       ro?.disconnect();
       window.removeEventListener("resize", apply);
       root.style.scrollPaddingTop = "";
-      root.style.scrollPaddingBottom = "";
     };
   }, []);
 
@@ -531,7 +525,7 @@ export default function AIAssistant() {
                 {PEPITA_DISCLAIMER_LINE}
               </p>
               <div
-                className="space-y-5 p-4 sm:p-5"
+                className="space-y-5 p-4 pb-8 sm:p-5 sm:pb-8"
                 role="log"
                 aria-live="polite"
                 aria-relevant="additions"
@@ -633,7 +627,7 @@ export default function AIAssistant() {
               </div>
 
               {/* Composer */}
-              <div className="sticky bottom-0 z-10 rounded-b-xl border-t bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] backdrop-blur sm:p-4" data-testid="pepita-composer">
+              <div className="rounded-b-xl border-t bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:p-4" data-testid="pepita-composer">
                 <form onSubmit={onSubmit} className="flex gap-2">
                   <label htmlFor={`${baseId}-input`} className="sr-only">
                     Ask Pepita AI Concierge a question

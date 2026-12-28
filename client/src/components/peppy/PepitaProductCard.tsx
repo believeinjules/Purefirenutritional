@@ -1,7 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Check, ChevronDown, ChevronRight, Loader2, Package, ShoppingCart } from "lucide-react";
-import type { PeppyProductSuggestion, ResearchSource } from "@shared/peppy/types";
+import type { PeppyProductSuggestion } from "@shared/peppy/types";
+import { createCitationNumbering, type CitationNumbering } from "@shared/peppy/citations";
+import { inline } from "./RichText";
 import { isHiddenProduct } from "@shared/hidden-products";
 import PreorderBadge from "@/components/PreorderBadge";
 import { useCart } from "@/contexts/CartContext";
@@ -23,14 +25,14 @@ const canHover = () =>
  */
 export default function PepitaProductCard({
   suggestion,
-  fallbackResearch = [],
+  numbering,
   variant = "card",
 }: {
+  /** Shared citation numbering for the answer this card belongs to. */
+  numbering?: CitationNumbering;
   /** card: compact card; hero: single product with a large image (dosing); row: list row, buy controls on tap. */
   variant?: "card" | "hero" | "row";
   suggestion: PeppyProductSuggestion;
-  /** Answer-level studies used when the product has none of its own. */
-  fallbackResearch?: readonly ResearchSource[];
 }) {
   const { product: p, why, tissue, protocol } = suggestion;
   const store = useStoreProduct(p.id);
@@ -75,13 +77,8 @@ export default function PepitaProductCard({
   const image = store?.image ?? p.image;
   const ingredients = (store?.ingredients?.length ? store.ingredients : p.ingredients).slice(0, 5);
   const directions = protocol?.replace(/^Manufacturer protocol:\s*/, "");
-  const research = suggestion.research?.length
-    ? suggestion.research
-    : fallbackResearch
-        .filter(s => new RegExp(`\\b${p.name.split(" ")[0]}\\b`, "i").test(`${s.title} ${s.finding ?? ""}`))
-        .slice(0, 2)
-        .map(s => ({ id: s.id, title: s.title, url: s.url ?? "", finding: s.finding }))
-        .filter(s => s.url);
+  const mechanism = suggestion.mechanism;
+
 
   const sizeSelect = buyable && options.length > 1 ? (
             <>
@@ -105,7 +102,7 @@ export default function PepitaProductCard({
   ) : null;
   const priceTag =
     typeof price === "number" ? (
-      <span className={`shrink-0 font-bold text-orange-600 ${variant === "hero" ? "text-base" : "ml-auto text-sm"}`} data-testid="pepita-card-price">
+      <span className={`shrink-0 font-bold text-orange-600 ${variant === "hero" ? "text-base" : variant === "card" ? "text-sm sm:ml-auto" : "ml-auto text-sm"}`} data-testid="pepita-card-price">
         {formatUSD(price)}
       </span>
     ) : null;
@@ -130,7 +127,9 @@ export default function PepitaProductCard({
           toggle(true);
         }
       }}
-      onMouseLeave={() => {
+      onMouseLeave={e => {
+        // Moving into a citation preview should not collapse the card underneath it.
+        if (e.relatedTarget instanceof Element && e.relatedTarget.closest("[data-testid^=inline-citation]")) return;
         if (canHover() && hoverOpened.current) {
           hoverOpened.current = false;
           toggle(false);
@@ -168,28 +167,28 @@ export default function PepitaProductCard({
         aria-controls={panelId}
         aria-label={`${name}: ${open ? "hide" : "show"} details`}
         data-testid="pepita-card-toggle"
-        className="flex w-full min-h-[44px] items-center gap-2.5 rounded-t-xl px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+        className="flex w-full min-h-[44px] items-start gap-2 rounded-t-xl px-2 py-2 text-left sm:items-center sm:gap-2.5 sm:py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
       >
         <span data-testid="pepita-card-image" className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-50">
           {image ? <img src={image} alt="" width={40} height={40} className="h-full w-full object-contain p-0.5" loading="lazy" /> : <Package className="h-5 w-5 text-gray-300" aria-hidden="true" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2">
-            <span className="truncate text-sm font-semibold text-gray-900">{name}</span>
+          <span className="flex flex-wrap items-baseline gap-x-2 sm:flex-nowrap sm:items-start">
+            <span className="min-w-0 break-words text-sm font-semibold leading-snug text-gray-900 max-sm:w-full" data-testid="pepita-card-name">{name}</span>
             <PreorderBadge productId={p.id} fulfillment={p.fulfillment} />
             {variant === "card" && priceTag}
           </span>
-          <span className="block text-xs leading-snug text-gray-600 line-clamp-2" data-testid="pepita-card-why">
+          <span className="block text-xs leading-snug text-gray-600 sm:line-clamp-2" data-testid="pepita-card-why">
             {firstSentence(why, 160)}
           </span>
         </span>
-        <span className="-mr-1 flex h-11 w-11 flex-shrink-0 items-center justify-center" aria-hidden="true">
+        <span className="-mr-1 flex h-11 w-6 flex-shrink-0 items-center justify-center sm:w-11" aria-hidden="true">
           {variant === "row" ? <ChevronRight className={`h-5 w-5 text-gray-500 transition-transform ${open ? "rotate-90" : ""}`} /> : <ChevronDown className={`h-5 w-5 text-gray-500 transition-transform ${open ? "rotate-180" : ""}`} />}
         </span>
       </button>
       )}
 
-      <div id={panelId} hidden={!open || variant === "hero"} className="border-t border-gray-100 px-3 py-2 text-xs text-gray-700" data-testid="pepita-card-details">
+      <div id={panelId} hidden={!open || variant === "hero"} onPointerDown={() => { hoverOpened.current = false; }} onFocus={() => { hoverOpened.current = false; }} className="border-t border-gray-100 px-3 py-2 text-xs text-gray-700" data-testid="pepita-card-details">
         <dl className="space-y-1.5">
           {tissue && (
             <div>
@@ -197,10 +196,15 @@ export default function PepitaProductCard({
               <dd>{tissue}</dd>
             </div>
           )}
-          <div>
-            <dt className="font-medium text-gray-900">Proposed mechanism</dt>
-            <dd>{why}</dd>
-          </div>
+          {mechanism && (
+            <div data-testid="pepita-card-mechanism">
+              <dt className="font-medium text-gray-900">Research context</dt>
+              <dd className="leading-relaxed">
+                {inline(`${mechanism.claim} [1].`, null, [mechanism.source], { numbering: numbering ?? createCitationNumbering() })}{" "}
+                <span className="text-gray-500">{mechanism.scope}</span>
+              </dd>
+            </div>
+          )}
           {ingredients.length > 0 && (
             <div>
               <dt className="font-medium text-gray-900">Key ingredients</dt>
@@ -221,29 +225,6 @@ export default function PepitaProductCard({
                   {suggestion.alternatives.map(a => (
                     <li key={a.text}>
                       {a.text} <span className="text-gray-500">({a.kind})</span>
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          )}
-          {research.length > 0 && (
-            <div>
-              <dt className="font-medium text-gray-900">Related research</dt>
-              <dd>
-                <ul className="space-y-1">
-                  {research.map(r => (
-                    <li key={r.id}>
-                      <a
-                        href={r.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-testid="pepita-card-research"
-                        className="inline-flex min-h-[44px] items-center font-medium text-orange-700 sm:min-h-0 sm:py-0.5 underline underline-offset-2"
-                      >
-                        {firstSentence(r.finding ?? r.title, 140)}
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </a>
                     </li>
                   ))}
                 </ul>

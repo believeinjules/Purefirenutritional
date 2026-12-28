@@ -191,7 +191,7 @@ export default function PepitaChatPanel({
         {/* Conversation */}
         <div
           ref={logRef}
-          className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4"
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 pb-8"
           role="log"
           aria-live="polite"
           aria-relevant="additions"

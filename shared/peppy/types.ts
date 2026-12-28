@@ -77,6 +77,8 @@ export interface PeppyProductSuggestion {
   protocol?: string;
   /** Research about this product's peptide or ingredients (curated registry only), for the card details. */
   research?: { id: string; title: string; url: string; finding?: string }[];
+  /** One research-supported statement about the product's peptide or ingredient, shown in the card details. */
+  mechanism?: { claim: string; source: PeppySourceCard; scope: string };
   /** Course/research schedules from the facts file: educational only, never the label. */
   alternatives?: { text: string; kind: string }[];
 }

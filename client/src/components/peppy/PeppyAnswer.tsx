@@ -166,7 +166,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
           <ul className="space-y-2" data-testid="pepita-product-cards" aria-label={cardsLabel}>
             {cards.map(c => (
               <li key={c.product.id} className="min-w-0">
-                <PepitaProductCard suggestion={c} fallbackResearch={answer.research} variant="row" />
+                <PepitaProductCard suggestion={c} numbering={citationContext.numbering} variant="row" />
               </li>
             ))}
           </ul>
@@ -181,7 +181,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
           <ul className="space-y-1.5" data-testid="pepita-product-cards" aria-label={cardsLabel}>
             {cards.map(c => (
               <li key={c.product.id} className="min-w-0">
-                <PepitaProductCard suggestion={c} fallbackResearch={answer.research} variant={layout === "dosing" && cards.length === 1 ? "hero" : "card"} />
+                <PepitaProductCard suggestion={c} numbering={citationContext.numbering} variant={layout === "dosing" && cards.length === 1 ? "hero" : "card"} />
               </li>
             ))}
           </ul>
@@ -192,6 +192,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
         <p className="text-sm" data-testid="pepita-discovery-link">
           <Link href={answer.discoveryLink.href} className="font-medium text-[#7B1E2B] underline underline-offset-2 hover:no-underline">
             {answer.discoveryLink.label}
+            {!answer.goalChoices?.length && <span aria-hidden="true"> →</span>}
           </Link>
         </p>
       )}

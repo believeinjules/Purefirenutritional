@@ -311,3 +311,11 @@ export function ingredientAnswer(p: PeppyProduct, lineage?: string): string | nu
   const text = `${p.name} contains ${list.join(", ")}.`;
   return isCompliantProductCopy(text) ? text : null;
 }
+
+/** Curated research statements that concern a product's peptide or ingredients. */
+export function productClaims(id: string, sequences: ReadonlySet<string>): { sourceId: string; claim: string }[] {
+  return [
+    ...PRODUCT_CLAIMS.filter(c => c.productIds?.includes(id)),
+    ...PRODUCT_CLAIMS.filter(c => c.sequences?.some(s => sequences.has(s))),
+  ].map(({ sourceId, claim }) => ({ sourceId, claim }));
+}

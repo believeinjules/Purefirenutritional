@@ -50,7 +50,7 @@ const GOALS: Goal[] = [
     label: "hair",
     ask: /\b(?:hair|scalp|nails?)\b/i,
     match: /\b(?:hair|nails?)\b(?!-like)/i,
-    intro: "Hair growth depends on follicle activity, hormones and nutrition. Our catalog has no dedicated hair-care line, and products described for hair strength aren't shown to stimulate new growth.",
+    intro: "Hair growth depends on follicle activity, hormones and nutrition. We don't carry a dedicated hair-care line, and products focused on hair strength aren't shown to stimulate new growth.",
     followUp: "Are you noticing thinning or shedding, or mainly looking to support hair quality?",
     facets: [
       { ask: /\b(?:thinn\w*|shed\w*)\b/i, match: /\bhair\b/i, label: "thinning or shedding" },
@@ -63,10 +63,10 @@ const GOALS: Goal[] = [
     topic: "skin",
     label: "skin",
     ask: /\b(?:skin|skincare|complexion|wrinkl\w*|fine lines|beauty|face|facial|collagen)\b/i,
-    match: /\b(?:skin|collagen|fine lines|wrinkles)\b/i,
+    match: /\b(?:skin|fine lines|wrinkles)\b/i,
     tag: "goal:skin-hair-beauty",
-    intro: "We carry both topical skincare and nutritional formulations designed around skin hydration, firmness, collagen and antioxidant support.",
-    followUp: "Are you mainly interested in firmness, fine lines, hydration or overall skin quality?",
+    intro: "We have both topical and nutritional formulations focused on skin hydration, firmness and elasticity.",
+    followUp: "Are you more interested in fine lines, dryness or overall skin quality?",
     facets: [
       { ask: /\b(?:firm\w*|elastic\w*|sag\w*)\b/i, match: /\b(?:firm\w*|elastic\w*)\b/i, label: "firmness" },
       { ask: /\b(?:fine lines|wrinkl\w*|lines)\b/i, match: /\b(?:fine lines|wrinkles)\b/i, label: "fine lines" },
@@ -84,7 +84,7 @@ const GOALS: Goal[] = [
     ask: /\b(?:longevity|anti-?\s?ag(?:e)?ing|ag(?:e)?ing|age well|live longer|lifespan|healthspan)\b/i,
     match: /\b(?:healthy ag(?:e)?ing|anti-?ag(?:e)?ing|longevity|with age|as (?:we|they) age)\b/i,
     tag: "goal:healthy-aging",
-    intro: "Aging involves many body systems, and no single product has been established as the best for slowing it. These are the formulations their manufacturers position for healthy aging.",
+    intro: "Aging involves many body systems, and no single product has been established as the best for slowing it. These formulations focus on healthy aging.",
     followUp: "Is there one area you'd most like to focus on, such as energy, sleep, focus or skin?",
     facets: [
       { ask: /\benergy\b/i, match: /\b(?:energy|vitality)\b/i, label: "energy" },
@@ -114,9 +114,9 @@ const GOALS: Goal[] = [
     topic: "sleep",
     label: "sleep",
     ask: /\b(?:sleep\w*|circadian|rest(?:ful)?|bedtime)\b/i,
-    match: /\b(?:sleep|circadian|melatonin|daily rhythms?)\b/i,
+    match: /\b(?:sleep|circadian|melatonin|daily rhythms?|pineal)\b/i,
     tag: "goal:sleep-daily-rhythms",
-    intro: "Our sleep-related products are formulated around the body's daily rhythm, including pineal peptides and nutrients such as glycine.",
+    intro: "Our sleep-focused products center on the body's daily rhythm, with pineal peptides and nutrients such as glycine.",
     followUp: "Is it harder to fall asleep, stay asleep, or keep a regular schedule?",
     facets: [
       { ask: /\b(?:schedule|rhythm|routine|jet lag)\b/i, match: /\b(?:circadian|rhythm)\b/i, label: "daily rhythm" },
@@ -234,7 +234,7 @@ const GOALS: Goal[] = [
     topic: "liver",
     label: "liver",
     ask: /\bliver\b/i,
-    match: /\bliver\b/i,
+    match: /\b(?:liver|bile|hepatic)\b/i,
     tag: "system:digestion-metabolism",
     intro: "Liver-focused options include natural and synthetic liver peptide bioregulators, combination formulas and botanical supplements.",
     followUp: "Would you prefer a single liver peptide or a broader formula?",
@@ -347,9 +347,9 @@ function goalsIn(text: string): Goal[] {
   return hits.sort((a, b) => text.search(a.ask) - text.search(b.ask));
 }
 
-type Intent = { kind: "open" } | { kind: "goal"; goals: Goal[]; facet?: Facet; refined?: boolean; peptidesOnly?: boolean };
+type Intent = { kind: "open" } | { kind: "goal"; goals: Goal[]; facet?: Facet; refined?: boolean; peptidesOnly?: boolean; wording?: string };
 
-const NARROW_UP_FRONT = new Set(["brain", "kidney", "recovery"]);
+const NARROW_UP_FRONT = new Set(["skin", "brain", "kidney", "recovery"]);
 
 function intentOf(message: string): Intent | null {
   const m = clean(message);
@@ -359,17 +359,17 @@ function intentOf(message: string): Intent | null {
   if (!SHOPPING.test(m)) return null;
   const goals = goalsIn(m);
   if (!goals.length || goals.length > 2) return null;
-  // A facet named up front ("skin hydration") narrows the first answer.
-  const facet = goals.length === 1 && goals[0].id === "skin" ? goals[0].facets?.find(f => f.ask.test(m)) : undefined;
   const peptidesOnly = /\b(?:peptides?|bioregulators?)\b/i.test(m) && !/\b(?:products?|supplements?)\b/i.test(m);
-  // A narrower purpose named up front ("memory", "kidneys") is used directly.
-  const named = facet ?? (goals.length === 1 && NARROW_UP_FRONT.has(goals[0].id) ? goals[0].facets?.find(f => f.ask.test(m)) : undefined);
-  return { kind: "goal", goals, facet: named, peptidesOnly };
+  // A narrower purpose named up front ("skin hydration", "memory") is used directly.
+  const named = goals.length === 1 && NARROW_UP_FRONT.has(goals[0].id) ? goals[0].facets?.find(f => f.ask.test(m)) : undefined;
+  return { kind: "goal", goals, facet: named, peptidesOnly, wording: m };
 }
 
 function lastTurn(history: readonly PeppyHistoryTurn[], role: PeppyHistoryTurn["role"]): string {
   return [...history].reverse().find(h => h.role === role)?.content ?? "";
 }
+
+const TWO_GOAL_FOLLOW_UP = "Which of the two matters more to you right now?";
 
 /** Recognizes a broad shopping question, or a reply that narrows one. */
 export function discoveryIntent(a: Analysis): Intent | null {
@@ -385,7 +385,7 @@ export function discoveryIntent(a: Analysis): Intent | null {
   const priorAnswer = lastTurn(a.history, "assistant");
   const prior = priorUser ? intentOf(priorUser) : null;
   if (prior?.kind === "goal" && prior.goals.length === 2 && m.split(" ").length <= 6 && !NOT_SHOPPING.test(m) && !a.mentioned.length &&
-      priorAnswer.includes("Which of the two matters more to you right now?")) {
+      priorAnswer.includes(TWO_GOAL_FOLLOW_UP)) {
     const chosen = prior.goals.filter(g => g.ask.test(m));
     if (chosen.length === 1) return { kind: "goal", goals: chosen, peptidesOnly: prior.peptidesOnly };
   }
@@ -420,7 +420,10 @@ interface Doc {
 function docOf(product: PeppyProduct): Doc {
   const facts = getProductFacts(product.id);
   const pdp = facts?.pdp;
-  const target = facts?.biologicalTarget ?? "";
+  const rawTarget = facts?.biologicalTarget ?? "";
+  const tissue = khavinsonTissue(product.id);
+  // Some targets are recorded in Russian; the tissue name is the usable documentation there.
+  const target = /[а-яё]/i.test(rawTarget) ? (tissue ?? "") : rawTarget;
   const purposes = [...(pdp?.formulatedFor ?? []), ...(pdp?.tags ?? [])];
   const overview = (pdp?.overview ?? []).join(" ") || product.summary;
   const ingredients = (facts?.composition?.length ? facts.composition : product.ingredients).join(", ");
@@ -433,7 +436,15 @@ function docOf(product: PeppyProduct): Doc {
 const isPeptide = (d: Doc) =>
   (d.tags.some(t => t.startsWith("collection:")) && d.product.id !== "revilab-pro-elements") || /\bpeptide/i.test(d.ingredients + " " + d.overview);
 
-function score(d: Doc, goal: Goal, facet?: Facet): number {
+const STOP = new Set(["what", "whats", "which", "good", "best", "for", "the", "and", "with", "show", "products", "product", "supplement", "supplements", "peptide", "peptides", "bioregulator", "bioregulators", "help", "helps", "support", "health", "healthy", "should", "take", "anything", "something", "recommend", "have", "your", "you", "options", "formula", "formulas", "looking", "about", "there", "would", "could", "improve", "boost", "system"]);
+
+/** Specific words in the customer's question, stemmed loosely. */
+function questionTerms(wording: string | undefined): string[] {
+  if (!wording) return [];
+  return Array.from(new Set(wording.split(/[^a-z-]+/).filter(w => w.length >= 4 && !STOP.has(w))));
+}
+
+function score(d: Doc, goal: Goal, facet?: Facet, terms: string[] = []): number {
   let s = 0;
   const tagged = !!goal.tag && d.tags.includes(goal.tag);
   const targetHit = goal.match.test(d.target);
@@ -443,18 +454,40 @@ function score(d: Doc, goal: Goal, facet?: Facet): number {
   if (!tagged && !targetHit && purposeHits === 0 && !(overviewHit && goal.id === "hair")) return 0;
   if (goal.id === "hair" && !targetHit && purposeHits === 0 && !overviewHit) return 0;
   if (tagged) s += 3;
-  if (targetHit) s += 4;
-  if (purposeHits) s += 2 + Math.min(purposeHits - 1, 2) * 1.5;
-  if (d.purposes[0] && goal.match.test(d.purposes[0])) s += 1;
+  if (targetHit) {
+    s += 4;
+    // A target devoted to this goal outranks one shared across several systems.
+    const inner = d.target.match(/\(([^)]*)\)/)?.[1];
+    const outer = d.target.replace(/\([^)]*\)/g, "").trim();
+    const focus = inner && goal.match.test(inner) ? inner : outer;
+    const parts = focus.split(/[/,;&]| and /).map(p => p.trim()).filter(Boolean);
+    const hits = parts.filter(p => goal.match.test(p)).length;
+    if (parts.length && hits === parts.length) s += 2.5;
+    else if (parts.length && goal.match.test(parts[0])) s += 1;
+  }
+  if (purposeHits) s += 2 + Math.min(purposeHits - 1, 3) * 1.25;
+  if (d.purposes[0] && goal.match.test(d.purposes[0])) s += 1.5;
   if (overviewHit) s += 1;
   if (goal.match.test(d.product.name)) s += 2;
   // A product built around this goal outranks one that lists it among many.
-  if (d.purposes.length && purposeHits / d.purposes.length >= 0.6) s += 1.5;
+  if (d.purposes.length) s += 3 * (purposeHits / d.purposes.length);
   if (facet) {
-    const facetHit = d.purposes.some(p => facet.match.test(p)) || facet.match.test(d.target);
-    if (facetHit) s += 5;
+    const facetHits = d.purposes.filter(p => facet.match.test(p)).length + (facet.match.test(d.target) ? 1 : 0);
+    if (facetHits) s += 6 + Math.min(facetHits - 1, 2);
     else if (facet.match.test(d.all)) s += 2;
+    else s -= 5;
+  } else if (terms.length) {
+    // A narrower subject named in the question ("heart", "mood") raises products documented for it.
+    const implied = goal.id === "longevity" || goal.id === "joints" || goal.id === "liver" ? undefined
+      : goal.facets?.find(f => terms.some(t => f.ask.test(t)));
+    if (implied) {
+      const hits = d.purposes.filter(p => implied.match.test(p)).length + (implied.match.test(d.target) ? 1 : 0);
+      if (hits) s += 3 + Math.min(hits - 1, 2);
+    }
   }
+  // The customer's own wording breaks ties between otherwise similar products.
+  const documented = (d.product.name + " " + d.target + " " + d.purposes.join(" ")).toLowerCase();
+  s += Math.min(terms.filter(t => documented.includes(t.replace(/(?:ing|ness|ity|es|s)$/, ""))).length, 2) * 0.75;
   return s;
 }
 
@@ -463,28 +496,29 @@ function familyOf(d: Doc): string {
   return d.tags.find(t => t.startsWith("collection:")) ?? (d.product.id.startsWith("mesotel") ? "mesotel" : "supplement");
 }
 
-function rank(catalog: Map<string, PeppyProduct>, goal: Goal, facet: Facet | undefined, peptidesOnly: boolean) {
+function rank(catalog: Map<string, PeppyProduct>, goal: Goal, facet: Facet | undefined, peptidesOnly: boolean, wording?: string) {
+  const terms = questionTerms(wording);
   const out: { d: Doc; s: number }[] = [];
   for (const p of Array.from(catalog.values())) {
     if (!p.inStock || isHiddenProduct(p) || !(p.priceUSD > 0)) continue;
     if (p.id === "volustom" || p.id === "reviform-cocktail") continue;
     const d = docOf(p);
     if (peptidesOnly && !isPeptide(d)) continue;
-    const s = score(d, goal, facet);
-    if (s >= 4) out.push({ d, s });
+    const s = score(d, goal, facet, terms);
+    if (s >= 5) out.push({ d, s });
   }
   out.sort((a, b) => b.s - a.s || a.d.product.name.localeCompare(b.d.product.name));
   return out;
 }
 
-/** Picks the most relevant products, preferring a different format when relevance is close. */
+/** Picks the most relevant products in rank order, preferring a different format only when relevance is nearly tied. */
 function pick(ranked: { d: Doc; s: number }[], max: number): Doc[] {
   const chosen: Doc[] = [];
   const pool = [...ranked];
   while (chosen.length < max && pool.length) {
     const families = new Set(chosen.map(familyOf));
     const top = pool[0].s;
-    let i = pool.findIndex(c => !families.has(familyOf(c.d)) && c.s >= top - 2.5);
+    let i = pool.findIndex(c => !families.has(familyOf(c.d)) && c.s >= top - 1);
     if (i < 0) i = 0;
     chosen.push(pool.splice(i, 1)[0].d);
   }
@@ -533,35 +567,35 @@ function formOf(d: Doc): string {
 
 /** Descriptions drawn from each product's own documentation where the ingredient list is sparse. */
 const DESCRIPTIONS: Record<string, string> = {
-  "revilab-anti-age-serum-5": "Topical peptide serum with hyaluronic acid, formulated for smoother, firmer and more hydrated-looking skin.",
-  "prime-peptide-collagen": "Marine collagen with the IPH AEN peptide, vitamin C and biotin, formulated for skin firmness and elasticity.",
-  "mesotel-beauty": "Choline-based formula with gotu kola, goji and zinc, designed for healthy-looking skin and antioxidant support.",
-  "revilab-anti-age": "Carnosine, astaxanthin and alpha-lipoic acid formula designed around antioxidant support and healthy aging.",
-  "anti-age-nb-activity": "Liquid concentrate with AA-9 and AA-3 peptide complexes, described for everyday energy and skin.",
-  "anti-age-nb-health": "AA-3 and AA-1 peptide formula described for antioxidant support and protein structure with age.",
-  imusil: "Nutritional formula designed for immune function and a healthy skin barrier.",
+  "revilab-anti-age-serum-5": "Topical peptide serum with hyaluronic acid, formulated for hydration and smoother-looking skin.",
+  "prime-peptide-collagen": "Marine collagen formulation with vitamin C and biotin.",
+  "mesotel-beauty": "Nutritional formulation focused on skin health and antioxidant support.",
+  "revilab-anti-age": "Carnosine, astaxanthin and alpha-lipoic acid formula focused on antioxidant support and healthy aging.",
+  "anti-age-nb-activity": "Liquid peptide concentrate focused on everyday energy and skin.",
+  "anti-age-nb-health": "Peptide formula focused on antioxidant support and healthy aging.",
+  imusil: "Nutritional formula focused on immune function and a healthy skin barrier.",
   "zinsil-t": "Zinc, glycine and vitamin B6 chewable tablet for immune function, restful sleep and healthy skin.",
   "prime-peptide-brain": "IPH AGAP peptide with magnesium, choline and GABA, formulated for memory and focus.",
-  "prime-peptide-protect": "IPH REG and IPH EP peptides in a formula designed for normal melatonin levels and a calm mood.",
+  "prime-peptide-protect": "IPH REG and IPH EP peptides in a formula focused on normal melatonin levels and a calm mood.",
   "prime-peptide-joints": "IPH peptides with glucosamine, MSM and PEA, formulated for joint comfort and mobility.",
   "prime-peptide-omega": "Thymus-focused IPH peptide with omega fatty acids, formulated for normal immune function.",
-  levain: "Blend of nine plant adaptogens designed for stress resilience and everyday energy.",
-  felicita: "Mood-focused nutritional formula designed for a balanced mood and stress resilience.",
-  mesotel: "Choline-based formula designed for the brain, liver and cardiovascular system with age.",
+  levain: "Blend of nine plant adaptogens focused on stress resilience and everyday energy.",
+  felicita: "Nutritional formula focused on a balanced mood and stress resilience.",
+  mesotel: "Choline-based formula focused on the brain, liver and cardiovascular system with age.",
   "mesotel-neo": "Choline liquid with gotu kola, goji and resveratrol for the nervous and cardiovascular systems.",
   "mesotel-ultra": "Choline liquid with alpha-lipoic acid and brain and vascular peptide complexes.",
-  "revilab-pro-elements": "Glycine, mineral and vitamin complex designed for everyday nutrition and vitality.",
+  "revilab-pro-elements": "Glycine, mineral and vitamin complex focused on everyday nutrition and vitality.",
   "gpl-femme": "Women's multi-peptide formula with pineal, brain, thyroid and ovarian peptide complexes.",
   "gpl-man": "Men's multi-peptide formula with pineal, brain, vascular and testicular peptide complexes.",
   "pinalex-tab": "Eye-focused tablet with lutein, astaxanthin, blueberry and the AA-6 peptide complex.",
-  retisil: "Eye formula with lutein and zeaxanthin, designed for normal visual function.",
-  digemax: "Digestive enzyme formula designed for comfortable digestion and nutrient absorption.",
-  getrufline: "Chewable herbal formula designed for a healthy gut microbiome and digestive comfort.",
-  likam: "Liver-focused formula designed for normal liver function and healthy bile flow.",
-  reviplant: "Botanical formula designed for normal liver and immune function.",
+  retisil: "Eye formula with lutein and zeaxanthin, focused on normal visual function.",
+  digemax: "Digestive enzyme formula focused on comfortable digestion and nutrient absorption.",
+  getrufline: "Chewable herbal formula focused on a healthy gut microbiome and digestive comfort.",
+  likam: "Formula focused on normal liver function and healthy bile flow.",
+  reviplant: "Botanical formula focused on normal liver and immune function.",
   renefort: "Herbal formula with cowberry leaf, horsetail and magnesium for normal kidney function.",
-  "alvenorm-forte": "Herbal liquid designed for the lungs and airways.",
-  pangluin: "Pancreas-focused formula designed for normal energy metabolism.",
+  "alvenorm-forte": "Herbal liquid focused on the lungs and airways.",
+  pangluin: "Pancreas-focused formula focused on normal energy metabolism.",
   revimite: "Iron and B vitamins with pomegranate and green tea extracts for everyday energy.",
   ensil: "Coenzyme Q10, L-carnitine and B vitamins formulated for cellular energy.",
 };
@@ -572,7 +606,7 @@ function describe(d: Doc, goal: Goal, facet?: Facet): string {
   const purposeText = purpose ? toInlinePhrase(purpose.replace(/^The /, "the ")) : goal.label;
   let line: string;
   if (id === "prime-peptide-collagen" && goal.id === "hair") {
-    line = "Marine collagen with the IPH AEN peptide and biotin, formulated for hair and nail strength.";
+    line = "Marine collagen formulation with biotin, focused on hair and nail strength.";
   } else if (DESCRIPTIONS[id]) {
     line = DESCRIPTIONS[id];
   } else if (d.tags.includes("collection:khavinson-cytomaxes") || d.tags.includes("collection:khavinson-cytogens")) {
@@ -585,7 +619,7 @@ function describe(d: Doc, goal: Goal, facet?: Facet): string {
     line = head + (f ? ", associated with " + (/\b(?:system|tract|rhythm|response)$/.test(f) ? "the " + f : f) : "") + ".";
   } else {
     const ing = keyIngredients(d, 3, goal);
-    line = ing.length ? formOf(d) + " with " + listOf(ing) + ", designed for " + purposeText + "." : "";
+    line = ing.length ? formOf(d) + " with " + listOf(ing) + ", focused on " + purposeText + "." : "";
   }
   if (line && isCompliantProductCopy(line) && line.length <= 150) return line;
   const curated = TOPICS.flatMap(t => t.products).find(p => p.id === id && isCompliantProductCopy(p.why));
@@ -593,7 +627,7 @@ function describe(d: Doc, goal: Goal, facet?: Facet): string {
   const identity = sentenceChunks(productIdentity(d.product, PRODUCT_EVIDENCE[id]?.lineage))[0] ?? "";
   const short = capitalizeFirst(identity.replace(d.product.name + " is ", ""));
   if (short && isCompliantProductCopy(short)) return short;
-  const fallback = formOf(d) + " designed for " + purposeText + ".";
+  const fallback = formOf(d) + " focused on " + purposeText + ".";
   return isCompliantProductCopy(fallback) ? fallback : formOf(d) + ".";
 }
 
@@ -642,14 +676,14 @@ export function discoveryAnswer(a: Analysis, catalog: Map<string, PeppyProduct>)
     });
   }
 
-  const { goals, facet, refined, peptidesOnly } = intent;
+  const { goals, facet, refined, peptidesOnly, wording } = intent;
   const names = Array.from(catalog.values()).map(p => p.name);
   const topics = [goals[0].topic, ...a.topics.map(t => t.id).filter(t => t !== goals[0].topic)];
 
   if (goals.length === 2) {
     const [g1, g2] = goals;
-    const r1 = rank(catalog, g1, undefined, !!peptidesOnly);
-    const r2 = rank(catalog, g2, undefined, !!peptidesOnly);
+    const r1 = rank(catalog, g1, undefined, !!peptidesOnly, wording);
+    const r2 = rank(catalog, g2, undefined, !!peptidesOnly, wording);
     const lead1 = pick(r1, 1);
     const lead2 = pick(r2.filter(r => !lead1.some(f => f.product.id === r.d.product.id)), 1);
     const taken = new Set([...lead1, ...lead2].map(d => d.product.id));
@@ -658,34 +692,40 @@ export function discoveryAnswer(a: Analysis, catalog: Map<string, PeppyProduct>)
       ...lead1.map(d => {
         const c = card(d, g1);
         return d.product.id === "prime-peptide-collagen" && g2.id === "hair"
-          ? { ...c, why: "Marine collagen with the IPH AEN peptide and biotin, formulated for skin firmness and hair and nail strength." }
+          ? { ...c, why: "Marine collagen formulation with vitamin C and biotin, focused on skin, hair and nails." }
           : c;
       }),
-      ...lead2.map(d => card(d, g2)),
+      ...lead2.map(d => {
+        const c = card(d, g2);
+        return d.product.id === "prime-peptide-collagen" && g1.id === "skin"
+          ? { ...c, why: "Marine collagen formulation with vitamin C and biotin, focused on skin, hair and nails." }
+          : c;
+      }),
       ...extra.map(d => card(d, r1.some(r => r.d === d) ? g1 : g2)),
     ].slice(0, 3);
     if (!products.length) return null;
-    const summary = "These are the products whose manufacturers design them around " + g1.label + " or " + g2.label + ". Which of the two matters more to you right now?";
+    const summary = "We have formulations focused on " + g1.label + " and " + g2.label + ". " + TWO_GOAL_FOLLOW_UP;
     return base(a, summary, { topics, products, discoveryLink: g1.link });
   }
 
   const goal = goals[0];
-  const ranked = rank(catalog, goal, facet, !!peptidesOnly);
+  const ranked = rank(catalog, goal, facet, !!peptidesOnly, wording);
   if (!ranked.length) return null;
   let chosen = pick(ranked, 3);
 
   if (refined && facet && goal.id === "hair") {
     const summary = facet.label === "hair quality"
-      ? "For hair quality, " + chosen[0].product.name + " is the option whose manufacturer describes it for hair strength."
-      : "Thinning or shedding can have many causes, so a doctor or dermatologist is the best person to look into it. " + chosen[0].product.name + " is described for hair strength rather than new growth.";
+      ? "For hair quality, " + chosen[0].product.name + " is our option focused on hair strength."
+      : "Thinning or shedding can have many causes, so a doctor or dermatologist is the best person to look into it. " + chosen[0].product.name + " is focused on hair strength rather than new growth.";
     return base(a, summary, { topics, discoveryLink: goal.link });
   }
   if (refined && facet) {
     const before = shownBefore(a.history);
     const fresh = chosen.filter(d => !before.has(d.product.name));
     const lead = chosen[0];
-    const summary = "For " + facet.label + ", " + lead.product.name + " is the closest match in our catalog: " + toInlinePhrase(describe(lead, goal, facet)) + "." +
-      (chosen.length > 1 ? " " + listOf(chosen.slice(1).map(d => d.product.name)) + (chosen.length > 2 ? " are" : " is") + " also described for " + goal.label + "." : "");
+    const leadCopy = toInlinePhrase(describe(lead, goal, facet));
+    const summary = "For " + facet.label + ", " + lead.product.name + " is our closest match: " + leadCopy + "." +
+      (chosen.length > 1 ? " " + listOf(chosen.slice(1).map(d => d.product.name)) + (chosen.length > 2 ? " also focus" : " also focuses") + " on " + goal.label + "." : "");
     const safe = sanitizeAnswerProse(summary, names);
     if (safe.removed) return null;
     return base(a, safe.text, { topics, products: fresh.map(d => card(d, goal, facet)), discoveryLink: goal.link });
@@ -693,7 +733,13 @@ export function discoveryAnswer(a: Analysis, catalog: Map<string, PeppyProduct>)
 
   // Only highly relevant products: drop weak trailing matches.
   const top = ranked[0].s;
-  chosen = chosen.filter(d => (ranked.find(r => r.d === d)?.s ?? 0) >= top * 0.5);
+  const onFacet = (d: Doc) => !facet || facet.match.test(d.all);
+  chosen = chosen.filter((d, i) => {
+    const s = ranked.find(r => r.d === d)?.s ?? 0;
+    if (i === 0) return true;
+    if (!onFacet(d)) return false;
+    return s >= top * (facet ? 0.4 : 0.3);
+  });
   const products = chosen.map(d => card(d, goal, facet));
 
   let summary: string;
@@ -702,13 +748,15 @@ export function discoveryAnswer(a: Analysis, catalog: Map<string, PeppyProduct>)
     summary = lead.product.name + " is one of the core products in our healthy-aging range." +
       " Aging involves many body systems, though, and no single " + (peptidesOnly ? "peptide" : "product") + " has been established as the best for slowing it.";
   } else if (goal.id === "hair") {
-    summary = goal.intro + " " + listOf(chosen.map(d => d.product.name)) + (chosen.length > 1 ? " are" : " is") + " described by the manufacturer for hair strength.";
+    summary = goal.intro + " " + listOf(chosen.map(d => d.product.name)) + (chosen.length > 1 ? " focus" : " focuses") + " on hair strength.";
   } else if (goal.id === "thyroid") {
     const what = toInlinePhrase(describe(chosen[0], goal));
     const article = /^[aeiou]/i.test(what) ? "an " : "a ";
     summary = (chosen[0].product.id === "thyreogen" ? goal.intro + " It is " : chosen[0].product.name + " is ") + article + what + ".";
   } else if (facet) {
-    summary = "For " + facet.label + ", these are the closest matches in our catalog based on what each manufacturer designed them for.";
+    summary = "For " + facet.label + ", these are our most relevant formulations.";
+  } else if (goal.id === "skin" && !chosen.some(d => familyOf(d) === "topical")) {
+    summary = "We have nutritional formulations focused on skin hydration, firmness and elasticity.";
   } else {
     summary = goal.intro;
   }

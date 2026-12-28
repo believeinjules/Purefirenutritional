@@ -31,6 +31,7 @@ import { composeCompareAnswer, mentionsAllComparedProducts } from "./compare-ans
 import { questionDepth, type AnswerDepth } from "./disclosure.js";
 import { cardRelevance, meaningfulScience, productIntentFor, readerLevel } from "./communication.js";
 import { discoveryAnswer } from "./discovery.js";
+import { withCardScience } from "./card-science.js";
 import { conditionTopic, isMedicalContext, medicalContextProducts, medicalDiscoveryAllowed, presentProducts, scienceKind } from "./presentation.js";
 import { citedSourcesOnly, scoreCitation, stripCitationMarkers } from "./citations.js";
 import { PRODUCT_EVIDENCE, TOPICS_BY_ID } from "./topics.js";
@@ -363,7 +364,8 @@ export async function answerPeppy(
       : productIntentFor(result.analysis.message, result.analysis.history, result.analysis.continuation));
   const science = response.layout ? response.learnMore : meaningfulScience(response.learnMore, response.summary);
   const learnMore = science?.length ? science : undefined;
-  return { ...result, response: withoutHiddenProducts(onlyCitedResearch({ ...response, learnMore, depth, productIntent })) };
+  const finished = onlyCitedResearch({ ...response, learnMore, depth, productIntent });
+  return { ...result, response: withoutHiddenProducts(withCardScience(finished, result.analysis)) };
 }
 
 /** Safety, dosing, urgent and store-policy answers are shown in full; others follow the question's depth. */
@@ -395,8 +397,7 @@ function answerDepth(response: PeppyResponse, analysis: Analysis): AnswerDepth {
 
 /** Keeps only studies that directly support a statement in the answer or its science section. */
 function onlyCitedResearch(response: PeppyResponse): PeppyResponse {
-  if (response.layout || response.mode === "urgent") return response;
-  if (!response.research.length) return { ...response, products: cardResearch(response.products, []) };
+  if (!response.research.length || response.layout || response.mode === "urgent") return response;
   const learnMore = response.learnMore ?? [];
   const passages = [response.summary, ...learnMore.map(s => s.body)];
   const hasMarkers = passages.some(p => /\[\d+\]/.test(p));
@@ -420,15 +421,5 @@ function onlyCitedResearch(response: PeppyResponse): PeppyResponse {
     learnMore: response.learnMore ? learnMore.map((s, i) => ({ ...s, body: clamp(cited.passages[i + 1]) })) : undefined,
     sections: response.sections.map(s => (s.body.includes("[") ? { ...s, body: stripCitationMarkers(s.body) } : s)),
     research,
-    products: cardResearch(response.products, research),
   };
-}
-
-/** A card's details list only studies the answer itself cites. */
-function cardResearch(products: PeppyProductSuggestion[], cited: PeppyResponse["research"]): PeppyProductSuggestion[] {
-  return products.map(p => {
-    if (!p.research?.length) return p;
-    const kept = p.research.filter(r => cited.some(c => c.id === r.id));
-    return { ...p, research: kept.length ? kept : undefined };
-  });
 }

@@ -192,3 +192,39 @@ describe("citations", () => {
     expect(ids(out.response)).toContain("pinealon");
   });
 });
+
+describe("product discovery presentation", () => {
+  const goals = ["skin", "sleep", "stress", "energy", "recovery", "joints", "immune system", "heart", "digestion", "liver", "eyes", "thyroid", "kidneys", "lungs", "women", "men's health", "longevity", "brain health", "hair"];
+
+  it.each(goals)("uses natural language for %s", async g => {
+    const { response, meta } = await ask("What is good for " + g + "?");
+    expect(meta.directReason).toBe("discovery");
+    expect(response.summary).not.toMatch(/manufacturer|designed around/i);
+    for (const p of response.products) {
+      expect(p.why).not.toMatch(/manufacturer|designed around/i);
+      if (p.mechanism) {
+        expect(p.mechanism.claim).not.toBe(p.why);
+        expect(p.mechanism.scope).toMatch(/finished/);
+        expect(p.mechanism.source.id).toMatch(/^pmid:/);
+      }
+    }
+  });
+
+  it("ranks by the customer's specific goal", async () => {
+    expect(ids((await ask("What is good for skin?")).response)[0]).toBe("revilab-anti-age-serum-5");
+    expect(ids((await ask("What is good for heart?")).response)[0]).toBe("chelohart");
+    expect(ids((await ask("What is good for circulation?")).response)[0]).toBe("ventfort");
+    expect(ids((await ask("What is good for mood?")).response)[0]).toBe("felicita");
+    expect(ids((await ask("What is good for sleep?")).response)[0]).toBe("endoluten");
+  });
+
+  it("shows card research only when it relates to the question", async () => {
+    const skin = (await ask("What is good for skin?")).response;
+    expect(skin.products.find(p => p.product.id === "prime-peptide-collagen")?.mechanism?.source.id).toBe("pmid:33742704");
+    expect(skin.products.find(p => p.product.id === "mesotel-beauty")?.mechanism).toBeUndefined();
+    const hair = (await ask("What will help hair growth?")).response;
+    expect(hair.products[0].mechanism).toBeUndefined();
+    const medical = (await ask("Can Endoluten help with hypothyroidism?")).response;
+    expect(medical.products.find(p => p.product.id === "endoluten")?.mechanism).toBeUndefined();
+  });
+});
