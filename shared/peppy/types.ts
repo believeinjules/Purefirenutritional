@@ -166,6 +166,8 @@ export interface DosingFacts {
 
 export interface PeppyResponse {
   mode: PeppyMode;
+  /** True when live AI was expected but unavailable, so this is a curated fallback answer. */
+  aiUnavailable?: boolean;
   /** Progressive-disclosure level: show (L1 default), explore (L2), deep (L3, explicitly asked). */
   level?: "show" | "explore" | "deep";
   /** How much of the answer is shown before "Explore the science" (shared/peppy/disclosure.ts). */

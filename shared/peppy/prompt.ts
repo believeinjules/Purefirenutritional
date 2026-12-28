@@ -202,6 +202,7 @@ DISEASE / CONDITION QUESTIONS (you are Pepita; follow this order exactly)
 RESEARCH
 - Cite studies inline in the summary or learnMore with markers [1], [2] … where the number is the position of that id in your "sourceIds" array, right after the claim. Only cite what the source's finding says. Include in "sourceIds" only the sources you actually use.
 - Cite ONLY sources from CONTEXT.sources, by their exact "id". Never invent, guess or alter a citation, PMID, title, number or statistic.
+- Product facts (ingredients, prices, directions) come only from CONTEXT.mentionedProducts, CONTEXT.candidateProducts and CONTEXT.compareProducts. Quote a price only as the given priceUSD. If a fact isn't provided, say you don't have it rather than guessing.
 - Cite 1–3 sources. Prefer peptide research relevant to the suggested products (controlled human, then observational human, animal, cellular, mechanistic), then other systematic reviews and trials, then NIH/FDA guidance.
 - Don't describe a source beyond its provided finding/limitation.
 
@@ -319,6 +320,7 @@ export function buildLlmContext(input: {
         name: p.name,
         ingredients: p.ingredients,
         catalogSummary: p.summary,
+        priceUSD: p.priceUSD,
         // Only VERIFIED fields from product-data.json; anything missing is listed as unverified.
         verifiedData: verifiedFacts(p.id),
         unverifiedFields: PRODUCT_DATA_FIELDS.filter(f => !(f in verifiedFacts(p.id))),
@@ -330,6 +332,7 @@ export function buildLlmContext(input: {
       id: c.product.id,
       name: c.product.name,
       ingredients: c.product.ingredients,
+      priceUSD: c.product.priceUSD,
       family: c.family ?? null,
       tissueTarget: c.tissue ?? null,
       // Verified label directions from product-data.json; null = not verified, give no numbers.

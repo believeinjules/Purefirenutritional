@@ -7,6 +7,7 @@
  * No key → null → the endpoint serves the deterministic answer (never an error).
  */
 import type { LlmContext } from "../../../shared/peppy/prompt.js";
+import type { LlmFailure } from "../../../shared/peppy/respond.js";
 
 export type LlmProvider = "openai" | "xai" | "gemini";
 
@@ -18,7 +19,8 @@ export interface LlmConfig {
 }
 
 export const DEFAULT_MODELS: Record<LlmProvider, string> = {
-  openai: "gpt-5-mini",
+  // OpenAI's listed replacement for gpt-5-mini, which was shut down on 2026-12-11.
+  openai: "gpt-6.1-terra",
   xai: "grok-4.7",
   gemini: "gemini-flash-latest",
 };
@@ -64,6 +66,7 @@ type FetchLike = (
 ) => Promise<{
   ok: boolean;
   status: number;
+  headers?: { get(name: string): string | null };
   json(): Promise<unknown>;
 }>;
 
@@ -137,14 +140,106 @@ export function extractText(cfg: LlmConfig, payload: unknown): string {
   return typeof content === "string" ? content : "";
 }
 
+export interface LlmUsage {
+  inputTokens: number;
+  cachedInputTokens: number;
+  outputTokens: number;
+  reasoningTokens: number;
+  ms: number;
+  finishReason?: string;
+}
+
+const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+
+export function extractUsage(cfg: LlmConfig, payload: unknown, ms: number): LlmUsage {
+  const p = (payload ?? {}) as {
+    usage?: {
+      prompt_tokens?: unknown;
+      completion_tokens?: unknown;
+      prompt_tokens_details?: { cached_tokens?: unknown };
+      completion_tokens_details?: { reasoning_tokens?: unknown };
+    };
+    usageMetadata?: { promptTokenCount?: unknown; candidatesTokenCount?: unknown; cachedContentTokenCount?: unknown; thoughtsTokenCount?: unknown };
+    choices?: { finish_reason?: unknown }[];
+    candidates?: { finishReason?: unknown }[];
+  };
+  if (cfg.provider === "gemini") {
+    const u = p.usageMetadata ?? {};
+    const finish = p.candidates?.[0]?.finishReason;
+    return {
+      inputTokens: count(u.promptTokenCount),
+      cachedInputTokens: count(u.cachedContentTokenCount),
+      outputTokens: count(u.candidatesTokenCount),
+      reasoningTokens: count(u.thoughtsTokenCount),
+      ms,
+      ...(typeof finish === "string" ? { finishReason: finish } : {}),
+    };
+  }
+  const u = p.usage ?? {};
+  const finish = p.choices?.[0]?.finish_reason;
+  return {
+    inputTokens: count(u.prompt_tokens),
+    cachedInputTokens: count(u.prompt_tokens_details?.cached_tokens),
+    outputTokens: count(u.completion_tokens),
+    reasoningTokens: count(u.completion_tokens_details?.reasoning_tokens),
+    ms,
+    ...(typeof finish === "string" ? { finishReason: finish } : {}),
+  };
+}
+
+/** Short, secret-free text for logs. */
+function safeLogText(v: unknown, apiKey: string, max: number): string | undefined {
+  if (typeof v !== "string" && typeof v !== "number") return undefined;
+  const text = String(v)
+    .split(apiKey)
+    .join("[redacted]")
+    .replace(/\b(?:sk|xai|AIza)[-_A-Za-z0-9*]{6,}/g, "[redacted]")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text ? text.slice(0, max) : undefined;
+}
+
+export class LlmHttpError extends Error {
+  readonly failure: LlmFailure;
+  constructor(failure: LlmFailure) {
+    super(`LLM HTTP ${failure.status}`);
+    this.name = "LlmHttpError";
+    this.failure = failure;
+  }
+}
+
+async function readFailure(cfg: LlmConfig, res: Awaited<ReturnType<FetchLike>>): Promise<LlmFailure> {
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    // Non-JSON error bodies still report the status.
+  }
+  const raw = (body as { error?: unknown } | null)?.error;
+  const err = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const code = safeLogText(err.code, cfg.apiKey, 60);
+  const type = safeLogText(err.type ?? err.status, cfg.apiKey, 60);
+  const message = safeLogText(typeof raw === "string" ? raw : err.message, cfg.apiKey, 240);
+  const requestId = safeLogText(res.headers?.get("x-request-id"), cfg.apiKey, 80);
+  return {
+    status: res.status,
+    ...(code ? { code } : {}),
+    ...(type ? { type } : {}),
+    ...(message ? { message } : {}),
+    ...(requestId ? { requestId } : {}),
+  };
+}
+
 export function makeLlmCaller(
   cfg: LlmConfig,
-  fetchImpl: FetchLike = globalThis.fetch as unknown as FetchLike
+  fetchImpl: FetchLike = globalThis.fetch as unknown as FetchLike,
+  onUsage?: (usage: LlmUsage) => void
 ) {
   return async (ctx: LlmContext): Promise<string> => {
     const req = buildRequest(cfg, ctx);
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), cfg.timeoutMs);
+    const started = Date.now();
     try {
       const res = await fetchImpl(req.url, {
         method: "POST",
@@ -152,8 +247,10 @@ export function makeLlmCaller(
         body: JSON.stringify(req.body),
         signal: ctrl.signal,
       });
-      if (!res.ok) throw new Error(`LLM HTTP ${res.status}`);
-      const text = extractText(cfg, await res.json());
+      if (!res.ok) throw new LlmHttpError(await readFailure(cfg, res));
+      const payload = await res.json();
+      onUsage?.(extractUsage(cfg, payload, Date.now() - started));
+      const text = extractText(cfg, payload);
       if (!text) throw new Error("LLM returned no text");
       return text;
     } finally {

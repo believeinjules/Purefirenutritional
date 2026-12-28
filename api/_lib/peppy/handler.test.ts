@@ -48,6 +48,7 @@ describe("POST /api/peppy", () => {
   beforeEach(() => {
     resetRateLimit();
     vi.spyOn(console, "info").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
   });
   afterEach(() => vi.restoreAllMocks());
 
@@ -96,6 +97,33 @@ describe("POST /api/peppy", () => {
     ]);
   });
 
+  it("distinguishes live AI, intentional direct answers and AI outages", async () => {
+    const events: { outcome: string; directReason?: string; llmFailure?: unknown }[] = [];
+    const recordMetrics = async (e: (typeof events)[number]) => void events.push(e);
+    const live = mockRes();
+    await handlePeppy(req({ message: "What is Epitalon?" }), live, {
+      ...deps,
+      recordMetrics,
+      callLlm: async () => JSON.stringify({ summary: "Epitalon is a synthetic four-amino-acid peptide studied mostly in animals." }),
+    });
+    const direct = mockRes();
+    await handlePeppy(req({ message: "I'm pregnant, can I take Vladonix?" }), direct, { ...deps, recordMetrics, callLlm: vi.fn() });
+    const outage = mockRes();
+    const failure = { status: 429, code: "credit_balance_exhausted" };
+    await handlePeppy(req({ message: "What is Epitalon?" }), outage, {
+      ...deps,
+      recordMetrics,
+      callLlm: async () => Promise.reject(Object.assign(new Error("LLM HTTP 429"), { failure })),
+    });
+    expect(events.map(e => e.outcome)).toEqual(["live_ai", "direct", "fallback"]);
+    expect(events[1].directReason).toBe("safety:pregnancy");
+    expect(events[2].llmFailure).toEqual(failure);
+    expect(live.body.aiUnavailable).toBeUndefined();
+    expect(direct.body.aiUnavailable).toBeUndefined();
+    expect(outage.body.aiUnavailable).toBe(true);
+    expect(JSON.stringify(outage.body)).not.toContain("credit_balance_exhausted");
+  });
+
   it("rate-limits per IP", async () => {
     for (let i = 0; i < RATE_LIMIT.max; i++) {
       const ok = mockRes();
@@ -125,12 +153,13 @@ describe("POST /api/peppy", () => {
 
   it("never logs the user's message or IP", async () => {
     const spy = vi.mocked(console.info);
+    const errors = vi.mocked(console.error);
     await handlePeppy(
       req({ message: "my secret symptom zebra" }, "POST", "192.0.2.55"),
       mockRes(),
       deps
     );
-    const logged = spy.mock.calls.map(c => c.join(" ")).join("\n");
+    const logged = [...spy.mock.calls, ...errors.mock.calls].map(c => c.join(" ")).join("\n");
     expect(logged).toContain('"evt":"peppy"');
     expect(logged).not.toMatch(/zebra|192\.0\.2\.55/);
   });

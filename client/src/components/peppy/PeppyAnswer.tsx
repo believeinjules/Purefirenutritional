@@ -109,6 +109,11 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
       <h2 id={headingId} className="sr-only">
         Pepita's answer
       </h2>
+      {answer.aiUnavailable && !urgent && (
+        <p className="rounded-lg bg-stone-50 px-3 py-2 text-xs leading-snug text-stone-600 ring-1 ring-stone-200" role="note" data-testid="pepita-fallback-notice">
+          Pepita's live AI is temporarily unavailable. This is a general answer from our curated product and research library, not a personalized AI response.
+        </p>
+      )}
       {medicalCaution && (
         <p className="font-medium text-gray-900" data-testid="pepita-consult-line">{CONSULT_LINE}</p>
       )}

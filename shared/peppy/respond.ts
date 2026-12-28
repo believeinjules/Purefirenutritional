@@ -50,10 +50,23 @@ export interface PeppyDeps {
   callLlm?: (ctx: LlmContext) => Promise<string>;
 }
 
+/** Details an LLM adapter may attach to the error it throws. */
+export interface LlmFailure {
+  status?: number;
+  code?: string;
+  type?: string;
+  message?: string;
+  requestId?: string;
+}
+
 export interface PeppyMeta {
   llm: "not-configured" | "skipped" | "ok" | "invalid" | "error";
-  /** Why the LLM call failed, e.g. "LLM HTTP 401" or "AbortError" (never user text). */
+  /** Why the LLM call failed, e.g. "LLM HTTP 401" or "timeout" (never user text). */
   llmError?: string;
+  /** Provider failure details for internal monitoring (never user text or secrets). */
+  llmFailure?: LlmFailure;
+  /** Why the LLM was intentionally not consulted (safety, store policy, curated answer, ...). */
+  directReason?: string;
   pubmedLive: number;
   report?: ValidationReport;
 }
@@ -175,7 +188,7 @@ async function answerPeppyUnfiltered(
     profile: sanitizeProfile(req.profile),
   });
   const meta: PeppyMeta = {
-    llm: deps.callLlm ? "skipped" : "not-configured",
+    llm: "skipped",
     pubmedLive: 0,
   };
 
@@ -205,17 +218,32 @@ async function answerPeppyUnfiltered(
     ? compareDraft
     : applyRelatedTopics(composeFallback(analysis, deps.catalog, live, asked), analysis, deps.catalog);
 
-  const hardGuard =
-    !!draft.gold ||
-    !!analysis.redFlag ||
-    (!compareDraft && analysis.offTopic) ||
-    (!compareDraft && analysis.greeting) ||
-    analysis.shippingQuestion ||
-    analysis.safetyKind === "pregnancy" ||
-    analysis.safetyKind === "pediatric" ||
-    analysis.safetyKind === "drug-replacement" ||
-    analysis.safetyKind === "disease";
-  if (!deps.callLlm || hardGuard) return { response: ensureProductNotes(draft), analysis, meta };
+  const directReason = analysis.redFlag
+    ? "urgent"
+    : analysis.safetyKind === "pregnancy" ||
+        analysis.safetyKind === "pediatric" ||
+        analysis.safetyKind === "drug-replacement" ||
+        analysis.safetyKind === "disease"
+      ? `safety:${analysis.safetyKind}`
+      : analysis.shippingQuestion
+        ? "shipping"
+        : draft.gold
+          ? "curated"
+          : !compareDraft && analysis.offTopic
+            ? "off-topic"
+            : !compareDraft && analysis.greeting
+              ? "greeting"
+              : undefined;
+  if (directReason) {
+    meta.directReason = directReason;
+    return { response: ensureProductNotes(draft), analysis, meta };
+  }
+  // From here on a live AI answer was expected; any fallback is flagged for the reader.
+  const fallback = () => ({ response: ensureProductNotes({ ...draft, aiUnavailable: true }), analysis, meta });
+  if (!deps.callLlm) {
+    meta.llm = "not-configured";
+    return fallback();
+  }
 
   // Wider source pool for the model: draft citations + remaining topic sources + live results.
   const ids = [
@@ -252,15 +280,22 @@ async function answerPeppyUnfiltered(
       (compareDraft && !mentionsAllComparedProducts(validated.response, compareIds, deps.catalog))
     ) {
       meta.llm = "invalid";
-      return { response: ensureProductNotes(draft), analysis, meta };
+      meta.llmError = validated ? "comparison omitted a product" : "unusable LLM output";
+      return fallback();
     }
     meta.llm = "ok";
     meta.report = validated.report;
-    return { response: ensureProductNotes(validated.response), analysis, meta };
+    // Comparison answers keep the cards for the products the customer selected.
+    const live = compareDraft
+      ? { ...validated.response, products: compareDraft.products, productIntent: "discovery" as const }
+      : validated.response;
+    return { response: ensureProductNotes(live), analysis, meta };
   } catch (err) {
     meta.llm = "error";
     meta.llmError = err instanceof Error ? (err.name === "AbortError" ? "timeout" : err.message.slice(0, 60)) : "unknown";
-    return { response: ensureProductNotes(draft), analysis, meta };
+    const failure = err instanceof Error ? (err as Error & { failure?: LlmFailure }).failure : undefined;
+    if (failure) meta.llmFailure = failure;
+    return fallback();
   }
 }
 

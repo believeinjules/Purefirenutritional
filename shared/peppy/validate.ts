@@ -119,8 +119,11 @@ export function validateLlmAnswer(input: {
   const summaryScoped = withoutInterventionAdvice(summaryClean.text);
   report.removedInterventions! += summaryScoped.removed;
   const productIntent = draft.productIntent ?? productIntentFor(analysis.message, analysis.history, analysis.continuation);
+  const knownIds = new Set(sources.flatMap(s => [s.pmid, s.doi?.toLowerCase()].filter((x): x is string => !!x)));
   const neutral = (text: string) => {
-    const unbiased = withoutPersonalPreference(text);
+    const grounded = withoutUnknownReferences(text, knownIds);
+    report.removedSentences += grounded.removed;
+    const unbiased = withoutPersonalPreference(grounded.text);
     report.removedSentences += unbiased.removed;
     if (productIntent !== "discovery" || analysis.intent === "dosage" || analysis.mentioned.length) return unbiased.text;
     const educational = withoutPurchaseNudge(unbiased.text, candidates.map(c => c.product.name));
@@ -243,14 +246,14 @@ export function validateLlmAnswer(input: {
         if (id) report.droppedProducts.push(id);
         continue;
       }
-      let why = clampText(str(rec.why), 240);
+      let why = withoutLinks(clampText(str(rec.why), 240));
       if (!why || !isCompliantProductCopy(why)) {
         report.rewrittenProductCopy++;
         why = candidate.why;
       } else {
         why = cardRelevance(why);
       }
-      let evidenceNote = clampText(str(rec.evidenceNote), 240);
+      let evidenceNote = withoutLinks(clampText(str(rec.evidenceNote), 240));
       if (!evidenceNote || !isCompliantEvidenceNote(evidenceNote)) {
         report.rewrittenProductCopy++;
         evidenceNote = candidate.evidenceNote;
@@ -273,6 +276,10 @@ export function validateLlmAnswer(input: {
         research: candidate.research,
         alternatives: candidate.alternatives,
       });
+    }
+    // A dosing answer keeps the card for the product whose directions are shown.
+    if (draft.dosingFacts && products.length === 0) {
+      products.push(...draft.products.filter(p => candidateById.has(p.product.id) && catalog.get(p.product.id)?.inStock));
     }
     // Discovery cards come from verified catalog associations, so a model that omits them doesn't hide them.
     if (productIntent === "discovery" && !analysis.guards.disease && !analysis.safetyKind && analysis.intent !== "dosage") {
@@ -319,7 +326,12 @@ export function validateLlmAnswer(input: {
   const science = meaningfulScience(learnMore, summaryText);
   // No outbound links in model prose; TSP only as a plain-text name; never the supplier's site.
   const plainSections = (list: AnswerSection[]) =>
-    list.map(x => ({ ...x, body: withoutLinks(x.body) })).filter(x => x.body);
+    list
+      .map(x => {
+        const heading = x.heading ? withoutLinks(x.heading) : "";
+        return heading ? { heading, body: withoutLinks(x.body) } : { body: withoutLinks(x.body) };
+      })
+      .filter(x => x.body);
 
   return {
     response: {
@@ -332,6 +344,8 @@ export function validateLlmAnswer(input: {
       research: finalResearch,
       evidenceNote: evidenceNote ? withoutLinks(evidenceNote) : evidenceNote,
       safety: draft.safety,
+      // Verified manufacturer directions stay visible above the answer.
+      ...(draft.dosingFacts ? { dosingFacts: draft.dosingFacts } : {}),
       followUps: followUps.map(withoutLinks).filter(Boolean),
       suggestions: suggestions.map(withoutLinks).filter(Boolean),
       products,
@@ -341,6 +355,35 @@ export function validateLlmAnswer(input: {
     },
     report,
   };
+}
+
+const PROSE_REFERENCE = /\bPMID:?\s*(\d{5,9})\b|\b(10\.\d{4,9}\/[^\s,;)\]]+)/gi;
+
+/** Drops sentences that cite a PMID or DOI that isn't one of the retrieved sources. */
+export function withoutUnknownReferences(text: string, known: ReadonlySet<string>): { text: string; removed: number } {
+  let removed = 0;
+  const out = text
+    .split(/\n{2,}/)
+    .map(para =>
+      para
+        .split("\n")
+        .map(line =>
+          sentenceChunks(line)
+            .filter(sentence => {
+              const unknown = Array.from(sentence.matchAll(PROSE_REFERENCE)).some(m =>
+                !known.has(m[1] ?? m[2].replace(/[.!?]+$/, "").toLowerCase())
+              );
+              if (unknown) removed++;
+              return !unknown;
+            })
+            .join(" ")
+        )
+        .filter(l => l.trim())
+        .join("\n")
+    )
+    .filter(p => p.trim())
+    .join("\n\n");
+  return { text: removed ? out : text, removed };
 }
 
 /** Rewrites "[2]" / "[1, 3]" markers via `map` (null drops that number; empty markers vanish). */

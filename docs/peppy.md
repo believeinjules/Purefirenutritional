@@ -30,7 +30,7 @@ with the code catalog (`client/src/lib/peppyClient.ts`), so the page never shows
 | Variable | Purpose |
 |---|---|
 | `PEPPY_LLM_PROVIDER` | `openai`, `xai`, `gemini`, or `none`. Default: the first provider whose key is set. |
-| `OPENAI_API_KEY` | OpenAI key (platform.openai.com → API keys). Default model `gpt-5-mini`. |
+| `OPENAI_API_KEY` | OpenAI key (platform.openai.com → API keys). Default model `gpt-6.1-terra` (OpenAI's replacement for `gpt-5-mini`, retired 2026-12-11). |
 | `XAI_API_KEY` | xAI key (console.x.ai). Default model `grok-4.7`. |
 | `GEMINI_API_KEY` | Google AI Studio key (aistudio.google.com/apikey). Default model `gemini-flash-latest`. |
 | `PEPPY_MODEL` | Override the model id for the chosen provider. |
@@ -38,9 +38,22 @@ with the code catalog (`client/src/lib/peppyClient.ts`), so the page never shows
 | `NCBI_API_KEY` | NCBI E-utilities key (ncbi.nlm.nih.gov/account → API Key). Raises PubMed's limit from 3 to 10 requests/s. |
 | `NCBI_EMAIL` | Contact email NCBI asks API users to send. |
 
-With no LLM key Pepita runs in curated mode: same UI, same safety rules, answers composed from
+With no LLM key Pepita runs in curated mode: same safety rules, answers composed from
 `shared/peppy/topics.ts` plus live PubMed. Products come from Firestore (Admin SDK credentials
 already used by the admin API) merged over `client/src/data/products.ts`.
+
+## Monitoring and fallback notice
+
+Every answer logs one JSON line (`"evt":"peppy"`) with `outcome`: `live_ai`, `direct`
+(intentionally curated, with `directReason`: urgent, safety, shipping, curated, off-topic,
+greeting) or `fallback` (AI was expected but failed, was invalid or isn't configured).
+Failures are logged at error level with the provider's status, code and message in `llmFailure`.
+On Vercel the same outcomes and token usage are added to Firestore
+`peppy_metrics/{VERCEL_ENV}_{YYYY-MM-DD}` (UTC date; server-only). No question text, history,
+profile, IP or keys are recorded.
+
+Fallback answers carry `aiUnavailable: true`, and the answer shows a short notice that it is a
+curated answer rather than a live AI response.
 
 ## Editing the knowledge
 

@@ -3,7 +3,7 @@
  * Body: { message: string, history?: {role, content}[], productId?: string }
  * Returns PeppyResponse (shared/peppy/types.ts). Never returns a 5xx for answer problems:
  * PubMed/LLM/Firestore failures all degrade to the deterministic curated answer.
- * Logs only mode/topics/latency — never the user's text or IP.
+ * Logs only outcome/model/topics/latency — never the user's text or IP (see monitoring.ts).
  */
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { answerPeppy, sanitizeProfile, type PeppyDeps } from "../../../shared/peppy/respond.js";
@@ -13,7 +13,9 @@ import {
   type PeppyHistoryTurn,
   type PeppyProfile,
 } from "../../../shared/peppy/types.js";
-import { makeLlmCaller, resolveLlmConfig } from "./llm.js";
+import { getAdminDb } from "../firebase.js";
+import { makeLlmCaller, resolveLlmConfig, type LlmUsage } from "./llm.js";
+import { logPeppyEvent, peppyEvent, recordPeppyMetrics, type PeppyEvent } from "./monitoring.js";
 import { loadPeppyCatalog } from "./products.js";
 import { searchPubmed } from "./pubmed.js";
 import { checkRateLimit, clientKey } from "./rate-limit.js";
@@ -83,6 +85,7 @@ export async function handlePeppy(
   res: VercelResponse,
   overrides: Partial<PeppyDeps> & {
     env?: Record<string, string | undefined>;
+    recordMetrics?: (event: PeppyEvent) => Promise<void>;
   } = {}
 ) {
   res.setHeader("Cache-Control", "no-store");
@@ -109,30 +112,27 @@ export async function handlePeppy(
 
   const started = Date.now();
   const catalog = overrides.catalog ?? (await loadPeppyCatalog()).catalog;
-  const llmConfig = resolveLlmConfig(overrides.env ?? process.env);
+  const env = overrides.env ?? process.env;
+  const llmConfig = resolveLlmConfig(env);
+  let usage: LlmUsage | undefined;
   const deps: PeppyDeps = {
     catalog,
     searchPubmed: overrides.searchPubmed ?? (q => searchPubmed(q)),
     callLlm:
-      overrides.callLlm ?? (llmConfig ? makeLlmCaller(llmConfig) : undefined),
+      overrides.callLlm ??
+      (llmConfig ? makeLlmCaller(llmConfig, undefined, u => (usage = u)) : undefined),
   };
 
   const { response, meta } = await answerPeppy(parsed, deps);
-  console.info(
-    JSON.stringify({
-      evt: "peppy",
-      mode: response.mode,
-      llm: meta.llm,
-      ...(meta.llmError ? { llmError: meta.llmError } : {}),
-      provider: llmConfig?.provider ?? null,
-      topics: response.topics,
-      sources: response.research.length,
-      products: response.products.length,
-      pubmedLive: meta.pubmedLive,
-      droppedSources: meta.report?.droppedSources.length ?? 0,
-      droppedProducts: meta.report?.droppedProducts.length ?? 0,
-      ms: Date.now() - started,
-    })
-  );
+  const event = peppyEvent({ response, meta, llmConfig, usage, ms: Date.now() - started });
+  logPeppyEvent(event);
+  if (overrides.recordMetrics) await overrides.recordMetrics(event);
+  else if (env.VERCEL_ENV) {
+    try {
+      await recordPeppyMetrics(getAdminDb(), event, env.VERCEL_ENV);
+    } catch {
+      // Monitoring must never break an answer.
+    }
+  }
   return res.status(200).json(response);
 }
