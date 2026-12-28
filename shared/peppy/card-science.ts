@@ -45,9 +45,10 @@ function scopeOf(card: PeppyProductSuggestion, claim: string): string {
     : "Ingredient-level research, not evidence for this finished product.";
 }
 
-function mechanismFor(card: PeppyProductSuggestion, question: string, named: boolean, answer: string): PeppyProductSuggestion["mechanism"] {
+function mechanismFor(card: PeppyProductSuggestion, question: string, named: boolean, answer: string, cited: ReadonlySet<string>): PeppyProductSuggestion["mechanism"] {
   const claims = productClaims(card.product.id, documentedSequences(card.product))
-    .filter(c => SUBJECTS[c.sourceId] && !answer.includes(c.claim))
+    // Don't repeat a study the answer already cites.
+    .filter(c => SUBJECTS[c.sourceId] && !cited.has(c.sourceId) && !answer.includes(c.claim))
     .map(c => ({ ...c, relevant: SUBJECTS[c.sourceId].test(question) }))
     .filter(c => c.relevant || named)
     .sort((x, y) => Number(y.relevant) - Number(x.relevant));
@@ -66,13 +67,14 @@ export function withCardScience(response: PeppyResponse, a: Analysis): PeppyResp
   const prior = a.continuation ? [...a.history].reverse().find(h => h.role === "user")?.content ?? "" : "";
   const question = a.message + " " + prior;
   const answer = [response.summary, ...(response.learnMore ?? []).map(s => s.body)].join(" ");
+  const cited = new Set(response.research.map(s => s.id));
   return {
     ...response,
     products: response.products.map(({ research: _research, ...card }) => {
       // Only a plain "what is this product" question gets research that the question doesn't name.
       const named = a.mentioned.some(p => p.id === card.product.id) && (a.intent === "info" || a.intent === "general") &&
         !isMedicalContext(a) && !Object.values(SUBJECTS).some(re => re.test(question));
-      const mechanism = mechanismFor(card, question, named, answer);
+      const mechanism = mechanismFor(card, question, named, answer, cited);
       return mechanism ? { ...card, mechanism } : card;
     }),
   };
