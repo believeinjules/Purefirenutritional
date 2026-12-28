@@ -415,6 +415,10 @@ export function remapCitationMarkers(
 export const INTERVENTION_ADVICE =
   /\b(CBT(?:-I)?|cognitive[- ]behaviou?ral therapy|first[- ]line|best[- ](?:proven|evidenced|supported) (?:ways?|tools?|steps?|options?|levers?|approach\w*|interventions?)|(?:strongest|biggest) levers?|sleep hygiene|physiotherapy|hormone (?:replacement )?therapy|(?:try|consider|start) (?:regular )?(?:exercise|exercising|meditation|yoga|counsel+ing|therapy|a (?:diet|sleep programme|sleep program))|(?:prescription|prescribed) (?:sleep )?(?:medication|medicine|drug|pill)s?)\b/i;
 
+/** A caution to leave existing prescriptions alone is safety guidance, not a recommendation. */
+const KEEP_MEDICATION =
+  /\b(?:don[’']?t|do not|never|avoid|shouldn[’']?t|should not)\s+(?:stop\w*|chang\w*|alter\w*|adjust\w*|replac\w*|skip\w*|reduc\w*|discontinu\w*)\b[^.]*\bprescri(?:ption|bed)\b/i;
+
 /** Drops sentences that recommend other interventions; keeps everything else verbatim. */
 export function withoutInterventionAdvice(text: string): { text: string; removed: number } {
   let removed = 0;
@@ -425,7 +429,7 @@ export function withoutInterventionAdvice(text: string): { text: string; removed
         .split("\n")
         .map(line => {
           const kept = sentenceChunks(line).filter(sentence => {
-            if (INTERVENTION_ADVICE.test(sentence)) {
+            if (INTERVENTION_ADVICE.test(sentence) && !(KEEP_MEDICATION.test(sentence) && !INTERVENTION_ADVICE.test(sentence.replace(/\bprescri(?:ption|bed)\s+(?:sleep\s+)?(?:medication|medicine|drug|pill)s?\b/gi, "")))) {
               removed++;
               return false;
             }

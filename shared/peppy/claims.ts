@@ -35,6 +35,14 @@ export const CLAIM_VERBS =
 export const PROMISE_TERMS =
   /\d+(?:[.,]\d+)?\s*(?:[–-]\s*\d+(?:[.,]\d+)?\s*)?%|\blifespan\b|\blife span\b|\bprolong\w* (?:life|lifespan)|\btelomer\w*|\bclinically (?:proven|shown|tested)\b|\bproven to\b|\bguarantee\w*|\bmiracle\b|\bno side effects\b|\bdoping\b|\bdose\b|\bcapsules?\b|\bmg\b/i;
 
+/**
+ * Answer prose may describe a product's form ("an oral capsule") or say there is no verified
+ * dose. Quantities and mg stay out, as does every other promise term.
+ */
+const PROSE_PROMISE_TERMS = new RegExp(PROMISE_TERMS.source.replace("|\\bdose\\b|\\bcapsules?\\b", ""), "i");
+const QUANTIFIED_DOSE =
+  /(?:\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|half|several|a few|daily|double|extra|higher|lower|larger|smaller|increased?)\b)[\s-]*(?:[\w-]+\s+)?(?:doses?|capsules?)\b|\b(?:doses?|capsules?)\s+(?:of\s+\d|(?:a|per|each|every)\s+(?:day|week|morning|night)|daily|twice|once)\b|\b(?:increase|double|reduce|raise|lower|skip|adjust|change)\w*\s+(?:your\s+|the\s+|a\s+)?doses?\b/i;
+
 export type ClaimIssue = "banned-term" | "disease" | "claim-verb" | "promise";
 
 /** Issues in a piece of PRODUCT-facing copy (why-relevant, evidence note, summary, benefit). */
@@ -121,7 +129,8 @@ export function sanitizeAnswerProse(
           if (
             DISEASE_TERMS.test(sentence) ||
             strictVerb.test(sentence) ||
-            PROMISE_TERMS.test(sentence)
+            PROSE_PROMISE_TERMS.test(sentence) ||
+            QUANTIFIED_DOSE.test(sentence)
           ) {
             removed++;
             return false;

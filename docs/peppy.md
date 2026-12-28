@@ -35,7 +35,7 @@ with the code catalog (`client/src/lib/peppyClient.ts`), so the page never shows
 | `GEMINI_API_KEY` | Google AI Studio key (aistudio.google.com/apikey). Default model `gemini-flash-latest`. |
 | `PEPPY_MODEL` | Override the model id for the chosen provider. |
 | `PEPPY_LLM_TIMEOUT_MS` | LLM timeout, 2000–25000 (default 15000). |
-| `PEPPY_ROUTINE_ROUTING` | `on` sends routine questions to `PEPPY_ROUTINE_MODEL`. Default off: every AI answer uses `PEPPY_MODEL`. |
+| `PEPPY_ROUTINE_ROUTING` | Routine questions use `PEPPY_ROUTINE_MODEL` on OpenAI by default. `off` sends every AI answer to `PEPPY_MODEL`. |
 | `PEPPY_ROUTINE_MODEL` | Routine model (default `gpt-6-luna`). |
 | `PEPPY_MONTHLY_BUDGET_USD` | Production monthly AI limit (default 10). |
 | `PEPPY_DAILY_BUDGET_USD` | Production daily AI limit (default 20% of the monthly limit). |

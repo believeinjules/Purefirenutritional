@@ -132,7 +132,8 @@ outer: for (const model of MODELS) {
       summary: stripCitationMarkers(response.summary),
       curated: stripCitationMarkers(curated.summary),
     });
-    history = [...history, { role: "user", content: c.q }, { role: "assistant", content: response.summary }];
+    const shown = response.products.length ? `\nProducts shown: ${response.products.map(p => p.product.name).join(", ")}` : "";
+    history = [...history, { role: "user", content: c.q }, { role: "assistant", content: stripCitationMarkers(response.summary) + shown }];
     console.log(model, meta.llm, usage?.ms ?? "-", c.q);
   }
 }

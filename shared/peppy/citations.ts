@@ -459,6 +459,25 @@ export interface ResolveOptions {
   numbering?: CitationNumbering;
 }
 
+/** A trailing caveat after a finding. */
+const LIMITATION_CLAUSE = /,\s+(?=(?:though|although|but|while|yet)\s)/i;
+
+/** "A study found X, though details are limited [1]": moves the marker onto the finding. */
+function splitLimitation<T extends CitationSource>(st: Statement, list: readonly T[]): Statement[] {
+  if (!st.cited || !ABSENCE.test(st.text)) return [st];
+  const at = st.text.search(LIMITATION_CLAUSE);
+  if (at < 30) return [st];
+  const finding = cleanClaim(st.text.slice(0, at));
+  if (!STUDY_CUE.test(finding)) return [st];
+  const preferred = st.candidates.map(n => list[n - 1]).filter((s): s is T => !!s);
+  if (!preferred.length || !selectCitation(finding, list, preferred, "explicit")) return [st];
+  const rest = st.text.slice(at + 1);
+  return [
+    { ...st, text: st.text.slice(0, at + 1), gap: rest.match(/^\s*/)?.[0] ?? "" },
+    { text: rest.trimStart(), gap: st.gap, candidates: [], focus: "", cited: false },
+  ];
+}
+
 /** Splits "A was found in cells, and B was seen in rats" when each half has its own study. */
 function splitCompoundClaim<T extends CitationSource>(st: Statement, list: readonly T[]) {
   for (const m of Array.from(st.text.matchAll(CLAUSE_BREAK))) {
@@ -519,7 +538,7 @@ export function resolveCitations<T extends CitationSource>(
     if (li > 0) pushText("\n");
     // Drop an unfinished marker left by a cut-off or partially streamed answer.
     const safe = line.replace(/\[\[([^|\]]*)(?:\|[^\]]*)?\]?$/, "$1").replace(/\s*\[\d*$/, "");
-    const statements = toStatements(safe);
+    const statements = toStatements(safe).flatMap(st => splitLimitation(st, list));
     const chosen: Array<T | null> = statements.map(() => null);
 
     statements.forEach((st, i) => {

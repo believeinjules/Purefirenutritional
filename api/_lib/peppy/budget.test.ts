@@ -55,10 +55,11 @@ describe("cost", () => {
 });
 
 describe("model configuration", () => {
-  it("uses the routine model only when routine routing is on", () => {
-    const off = resolveLlmConfig({ OPENAI_API_KEY: "k" })!;
+  it("uses the routine model for routine questions unless turned off", () => {
+    const off = resolveLlmConfig({ OPENAI_API_KEY: "k", PEPPY_ROUTINE_ROUTING: "off" })!;
     expect(configForTier(off, "routine").model).toBe("gpt-6.1-terra");
-    const on = resolveLlmConfig({ OPENAI_API_KEY: "k", PEPPY_ROUTINE_ROUTING: "on" })!;
+    expect(resolveLlmConfig({ XAI_API_KEY: "k" })!.routineModel).toBeUndefined();
+    const on = resolveLlmConfig({ OPENAI_API_KEY: "k" })!;
     expect(configForTier(on, "routine").model).toBe("gpt-6-luna");
     expect(configForTier(on, "complex").model).toBe("gpt-6.1-terra");
     expect(configForTier(on, undefined).model).toBe("gpt-6.1-terra");

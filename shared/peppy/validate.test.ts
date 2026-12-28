@@ -214,6 +214,11 @@ describe("withoutInterventionAdvice", () => {
     const t = "Seek urgent care for chest pain. Always consult your doctor before starting any new supplement.";
     expect(withoutInterventionAdvice(t)).toEqual({ text: t, removed: 0 });
   });
+  it("keeps cautions against changing prescribed medication", () => {
+    const t = "Don’t stop or change your prescribed medication on your own.";
+    expect(withoutInterventionAdvice(t)).toEqual({ text: t, removed: 0 });
+    expect(withoutInterventionAdvice("A prescribed medication may help.").removed).toBe(1);
+  });
   it("drops bullet lines that become empty", () => {
     expect(withoutInterventionAdvice("- Try regular exercise.\n- Iron helped in one trial.").text).toBe(
       "- Iron helped in one trial."
@@ -240,5 +245,19 @@ describe("claim-specific citation markers in LLM output", () => {
     expect(body).toContain("Invented claim about cells.");
     expect(out.response.summary).toContain("cell types [1].");
     expect(body).toContain("oxidative stress [1].");
+  });
+  it("keeps a citation on the finding when a caveat follows it", () => {
+    const s = setup("Which Pure Fire product for sleep?");
+    const target = pickSources(["pmid:21978084"])[0];
+    s.sources.push(target);
+    const out = validateLlmAnswer({
+      raw: good({
+        sourceIds: [target.id],
+        summary: "In cell cultures Pinealon limited oxidative stress and cell death, but that does not establish a benefit in people [1].",
+      }),
+      catalog,
+      ...s,
+    })!;
+    expect(out.response.summary).toBe("In cell cultures Pinealon limited oxidative stress and cell death [1], but that does not establish a benefit in people.");
   });
 });

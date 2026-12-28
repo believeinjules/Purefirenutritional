@@ -91,4 +91,10 @@ describe("claim filter", () => {
     expect(text).toBe("Sleep matters. Endoluten is a pineal peptide complex.");
     expect(removed).toBe(2);
   });
+  it("keeps descriptions of a product's form but drops dose quantities", () => {
+    const form = "Endoluten is an oral capsule. Endoluten has no verified dose listed.";
+    expect(sanitizeAnswerProse(form, ["Endoluten"])).toEqual({ text: form, removed: 0 });
+    for (const t of ["Take 2 capsules of Endoluten.", "Endoluten is taken as two capsules.", "Endoluten contains 10 mg.", "Increase the dose of Endoluten."])
+      expect(sanitizeAnswerProse(t, ["Endoluten"]).removed, t).toBe(1);
+  });
 });

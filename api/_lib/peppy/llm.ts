@@ -3,7 +3,7 @@
  *   PEPPY_LLM_PROVIDER  openai | xai | gemini | none   (default: first provider with a key set)
  *   PEPPY_MODEL         model id for scientific and general answers (defaults below)
  *   PEPPY_ROUTINE_MODEL model id for routine questions (default gpt-6-luna on OpenAI)
- *   PEPPY_ROUTINE_ROUTING on | off (default off until the routine model is validated live)
+ *   PEPPY_ROUTINE_ROUTING on | off (default on for OpenAI; other providers need on and PEPPY_ROUTINE_MODEL)
  *   PEPPY_PROMPT_CACHE  on | off (default on; off disables OpenAI prompt caching)
  *   OPENAI_API_KEY / XAI_API_KEY / GEMINI_API_KEY
  *   PEPPY_LLM_TIMEOUT_MS (default 15000)
@@ -53,6 +53,11 @@ export function resolveLlmConfig(
   const apiKey = env[KEY_ENV[provider]]?.trim();
   if (!apiKey) return null;
   const timeout = Number(env.PEPPY_LLM_TIMEOUT_MS);
+  const routing = env.PEPPY_ROUTINE_ROUTING?.trim().toLowerCase();
+  const routineModel =
+    provider === "openai"
+      ? routing === "off" ? undefined : env.PEPPY_ROUTINE_MODEL?.trim() || DEFAULT_ROUTINE_MODEL
+      : routing === "on" ? env.PEPPY_ROUTINE_MODEL?.trim() || undefined : undefined;
   return {
     provider,
     model: env.PEPPY_MODEL?.trim() || DEFAULT_MODELS[provider],
@@ -61,9 +66,7 @@ export function resolveLlmConfig(
       Number.isFinite(timeout) && timeout >= 2000 && timeout <= 25000
         ? timeout
         : 15000,
-    ...(env.PEPPY_ROUTINE_ROUTING?.trim().toLowerCase() === "on" && (provider === "openai" || env.PEPPY_ROUTINE_MODEL?.trim())
-      ? { routineModel: env.PEPPY_ROUTINE_MODEL?.trim() || DEFAULT_ROUTINE_MODEL }
-      : {}),
+    ...(routineModel ? { routineModel } : {}),
     ...(env.PEPPY_PROMPT_CACHE?.trim().toLowerCase() === "off" ? { promptCache: false } : {}),
   };
 }
