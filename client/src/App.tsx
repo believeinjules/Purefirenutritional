@@ -28,6 +28,7 @@ import { lazy, Suspense } from "react";
 // DEV-only mock moderation preview (dropped from production builds).
 const DevReviewsAdminPreview = import.meta.env.DEV ? lazy(() => import("./pages/review/DevReviewsAdminPreview")) : null;
 import SiteSeo from "./components/seo/SiteSeo";
+import ScrollToTop from "./components/ScrollToTop";
 import DailyFireLazy from "./components/promo/DailyFireLazy";
 import Documentation from "./pages/Documentation";
 import DocumentationDetail from "./pages/DocumentationDetail";
@@ -179,6 +180,7 @@ function App() {
                 {/* Top offset keeps the add-to-cart toast (top-center) under the 80px sticky header. */}
                 <Toaster offset={{ top: 92 }} mobileOffset={{ top: 92 }} />
                 <SiteSeo />
+                <ScrollToTop />
                 <Router />
                 {/* Overlay only; popup code loads after mount. */}
                 <DailyFireLazy />
