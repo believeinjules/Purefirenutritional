@@ -348,6 +348,52 @@ export function productLimitation(p: PeppyProduct, note?: string): string {
   return "Its effects in people have not been established.";
 }
 
+
+/**
+ * Manufacturer brochure "Reports on the results of clinical studies of peptide bioregulators
+ * of the Cytomax and Cytogen classes" (Peptides, 2022). These are brochure-reported observations,
+ * not verified peer-reviewed publications. Each report names the commercial product and describes
+ * oral capsules added to usual care, compared with usual care alone, at the St. Petersburg institute.
+ */
+const BROCHURE_REPORTS: Record<string, string> = {
+  bonomarlot: "a controlled observation in 26 women, 15 of whom received Bonomarlot alongside usual care",
+  bonothyrk: "a controlled observation in 33 women with reduced bone mineral density, 20 of whom received Bonothyrk",
+  ventfort: "a controlled observation in 49 adults, 27 of whom received Ventfort alongside usual care",
+  visoluten: "a randomized observation in 49 people, 29 of whom received Visoluten alongside usual care",
+  vladonix: "a controlled observation in which 42 people received Vladonix alongside usual care",
+  glandokort: "a controlled observation in 36 adults, who received Glandokort alongside usual care, compared with 26 controls",
+  gotratix: "a controlled observation in 37 former athletes, 20 of whom received Gotratix alongside their usual training",
+  zhenoluten: "an observation in 67 women, who received Zhenoluten alongside usual care",
+  libidon: "a controlled observation in 48 men, who received Libidon alongside usual care, compared with 22 controls",
+  pielotax: "a controlled observation in 42 people, 27 of whom were in the Pielotax group",
+  svetinorm: "a controlled observation in 47 people, who received Svetinorm alongside usual care, compared with 38 controls",
+  sigumir: "a controlled observation in 33 people, compared with 31 controls",
+  stamakort: "an observation in 47 people who received Stamakort",
+  suprefort: "a randomly allocated observation in 34 people who received Suprefort",
+  taxorest: "a controlled observation in 52 people, who received Taxorest alongside usual care, compared with 21 controls",
+  testoluten: "an observation in 36 men who received Testoluten",
+  thyreogen: "a controlled observation in 25 people, compared with 19 controls",
+  cerluten: "an observation in 48 people who received Cerluten",
+  chelohart: "an observation in 32 people who received Chelohart",
+  chitomur: "a controlled observation in 28 men and 31 women, 40 of whom received Chitomur alongside usual care and 19 usual care alone; this is a different group from the two published Chitomur studies",
+  endoluten: "a randomized observation in 163 people, with 64 in the control groups",
+  vesugen: "a controlled observation in 40 people, 25 of whom received Vesugen alongside usual care",
+  cartalax: "a controlled observation in 33 people, compared with 31 controls",
+  crystagen: "a controlled observation in which 40 people received Crystagen alongside usual care",
+  ovagen: "a controlled observation in 40 people, who received oral Ovagen capsules alongside usual care, compared with 34 controls",
+  pinealon: "an observation in people who received Pinealon alongside usual care, compared with 32 controls",
+  chonluten: "a controlled observation in 23 people, compared with 19 controls",
+};
+
+function brochureSection(p: PeppyProduct): AnswerSection | undefined {
+  const note = BROCHURE_REPORTS[p.id];
+  if (!note) return undefined;
+  return {
+    heading: "Manufacturer brochure report",
+    body: `The manufacturer's 2022 brochure of clinical reports on Cytomaxes and Cytogens describes ${note}. It reports favorable changes for ${p.name}. This is a brochure-reported finding from the developers' institute, not a verified peer-reviewed publication, and it has not been independently verified.`,
+  };
+}
+
 /**
  * Ovagen: patents RU2297239C1 and EA010156B1 report EDL (Glu-Asp-Leu) and liver tissue.
  * These are patent documents, not peer-reviewed publications, and neither names Ovagen or an oral product.
@@ -378,7 +424,7 @@ export function productScience(
   if (related.length)
     out.push({ heading: "Research on a related preparation or tissue-derived complex", body: related.join(" ") });
   const levels = productEvidenceLevels(record);
-  const hasSpecific = [...levels].some(l => l !== "general");
+  const hasSpecific = Array.from(levels).some(l => l !== "general");
   if (!hasSpecific && isKhavinsonPeptide(record)) {
     const general = productFindings(record, sources, 1, "general").filter(f => !shown.includes(f));
     if (general.length)
@@ -388,6 +434,8 @@ export function productScience(
       });
   }
   if (p.id === "ovagen") out.push({ heading: "Patent-reported findings", body: OVAGEN_PATENTS });
+  const brochure = brochureSection(p);
+  if (brochure) out.push(brochure);
   const tissue = KHAVINSON_TISSUE[p.id];
   const seq = record.ingredients.find(i => i.sequence)?.sequence;
   if (p.id === "pinealon" || (tissue && /cytogen/i.test(record.shortFamily))) {
