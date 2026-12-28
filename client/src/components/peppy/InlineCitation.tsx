@@ -253,7 +253,7 @@ function StudyPanel({
           rel="noopener noreferrer"
           className="mt-2 inline-flex min-h-[40px] items-center text-[14px] font-semibold text-[#6E1F33] underline decoration-[#6E1F33]/35 underline-offset-4 hover:decoration-[#6E1F33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E1F33]"
         >
-          View original study<span className="sr-only"> (opens in a new tab)</span>
+          View publication<span className="sr-only"> (opens in a new tab)</span>
         </a>
       )}
     </div>

@@ -28,32 +28,37 @@ const PRODUCT_CLAIMS: readonly ProductClaim[] = [
   { sourceId: "pmid:17969590", productIds: ["endoluten"], claim: "In a study of old monkeys and older adults, the related pineal preparations Epithalamin and Epitalon restored night-time melatonin release" },
   { sourceId: "pmid:29124531", productIds: ["endoluten"], claim: "Mass spectrometry has detected the AEDG sequence inside a pineal polypeptide complex studied in the laboratory" },
   { sourceId: "pmid:33237528", productIds: ["vladonix"], claim: "In laboratory research, the related thymus preparation Thymalin moved human blood stem cells toward mature T-cell markers" },
-  { sourceId: "pmid:35408963", productIds: ["crystagen", "vladonix"], claim: "In a human immune cell line, several Khavinson peptides changed cell proliferation and inflammatory signalling" },
+  { sourceId: "pmid:28976144", productIds: ["crystagen"], claim: "In research on the ageing spleen, the EDP peptide activated B cells of the immune system" },
+  { sourceId: "pmid:35408963", productIds: ["vladonix"], claim: "In a human immune cell line, the related thymus preparation Thymalin reduced inflammatory signalling molecules" },
   { sourceId: "pmid:32399807", productIds: ["cartalax"], claim: "In laboratory research, AED changed the expression of ageing-related genes in human bone-marrow stem cells" },
   { sourceId: "pmid:18306703", productIds: ["cartalax"], claim: "In rats, the AED peptide limited bone-density loss after ovary removal" },
-  { sourceId: "pmid:36611900", productIds: ["vesugen"], claim: "A research review examines ageing-related inflammation in heart and vessel cells and where vascular peptides might act" },
+  { sourceId: "pmid:25408528", productIds: ["vesugen"], claim: "In ageing vascular cell cultures, the KED peptide increased cell-renewal markers and lowered an adhesion molecule" },
   { sourceId: "pmid:32399807", productIds: ["vesugen"], claim: "In laboratory research, KED changed the expression of ageing-related genes in human bone-marrow stem cells" },
   { sourceId: "pmid:30859383", productIds: ["visoluten"], claim: "A research overview describes how retinal peptides are proposed to act on gene expression in the retina" },
-  { sourceId: "pmid:25408528", productIds: ["ventfort"], claim: "In ageing vascular cell cultures, short vascular peptides increased cell-renewal markers" },
-  { sourceId: "pmid:27383168", productIds: ["ventfort"], claim: "In old rats, a vascular peptide preparation increased microvessel density in the brain cortex" },
-  { sourceId: "pmid:36611900", productIds: ["chelohart", "ventfort"], claim: "A research review examines ageing-related inflammation in heart and vessel cells and where vascular peptides might act" },
+  { sourceId: "pmid:27383168", productIds: ["ventfort"], claim: "In old rats, the related vascular peptide preparation Slavinorm increased microvessel density in the brain cortex" },
   { sourceId: "pmid:24958378", productIds: ["pielotax"], claim: "In ageing kidney-cell cultures, a kidney polypeptide complex activated cell-renewal markers" },
-  { sourceId: "pmid:16075681", productIds: ["thyreogen"], claim: "A controlled study examined a thyroid peptide bioregulator in older residents with reduced thyroid function" },
+  { sourceId: "pmid:16075681", productIds: ["thyreogen"], claim: "A controlled study examined the related thyroid peptide preparation Thyramin in older residents with reduced thyroid function" },
+  { sourceId: "pmid:18306703", productIds: ["sigumir", "revilab-ml-08", "revilab-ml-09", "revilab-sl-04"], claim: "In rats, a cartilage tissue extract and the AED peptide limited bone-density loss after ovary removal" },
+  { sourceId: "pmid:35408963", productIds: ["chonluten"], claim: "In a human immune cell line, the EDG peptide reduced the release of inflammatory signalling molecules" },
+  { sourceId: "pmid:22808515", productIds: ["revilab-ml-05", "revilab-sl-06"], claim: "In ageing human bronchial cell cultures, the AEDL peptide raised differentiation markers" },
+  { sourceId: "pmid:22808515", productIds: ["revilab-ml-06", "revilab-sl-05"], claim: "In ageing human pancreatic cell cultures, the KEDW peptide raised differentiation markers" },
+  { sourceId: "pmid:39518916", productIds: ["revilab-ml-03", "revilab-sl-02"], claim: "In neurons made from older donors' cells, the EDR peptide increased dendritic branching and reduced oxidative DNA damage" },
+  { sourceId: "pmid:25408528", productIds: ["revilab-ml-07", "revilab-sl-08"], claim: "In ageing vascular cell cultures, the KED peptide increased cell-renewal markers and lowered an adhesion molecule" },
   { sourceId: "pmid:29624410", productIds: ["panaxod"], claim: "A systematic review of 10 studies found modest evidence that ginseng reduces fatigue" },
   { sourceId: "pmid:33742704", productIds: ["prime-peptide-collagen"], claim: "A meta-analysis of 19 trials found that hydrolysed collagen improved skin hydration and elasticity compared with placebo" },
-  { sourceId: "pmid:39518916", sequences: ["KED"], claim: "In laboratory research, the KED peptide reduced age-related changes in neurons" },
-  { sourceId: "pmid:39518916", sequences: ["AEDG"], claim: "In laboratory research, the AEDG peptide reduced age-related changes in neurons" },
+  { sourceId: "pmid:39518916", sequences: ["KED"], claim: "In neurons made from older donors' cells, the KED peptide increased dendritic branching" },
+  { sourceId: "pmid:39518916", sequences: ["AEDG"], claim: "In neurons made from older donors' cells, the AEDG peptide increased dendritic branching" },
   { sourceId: "pmid:32399807", sequences: ["AED"], claim: "In laboratory research, the AED peptide changed the expression of ageing-related genes in human bone-marrow stem cells" },
   { sourceId: "pmid:32399807", sequences: ["KE"], claim: "In laboratory research, the KE peptide changed the expression of ageing-related genes in human bone-marrow stem cells" },
   { sourceId: "pmid:32399807", sequences: ["KED"], claim: "In laboratory research, the KED peptide changed the expression of ageing-related genes in human bone-marrow stem cells" },
-  { sourceId: "pmid:28976144", sequences: ["EDP", "KE"], claim: "Laboratory research has examined how the short immune peptides KE and EDP affect immune cells in the spleen during ageing" },
-  { sourceId: "pmid:22808515", sequences: ["AEDL", "KED"], claim: "In ageing human cell cultures, pancreatic, bronchial and vascular short peptides raised differentiation markers in their matching cell types" },
-  { sourceId: "pmid:27909961", sequences: ["EDL", "KE", "EDP"], claim: "Molecular modelling studies suggest how short peptides such as KE and EDL might bind DNA sequences" },
+  { sourceId: "pmid:28976144", sequences: ["EDP"], claim: "In research on the ageing spleen, the EDP peptide activated B cells of the immune system" },
+  { sourceId: "pmid:22808515", sequences: ["AEDL"], claim: "In ageing human bronchial cell cultures, the AEDL peptide raised differentiation markers" },
+  { sourceId: "pmid:27909961", sequences: ["EDL"], claim: "Molecular docking models suggest the EDL peptide could bind a specific DNA sequence" },
   { sourceId: "pmid:20210190", productIds: ["revilab-ml-04", "revilab-sl-01"], claim: "In rat heart-muscle tissue cultures, the synthetic tetrapeptide Cardiogen stimulated cell proliferation" },
-  { sourceId: "pmid:15085253", productIds: ["revilab-sl-09"], claim: "In white blood cells from older adults, short peptides including Prostamax loosened densely packed chromatin" },
-  { sourceId: "pmid:39153379", productIds: ["revilab-anti-age"], claim: "A research review describes carnosine as a compound studied for age-related changes in physiological function" },
-  { sourceId: "pmid:40527450", productIds: ["revilab-pro-elements"], claim: "A research review describes glycine's links to glutathione and collagen metabolism" },
-  { sourceId: "pmid:39858482", productIds: ["revilab-anti-age-serum-5"], claim: "A research review describes the proposed actions of cosmetic peptides on skin" },
+  { sourceId: "pmid:15085253", productIds: ["revilab-sl-09"], claim: "In white blood cells from older adults, the Prostamax peptide loosened densely packed chromatin and activated ribosomal genes" },
+  { sourceId: "pmid:39153379", productIds: ["revilab-anti-age"], claim: "A research review describes carnosine as a dipeptide with antioxidant and anti-glycation properties studied for muscle function and ageing" },
+  { sourceId: "pmid:40527450", productIds: ["revilab-pro-elements"], claim: "A research review describes glycine's role in the body's synthesis of glutathione, collagen and nucleotides" },
+  { sourceId: "pmid:27259496", productIds: ["revilab-anti-age-serum-5"], claim: "In human skin fibroblasts aged in culture, the AEDG peptide reduced MMP-9, an enzyme that breaks down the skin's supporting matrix" },
 ];
 
 /** General mechanism statement, used only for peptide products with no product-specific finding. */
@@ -70,6 +75,11 @@ export function productRecord(p: PeppyProduct): CompareProductRecord {
 
 export function isKhavinsonPeptide(r: CompareProductRecord): boolean {
   return /cytomax|cytogen/i.test(r.shortFamily);
+}
+
+/** Studies behind the curated statements written for a product. */
+export function productClaimSources(id: string): string[] {
+  return PRODUCT_CLAIMS.filter(c => c.productIds?.includes(id)).map(c => c.sourceId);
 }
 
 /** Cited findings for a product, as "statement [n]." strings indexed into `sources`. */
@@ -138,7 +148,7 @@ const IDENTITY_OVERRIDES: Record<string, string> = {
   ensil: "Ensil is a formula for energy metabolism that combines CoQ10, L-carnitine and B vitamins.",
   revimite: "Revimite is a formula that combines iron and B vitamins with plant extracts such as pomegranate and green tea.",
   getrufline: "Getrufline is a chewable bitter herbal formula intended for digestive comfort.",
-  felicita: "Felicita is a mood-support formula intended for a balanced mood and stress resilience.",
+  felicita: "Felicita is a mood-support formula with magnesium, holy basil and B vitamins intended for a balanced mood and stress resilience.",
   "zinsil-t": "Zinsil-T is a formula that combines zinc, glycine and vitamin B6.",
   "gpl-femme": "GPL Femme is a women's formula that combines pineal, brain, vascular, liver, thyroid and ovarian peptide complexes.",
   "gpl-man": "GPL Man is a men's formula that combines pineal, brain, vascular, liver, pancreas and testes peptide complexes.",
@@ -149,19 +159,19 @@ const IDENTITY_OVERRIDES: Record<string, string> = {
   "pinalex-tab": "Pinalex Tab is an eye-focused tablet that combines lutein, astaxanthin, blueberry and taurine with a retinal peptide complex.",
   "alvenorm-forte": "Alvenorm Forte is an herbal liquid with thyme, Iceland moss, licorice root and plantain, traditionally used for the airways.",
   volustom: "Volustom is a dietary fiber formula intended for digestive comfort and regularity.",
-  digemax: "Digemax is a digestive enzyme formula intended for comfortable digestion.",
-  imusil: "Imusil is a formula intended to support immune function and skin.",
+  digemax: "Digemax is a liquid formula with lactulose and herbal extracts intended for comfortable digestion.",
+  imusil: "Imusil is a formula with echinacea, vitamin C and probiotic cultures intended to support immune function and skin.",
   "complex-3d": "Complex 3D is an antioxidant blend with vitamins C, E and A, selenium, cysteine and dihydroquercetin.",
   "complex-3r": "Complex 3R is an antioxidant formula that combines dihydroquercetin, resveratrol and coenzyme Q10.",
   levain: "Levain is a blend of nine plant adaptogens intended for stress resilience.",
-  likam: "Likam is a formula intended to support liver function and bile flow.",
+  likam: "Likam is a formula with glycine, arginine, astragalus and resveratrol intended to support liver function and bile flow.",
   mamiton: "Mamiton is an herbal formula with motherwort, hops, nettle and resveratrol, designed around the female reproductive system.",
-  pangluin: "Pangluin is a pancreas-focused formula intended for healthy carbohydrate metabolism.",
+  pangluin: "Pangluin is a pancreas-focused herbal liquid intended for healthy carbohydrate metabolism.",
   reviplant: "Reviplant is a botanical formula intended for liver and immune function.",
   "reviform-cocktail": "Reviform Cocktail is a protein, vitamin and mineral shake.",
   revifort: "Revifort is a formula that combines four mushrooms: shiitake, reishi, maitake and cordyceps.",
   renefort: "Renefort is an herbal formula with cowberry leaf, horsetail and magnesium, intended for kidney function.",
-  "anti-age-nb-activity": "Anti-Age Complex NB Activity is described by its maker as an energy concentrate for everyday vitality.",
+  "anti-age-nb-activity": "Anti-Age Complex NB Activity is a liquid concentrate with peptide complexes, ginseng and alpha-lipoic acid for everyday vitality.",
   "anti-age-nb-health": "Anti-Age Complex NB Health is positioned by its maker as a protector against glycation, a process in which sugars attach to proteins.",
 };
 
@@ -252,7 +262,7 @@ export function productLimitation(p: PeppyProduct, note?: string): string {
   if (p.id === "visoluten") return "Related human studies used injectable retinal preparations rather than Visoluten itself.";
   if (p.id === "gotratix") return "There are no published trials of Gotratix itself.";
   if (p.id === "prime-peptide-collagen") return "That research is on collagen in general rather than this finished formula.";
-  if (p.id === "retisil") return "Trials of lutein and zeaxanthin used specific formulas rather than Retisil itself.";
+  if (p.id === "retisil") return "The finished Retisil formula has not been tested in published trials.";
   if (p.id === "revilab-anti-age-serum-5") return "The finished serum has not been tested in published clinical trials.";
   if (p.id === "revilab-pro-elements") return "The finished formula itself has not been tested in published trials.";
   if (!note) {
@@ -310,12 +320,4 @@ export function ingredientAnswer(p: PeppyProduct, lineage?: string): string | nu
   if (!list.length) return null;
   const text = `${p.name} contains ${list.join(", ")}.`;
   return isCompliantProductCopy(text) ? text : null;
-}
-
-/** Curated research statements that concern a product's peptide or ingredients. */
-export function productClaims(id: string, sequences: ReadonlySet<string>): { sourceId: string; claim: string }[] {
-  return [
-    ...PRODUCT_CLAIMS.filter(c => c.productIds?.includes(id)),
-    ...PRODUCT_CLAIMS.filter(c => c.sequences?.some(s => sequences.has(s))),
-  ].map(({ sourceId, claim }) => ({ sourceId, claim }));
 }

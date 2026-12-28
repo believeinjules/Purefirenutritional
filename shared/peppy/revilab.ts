@@ -46,7 +46,7 @@ export const AA_COMPLEXES: AaComplex[] = [
     aminoAcids: "glutamic acid, aspartic acid and proline",
     related: "the same sequence as Crystagen (AC-6); the natural thymus extract is Vladonix (A-6)",
     skus: ["Revilab ML 02", "Revilab ML 05", "Revilab SL 03", "Revilab SL 08"],
-    sourceIds: ["pmid:35408963", "pmid:28976144"],
+    sourceIds: ["pmid:28976144", "pmid:22803085"],
   },
   {
     code: "AA-3",

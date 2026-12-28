@@ -208,7 +208,7 @@ export function findMentionedProducts(
   catalog: Map<string, PeppyProduct>
 ): PeppyProduct[] {
   const t = " " + normalizeNameText(text) + " ";
-  const hits: { p: PeppyProduct; at: number; len: number }[] = [];
+  const hits: { p: PeppyProduct; at: number; len: number; spans: { at: number; len: number }[] }[] = [];
   for (const p of Array.from(catalog.values())) {
     const name = normalizeNameText(p.name);
     const variants = new Set([
@@ -220,6 +220,7 @@ export function findMentionedProducts(
     // Common alternate spellings
     if (p.id === "thyreogen") variants.add("tyreogen");
     let best: { at: number; len: number } | null = null;
+    const spans: { at: number; len: number }[] = [];
     for (const v of Array.from(variants)) {
       if (v.length < 4) continue;
       let from = 0;
@@ -237,16 +238,21 @@ export function findMentionedProducts(
         }
         const serumInstead =
           p.id === "revilab-anti-age" && /^(?:serum|facial serum)\b/.test(after);
+        if (!serumInstead) spans.push({ at, len: v.length });
         if (!serumInstead && (!best || v.length > best.len)) best = { at, len: v.length };
         from = at + 1;
       }
     }
-    if (best) hits.push({ p, at: best.at, len: best.len });
+    if (best) hits.push({ p, at: best.at, len: best.len, spans });
   }
   // Prefer longer (more specific) names, then order of appearance.
   hits.sort((a, b) => b.len - a.len || a.at - b.at);
   const seen = new Set<string>();
+  // "Mesotel Neo" names only Mesotel Neo, unless Mesotel is also named on its own.
+  const inside = (s: { at: number; len: number }, self: PeppyProduct) =>
+    hits.some(o => o.p.id !== self.id && o.spans.some(l => l.len > s.len && l.at <= s.at && s.at + s.len <= l.at + l.len));
   return hits
+    .filter(h => h.spans.some(s => !inside(s, h.p)))
     .filter(h => (seen.has(h.p.id) ? false : (seen.add(h.p.id), true)))
     .map(h => h.p);
 }

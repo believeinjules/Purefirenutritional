@@ -543,7 +543,7 @@ function keyIngredients(d: Doc, max = 3, goal?: Goal): string[] {
   const items = list.map(cleanIngredient).filter(i => i && !FILLER.test(i) && i.length <= 32);
   const peptides = items
     .filter(i => /peptide/i.test(i))
-    .map(i => i.replace(/ peptide complex$/i, " peptides").replace(/^epiphysis/i, "Pineal"))
+    .map(i => i.replace(/ peptide complex$/i, " peptides").replace(/^epiphysis/i, "Pineal").replace(/^bronchi /i, "Bronchial ").replace(/^testes /i, "Testicular "))
     .sort((x, y) => (goal ? Number(goal.match.test(y)) - Number(goal.match.test(x)) : 0));
   const others = items.filter(i => !/peptide/i.test(i));
   const chosen = peptides.length ? [...peptides.slice(0, others.length ? 2 : max), ...others] : others;
@@ -571,16 +571,16 @@ const DESCRIPTIONS: Record<string, string> = {
   "prime-peptide-collagen": "Marine collagen formulation with vitamin C and biotin.",
   "mesotel-beauty": "Nutritional formulation focused on skin health and antioxidant support.",
   "revilab-anti-age": "Carnosine, astaxanthin and alpha-lipoic acid formula focused on antioxidant support and healthy aging.",
-  "anti-age-nb-activity": "Liquid peptide concentrate focused on everyday energy and skin.",
+  "anti-age-nb-activity": "Liquid concentrate with peptides, ginseng and alpha-lipoic acid, focused on everyday energy.",
   "anti-age-nb-health": "Peptide formula focused on antioxidant support and healthy aging.",
-  imusil: "Nutritional formula focused on immune function and a healthy skin barrier.",
+  imusil: "Formula with echinacea, vitamin C and probiotic cultures, focused on immune function and the skin barrier.",
   "zinsil-t": "Zinc, glycine and vitamin B6 chewable tablet for immune function, restful sleep and healthy skin.",
   "prime-peptide-brain": "IPH AGAP peptide with magnesium, choline and GABA, formulated for memory and focus.",
   "prime-peptide-protect": "IPH REG and IPH EP peptides in a formula focused on normal melatonin levels and a calm mood.",
   "prime-peptide-joints": "IPH peptides with glucosamine, MSM and PEA, formulated for joint comfort and mobility.",
   "prime-peptide-omega": "Thymus-focused IPH peptide with omega fatty acids, formulated for normal immune function.",
   levain: "Blend of nine plant adaptogens focused on stress resilience and everyday energy.",
-  felicita: "Nutritional formula focused on a balanced mood and stress resilience.",
+  felicita: "Formula with magnesium, holy basil and B vitamins, focused on a balanced mood and stress resilience.",
   mesotel: "Choline-based formula focused on the brain, liver and cardiovascular system with age.",
   "mesotel-neo": "Choline liquid with gotu kola, goji and resveratrol for the nervous and cardiovascular systems.",
   "mesotel-ultra": "Choline liquid with alpha-lipoic acid and brain and vascular peptide complexes.",
@@ -588,14 +588,14 @@ const DESCRIPTIONS: Record<string, string> = {
   "gpl-femme": "Women's multi-peptide formula with pineal, brain, thyroid and ovarian peptide complexes.",
   "gpl-man": "Men's multi-peptide formula with pineal, brain, vascular and testicular peptide complexes.",
   "pinalex-tab": "Eye-focused tablet with lutein, astaxanthin, blueberry and the AA-6 peptide complex.",
-  retisil: "Eye formula with lutein and zeaxanthin, focused on normal visual function.",
-  digemax: "Digestive enzyme formula focused on comfortable digestion and nutrient absorption.",
+  retisil: "Eye-focused liquid with blueberry, rosehip and grape seed extracts and zinc.",
+  digemax: "Liquid formula with lactulose and herbal extracts, focused on comfortable digestion.",
   getrufline: "Chewable herbal formula focused on a healthy gut microbiome and digestive comfort.",
-  likam: "Formula focused on normal liver function and healthy bile flow.",
+  likam: "Formula with glycine, astragalus and resveratrol, focused on normal liver function and bile flow.",
   reviplant: "Botanical formula focused on normal liver and immune function.",
   renefort: "Herbal formula with cowberry leaf, horsetail and magnesium for normal kidney function.",
   "alvenorm-forte": "Herbal liquid focused on the lungs and airways.",
-  pangluin: "Pancreas-focused formula focused on normal energy metabolism.",
+  pangluin: "Herbal liquid focused on the pancreas and normal energy metabolism.",
   revimite: "Iron and B vitamins with pomegranate and green tea extracts for everyday energy.",
   ensil: "Coenzyme Q10, L-carnitine and B vitamins formulated for cellular energy.",
 };
@@ -613,9 +613,9 @@ function describe(d: Doc, goal: Goal, facet?: Facet): string {
     const tissue = khavinsonTissue(id) ?? cleanIngredient(d.ingredients.split(",")[0]).replace(/\s*peptide complex.*$/i, "").trim();
     const natural = d.tags.includes("collection:khavinson-cytomaxes");
     const head = natural ? "Natural " + toInlinePhrase(tissue) + " peptide complex" : "Synthetic " + toInlinePhrase(tissue) + " peptide";
-    const others = d.purposes.filter(p => !p.toLowerCase().includes(tissue.toLowerCase()) && !tissue.toLowerCase().includes(p.toLowerCase()));
+    const others = d.purposes.filter(p => !p.toLowerCase().includes(tissue.toLowerCase()) && !tissue.toLowerCase().includes(p.toLowerCase()) && !/strain/i.test(p));
     const focus = (facet && others.find(p => facet.match.test(p))) || others.find(p => goal.match.test(p) && p.includes(" ")) || others.find(p => p.includes(" ")) || others[0];
-    const f = focus ? toInlinePhrase(focus) : "";
+    const f = focus ? toInlinePhrase(focus.replace(/ & /g, " and ")) : "";
     line = head + (f ? ", associated with " + (/\b(?:system|tract|rhythm|response)$/.test(f) ? "the " + f : f) : "") + ".";
   } else {
     const ing = keyIngredients(d, 3, goal);
@@ -740,7 +740,9 @@ export function discoveryAnswer(a: Analysis, catalog: Map<string, PeppyProduct>)
     if (!onFacet(d)) return false;
     return s >= top * (facet ? 0.4 : 0.3);
   });
-  const products = chosen.map(d => card(d, goal, facet));
+  const terms = questionTerms(wording);
+  const implied = facet ?? (goal.id === "heart" || goal.id === "stress" ? goal.facets?.find(f => terms.some(t => f.ask.test(t))) : undefined);
+  const products = chosen.map(d => card(d, goal, implied));
 
   let summary: string;
   if (goal.id === "longevity" && /\bbest\b/i.test(a.message)) {

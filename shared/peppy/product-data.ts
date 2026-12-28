@@ -13,6 +13,7 @@
  *    extrapolated between products, or adjusted by age/sex/goal.
  */
 import DATA from "./product-data.json" with { type: "json" };
+import { getProductFacts } from "../product-facts.js";
 import STOREFRONT from "./storefront-directions.json" with { type: "json" };
 
 export type FieldStatus = "verified" | "unverified";
@@ -208,6 +209,11 @@ export function plainAudience(label: string): string {
 
 const end = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
 
+/** Topical cosmetics, whose application instructions need no clinical-regimen caveat. */
+export function isCosmeticProduct(id: string): boolean {
+  return /\btopical\b|\bcosmetic\b/i.test(getProductFacts(id)?.biologicalTarget ?? "");
+}
+
 /** Short dosing answer: exact verified numbers, the product page's manufacturer-recommended text, or a plain "not verified yet". */
 export function dosingAnswer(
   id: string,
@@ -243,7 +249,7 @@ export function dosingAnswer(
   if (proto) parts.push(`The manufacturer also documents a separate protocol: ${end(proto.text)}`);
   const sex = verified(id, "sexSpecificNotes");
   if (sex) parts.push(end(sex));
-  parts.push("That's manufacturer guidance, not results from clinical trials of this product.");
+  if (!isCosmeticProduct(id)) parts.push("That's manufacturer guidance, not results from clinical trials of this product.");
   return { verified: true, dose: plainAudience(label), source: "Manufacturer label directions", text: parts.join(" ") };
 }
 

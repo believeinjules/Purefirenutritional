@@ -6,7 +6,7 @@
  * 2. composeFallback() — builds a complete structured answer from curated content when no
  *    LLM is configured or the LLM fails, so the assistant never shows an error.
  */
-import { dosingAnswer, nonDailyExamples, plainAudience, storefrontDirections, verified } from "./product-data.js";
+import { dosingAnswer, isCosmeticProduct, nonDailyExamples, plainAudience, storefrontDirections, verified } from "./product-data.js";
 import { isHiddenProduct } from "../hidden-products.js";
 import { extractProfile, hasProfile, missingSlotQuestions, profileFromMessages, profileRecap } from "./profile.js";
 import { isPreorderProduct } from "../preorder.js";
@@ -34,6 +34,7 @@ import {
   GENERAL_PEPTIDE_SOURCE,
   ingredientAnswer,
   isKhavinsonPeptide,
+  productClaimSources,
   productFindings,
   productIdentity,
   productLimitation,
@@ -620,7 +621,10 @@ export function protocolLine(id: string): string | undefined {
   const text = plainAudience(label).replace(/^for adults/i, "Adults:");
   const t = text.charAt(0).toUpperCase() + text.slice(1);
   const body = /[.!?]$/.test(t) ? t : `${t}.`;
-  if (getProductFacts(id)?.pepitaOverride) return `Manufacturer directions: ${body}`;
+  const facts = getProductFacts(id);
+  if (facts?.pepitaOverride) return `Manufacturer directions: ${body}`;
+  // Ordinary cosmetic application instructions need no clinical-regimen caveat.
+  if (isCosmeticProduct(id)) return `Manufacturer protocol: ${body}`;
   return `Manufacturer protocol: ${body} (Label directions, not a clinically validated regimen.)`;
 }
 
@@ -1396,7 +1400,7 @@ function composeProductAnswer(
   };
   const evidenceOk = isCompliantEvidenceNote(card.evidenceNote);
   const record = productRecord(product);
-  const sourceIds = ev?.sourceIds.length ? ev.sourceIds : isKhavinsonPeptide(record) ? [GENERAL_PEPTIDE_SOURCE] : [];
+  const sourceIds = ev?.sourceIds.length ? ev.sourceIds : isKhavinsonPeptide(record) ? [...productClaimSources(product.id), GENERAL_PEPTIDE_SOURCE] : [];
   const research = pickSources(sourceIds, liveSources, 4);
   const limitation = productLimitation(product, ev?.productNote);
   const ingredientsAsked = INGREDIENTS.test(analysis.message) ? ingredientAnswer(product, ev?.lineage) : null;
@@ -1420,9 +1424,12 @@ function composeProductAnswer(
   } else if (analysis.intent === "evidence") {
     const findings = productFindings(record, research, 2);
     const lead = limitation.includes(product.name) ? limitation : `${product.name} has no published trials as a finished product.`;
+    // Name the outcome the customer asked about, not the product's usual topic.
+    const askedOutcome = topicScores(analysis.message.split(product.name).join(" ")).find(t => t.products.length > 0 && !/^(?:course-protocols|khavinson-evidence|bioregulators|epitalon|revilab-)/.test(t.id));
+    const outcome = askedOutcome ?? topic;
     summary = findings.length
       ? [lead, findings.join(" ")].join("\n\n")
-      : `There's no published research on ${product.name} itself, so nobody can say how well it works${topic ? ` for ${toInlinePhrase(topic.label)}` : ""}.`;
+      : `There's no published research on ${product.name} itself, so nobody can say how well it works${outcome ? ` for ${toInlinePhrase(outcome.label)}` : ""}.`;
     science = productScience(product, record, research, ev, summary);
   } else {
     const findings = productFindings(record, research, 1);

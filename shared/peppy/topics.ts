@@ -580,9 +580,9 @@ export const TOPICS: Topic[] = [
       },
       {
         id: "retisil",
-        why: "Built on lutein and zeaxanthin, the carotenoids concentrated in the macula and the best-studied eye nutrients.",
+        why: "An eye-focused liquid with blueberry, rosehip and grape seed extracts and zinc.",
         evidenceNote:
-          "Lutein/zeaxanthin evidence comes from trials of specific formulas; Retisil itself hasn't been tested.",
+          "Retisil as a finished formula hasn't been tested in published trials.",
       },
       {
         id: "pinalex-tab",
@@ -1016,9 +1016,9 @@ export const TOPICS: Topic[] = [
       },
       {
         id: "digemax",
-        why: "A digestive-enzyme support complex the catalog describes for comfortable digestion and nutrient absorption.",
+        why: "A liquid formula with lactulose and herbal extracts for comfortable digestion.",
         evidenceNote:
-          "Its ingredient details are limited on our page and there are no published trials of the formula.",
+          "There are no published trials of the Digemax formula.",
       },
       {
         id: "getrufline",
@@ -1692,9 +1692,9 @@ export const PRODUCT_EVIDENCE: Record<
   },
   crystagen: {
     lineage: "a synthesized thymus peptide (cytogen)",
-    sourceIds: ["pmid:35408963", "pmid:33237528"],
+    sourceIds: ["pmid:28976144"],
     productNote:
-      "Crystagen isn't indexed in PubMed; thymic peptide evidence is mostly lab work.",
+      "Crystagen research is mostly laboratory work, and the finished product has no published human trials.",
   },
   cartalax: {
     lineage:
@@ -1718,7 +1718,7 @@ export const PRODUCT_EVIDENCE: Record<
   vesugen: {
     lineage:
       "a synthesized vascular peptide (cytogen) built on the KED (Lys-Glu-Asp) sequence",
-    sourceIds: ["pmid:36611900", "pmid:32399807", "pmid:39518916"],
+    sourceIds: ["pmid:25408528", "pmid:32399807", "pmid:39518916", "pmid:36611900"],
     productNote:
       "Vesugen has no published human trials; KED research is in cells.",
   },
@@ -1763,10 +1763,10 @@ export const PRODUCT_EVIDENCE: Record<
       "Panaxod as a finished formula hasn't been tested; the research is on ginseng.",
   },
   retisil: {
-    lineage: "a lutein and zeaxanthin eye formula",
-    sourceIds: ["pmid:23644932", "ref:nei-areds"],
+    lineage: "an eye-focused liquid formula with blueberry, rosehip and grape seed extracts and zinc",
+    sourceIds: [],
     productNote:
-      "Retisil itself hasn't been tested; lutein/zeaxanthin trials used specific formulas.",
+      "Retisil as a finished formula hasn't been tested in published trials.",
   },
   olecap: {
     lineage: "a salmon and flaxseed oil omega-3 formula",
@@ -1821,28 +1821,28 @@ export const PRODUCT_EVIDENCE: Record<
   "revilab-ml-06": {
     lineage:
       "a multi-peptide oral formula combining synthesized liver (AA-10, EDL), pancreas (AA-11, KEDW), and lung/stomach-wall (AA-15, EDG) short peptides with omega-3 and licorice, artichoke, plantain, and wild strawberry leaf extracts",
-    sourceIds: ["pmid:26515176", "pmid:27909961", "pmid:34834147", "pmid:42292819"],
+    sourceIds: ["pmid:22808515", "pmid:26515176", "pmid:27909961", "pmid:34834147", "pmid:42292819"],
     productNote:
       "Revilab ML 06 as a finished formula has no PubMed-indexed trials; liver, pancreatic, and mucosal peptide studies are cell and animal work.",
   },
   "revilab-ml-07": {
     lineage:
       "a multi-peptide oral formula for men combining synthesized pineal (AA-1, AEDG), vascular wall (AA-7, KED), testicular (AA-12, KEDG), and bladder (AA-13, ED) short peptides with L-arginine, L-carnitine, omega-3, and zinc citrate",
-    sourceIds: ["pmid:29124531", "pmid:36611900", "pmid:19024016", "pmid:34834147"],
+    sourceIds: ["pmid:25408528", "pmid:29124531", "pmid:36611900", "pmid:19024016", "pmid:34834147"],
     productNote:
       "Revilab ML 07 as a finished formula has no PubMed-indexed trials; AA-12/AA-13 peptide research is limited to cell and animal work, while zinc and L-carnitine have general nutritional roles.",
   },
   "revilab-ml-08": {
     lineage:
       "a multi-peptide oral formula for women combining synthesized pineal (AA-1, AEDG), vascular wall (AA-7, KED), cartilage (AA-9, AED), and bladder (AA-13, ED) short peptides with resveratrol, L-arginine, and omega-3",
-    sourceIds: ["pmid:29124531", "pmid:36611900", "pmid:32399807", "pmid:18306703", "pmid:42891800"],
+    sourceIds: ["pmid:18306703", "pmid:29124531", "pmid:36611900", "pmid:32399807", "pmid:42891800"],
     productNote:
       "Revilab ML 08 as a finished formula has no PubMed-indexed trials; pineal, vascular, cartilage, and bladder peptide evidence is cell and animal work.",
   },
   "revilab-ml-09": {
     lineage:
       "a multi-peptide oral formula combining synthesized B-cell immune (AA-3, KE), vascular wall (AA-7, KED), and cartilage (AA-9, AED) short peptides with chondroitin sulfate, omega-3, barley-sprout SOD, catalase, and carnosine",
-    sourceIds: ["pmid:32399807", "pmid:18306703", "pmid:36611900", "pmid:39153379", "pmid:35588467"],
+    sourceIds: ["pmid:18306703", "pmid:32399807", "pmid:36611900", "pmid:39153379", "pmid:35588467"],
     productNote:
       "Revilab ML 09 as a finished formula has no PubMed-indexed trials; cartilage and vascular peptide evidence is cell and animal work, while chondroitin trials test standalone doses.",
   },
@@ -1870,14 +1870,14 @@ export const PRODUCT_EVIDENCE: Record<
   "revilab-sl-04": {
     lineage:
       "a sublingual liquid formula combining synthesized B-cell immune (AA-3, KE), cartilage (AA-9, AED), and muscle/carnosine (AA-17, beta-alanyl-L-histidine) short peptides in a botanical, propolis, and dihydroquercetin base",
-    sourceIds: ["pmid:32399807", "pmid:18306703", "pmid:39153379", "pmid:34834147", "pmid:41958938"],
+    sourceIds: ["pmid:18306703", "pmid:32399807", "pmid:39153379", "pmid:34834147", "pmid:41958938"],
     productNote:
       "Revilab SL 04 as a finished formula has no PubMed-indexed trials; cartilage and immune peptide evidence is cell and animal work, and AA-17 is confirmed as carnosine (beta-alanyl-L-histidine).",
   },
   "revilab-sl-05": {
     lineage:
       "a sublingual liquid formula combining synthesized liver (AA-10, EDL), pancreas (AA-11, KEDW), and lung/stomach-wall (AA-15, EDG) short peptides in a botanical, propolis, and dihydroquercetin base",
-    sourceIds: ["pmid:26515176", "pmid:27909961", "pmid:34834147", "pmid:41958938", "pmid:42292819"],
+    sourceIds: ["pmid:22808515", "pmid:26515176", "pmid:27909961", "pmid:34834147", "pmid:41958938", "pmid:42292819"],
     productNote:
       "Revilab SL 05 as a finished formula has no PubMed-indexed trials; liver, pancreatic, and mucosal peptide research is cell and animal work.",
   },
@@ -1898,7 +1898,7 @@ export const PRODUCT_EVIDENCE: Record<
   "revilab-sl-08": {
     lineage:
       "a sublingual liquid formula combining synthesized T-cell immune (AA-2, EDP), vascular wall (AA-7, KED), and urinary bladder (AA-13, ED) short peptides in a botanical, propolis, and dihydroquercetin base",
-    sourceIds: ["pmid:35408963", "pmid:36611900", "pmid:34834147", "pmid:41958938"],
+    sourceIds: ["pmid:25408528", "pmid:35408963", "pmid:36611900", "pmid:34834147", "pmid:41958938"],
     productNote:
       "Revilab SL 08 as a finished formula has no PubMed-indexed trials; immune, vascular, and bladder peptide evidence is cell and animal work.",
   },
@@ -1933,7 +1933,7 @@ export const PRODUCT_EVIDENCE: Record<
   "revilab-anti-age-serum-5": {
     lineage:
       "a topical cosmetic anti-aging facial serum combining synthesized pineal peptide complex AA-1 with cosmetic peptides (Leuphasyl/pentapeptide-18, SYN-COLL/palmitoyl tripeptide-5), botanical actives (Prodizia, Moist 24, Filmexel, Neodermyl), plant oils, liposomal vitamin C, vitamins A/E, and low-molecular-weight hyaluronic acid",
-    sourceIds: ["pmid:39858482", "pmid:42943243", "pmid:41722287", "pmid:29124531"],
+    sourceIds: ["pmid:27259496", "pmid:41722287", "pmid:39858482", "pmid:42943243"],
     productNote:
       "Revilab Evolution Anti-A.G.E. Serum №5 is a cosmetic skincare product with no PubMed-indexed clinical trials on the finished serum; evidence for trademarked cosmetic complexes (Prodizia, Leuphasyl, SYN-COLL, Moist 24, Neodermyl, Filmexel) is primarily supplier in vitro data and small cosmetic panels.",
   },

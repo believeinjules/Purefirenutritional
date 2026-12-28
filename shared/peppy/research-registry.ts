@@ -321,7 +321,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8999041/",
     studyType: "in-vitro",
     finding:
-      "Five Khavinson peptides (including Epitalon and Thymalin) changed proliferation and inflammatory signalling in a human immune cell line.",
+      "Five Khavinson peptides (Epitalon, Vilon, Thymogen, Thymalin and Chonluten) changed proliferation and reduced inflammatory signalling molecules in a human immune cell line.",
     limitation: "Cell-line study; no clinical endpoint.",
     doi: "10.3390/ijms23073607",
     origin: "curated",
@@ -393,7 +393,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     fullTextUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11546785/",
     studyType: "in-vitro",
     finding:
-      "EDR, KED and AEDG peptides reduced age-related changes in neurons made from older donors' skin cells.",
+      "EDR, KED and AEDG peptides increased dendritic branching and reduced age-related changes in neurons made from older donors' skin cells.",
     limitation: "Cell-model study; no human cognitive outcome.",
     doi: "10.3390/ijms252111363",
     origin: "curated",
@@ -410,7 +410,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     url: "https://pubmed.ncbi.nlm.nih.gov/21978084/",
     studyType: "in-vitro",
     finding:
-      "Pinealon limited oxidative stress and cell death in several cell types.",
+      "Pinealon (EDR) limited oxidative stress from reactive oxygen species and reduced cell death in several cell types.",
     limitation: "Cell-culture study only.",
     doi: "10.1089/rej.2011.1172",
     origin: "curated",
@@ -531,7 +531,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     url: "https://pubmed.ncbi.nlm.nih.gov/25408528/",
     studyType: "in-vitro",
     finding:
-      "Two short vascular peptides increased cell-renewal markers and lowered an adhesion molecule in ageing vascular cell cultures.",
+      "Two short vascular peptides, T-38 (KED) and RR-1, increased cell-renewal markers and lowered an adhesion molecule in ageing vascular cell cultures.",
     limitation: "Cell-culture study only.",
     doi: "10.1007/s10517-014-2713-8",
     origin: "curated",
@@ -1020,7 +1020,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     url: "https://pubmed.ncbi.nlm.nih.gov/27259496/",
     studyType: "in-vitro",
     finding:
-      "Short peptides (KE, KED, AED, AEDG) affected proliferation and ageing markers in human skin fibroblasts aged in culture.",
+      "Short peptides (KE, KED, AED, AEDG) reduced MMP-9 and raised proliferation markers in human skin fibroblasts aged in culture.",
     limitation:
       "Cell-culture study only; no human skin outcomes.",
     doi: "10.1007/s10517-016-3370-x",
@@ -1125,7 +1125,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     url: "https://pubmed.ncbi.nlm.nih.gov/22808515/",
     studyType: "in-vitro",
     finding:
-      "Pancreatic, bronchial and vascular short peptides each raised differentiation markers in their matching ageing human cell cultures.",
+      "Pancreatic (KEDW), bronchial (AEDL) and vascular (KED) short peptides each raised differentiation markers in ageing human cell cultures.",
     limitation:
       "Cell-culture study only.",
     doi: "10.1007/s10517-012-1664-1",
@@ -1179,7 +1179,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     url: "https://pubmed.ncbi.nlm.nih.gov/22803085/",
     studyType: "in-vitro",
     finding:
-      "In organ cultures of rat skin, synthesized tripeptides including Glu-Asp-Pro (AA-2) and Glu-Asp-Gly (AA-15) increased cell proliferation in explants from young rats.",
+      "In organ cultures of rat skin, synthesized tripeptides including Glu-Asp-Pro (AA-2) and Lys-Glu-Asp (AA-7) increased cell proliferation in explants from young rats, while Glu-Asp-Gly (AA-15) did not.",
     limitation:
       "Animal tissue culture; not a human study or a finished Revilab product.",
     doi: "10.1007/s10517-012-1527-9",
@@ -1196,7 +1196,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     url: "https://pubmed.ncbi.nlm.nih.gov/28976144/",
     studyType: "animal",
     finding:
-      "Lab work on short immune peptides, including Vilon (Lys-Glu, AA-3) and Crystagen (Glu-Asp-Pro, AA-2), and their effects on immune cells in the spleen during ageing.",
+      "In the ageing spleen, Vilon (Lys-Glu, AA-3) activated helper T cells by reducing cell death, and Crystagen (Glu-Asp-Pro, AA-2) activated B cells of the immune system.",
     limitation:
       "Russian-language animal/lab study by the developing research tradition; not a finished product trial.",
     origin: "curated",
@@ -1228,7 +1228,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     url: "https://pubmed.ncbi.nlm.nih.gov/27909961/",
     studyType: "other",
     finding:
-      "Molecular docking models of how short peptides, including Lys-Glu (KE), Glu-Asp-Pro, Lys-Glu-Asp-Trp (AA-11) and Glu-Asp-Leu (AA-10), might bind DNA sequences.",
+      "Molecular docking models of how short peptides, including Lys-Glu (KE), Glu-Asp-Pro, Lys-Glu-Asp-Trp (AA-11) and Glu-Asp-Leu (EDL, AA-10), might bind DNA sequences.",
     limitation:
       "Computer modelling of a proposed mechanism; no clinical outcomes.",
     doi: "10.1007/s10517-016-3596-7",
@@ -1398,7 +1398,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     url: "https://pubmed.ncbi.nlm.nih.gov/39153379/",
     studyType: "review",
     finding:
-      "Review of carnosine, the beta-alanyl-L-histidine dipeptide (AA-17), as a compound studied in geroscience for age-related changes in physiological function.",
+      "Review of carnosine, the beta-alanyl-L-histidine dipeptide (AA-17), describing its antioxidant and anti-glycation properties and research on muscle function and age-related changes.",
     limitation:
       "Narrative review mixing preclinical and human data on carnosine itself.",
     doi: "10.1016/j.maturitas.2024.108091",
@@ -1451,7 +1451,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     url: "https://pubmed.ncbi.nlm.nih.gov/42687500/",
     studyType: "review",
     finding:
-      "Scoping review mapping research on glycine absorption from supplements and whether glycine could plausibly relate to sleep outcomes.",
+      "Scoping review of glycine absorption and sleep: all three trials of supplemental glycine reported a benefit on at least one sleep-related outcome.",
     limitation:
       "Maps limited clinical literature; doesn't test any finished product.",
     doi: "10.1080/19390211.2026.2726197",
@@ -1521,7 +1521,7 @@ export const RESEARCH_REGISTRY: ResearchSource[] = [
     url: "https://pubmed.ncbi.nlm.nih.gov/41722287/",
     studyType: "other",
     finding:
-      "Spectroscopic and molecular-interaction analysis of pentapeptide-18 (Leuphasyl), a cosmetic peptide in Serum №5.",
+      "Spectroscopic analysis and molecular docking simulations of how pentapeptide-18 (Leuphasyl) interacts with signalling proteins involved in skin aging.",
     limitation:
       "Lab and computational characterisation; not a clinical study.",
     doi: "10.1016/j.compbiolchem.2026.108952",

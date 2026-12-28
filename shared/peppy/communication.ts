@@ -215,10 +215,13 @@ export function customerWording(text: string): string {
 /\b(research I'm aware of) ((?:directly |also |only |mainly |mostly )?)(study|report|establish|show|include|address|examine|mention|indicate|suggest|support|cover|provide|describe|identify|contain|discuss|specify|list|offer|demonstrate|test|evaluate|assess|confirm|document|focus|concern|relate)\b/gi,
       (_m, a: string, adv: string, v: string) => a + " " + adv + (/[^aeiou]y$/.test(v) ? v.slice(0, -1) + "ies" : /(?:s|sh|ch|x)$/.test(v) ? v + "es" : v + "s")
     )
+    .replace(/\b(n)o (published (?:human |clinical )?(?:trials|studies|research)[^.;]{0,100}?) (?:is|are|was|were) (?:provided|supplied|listed|given|included|identified|described|found|available|cited)(?: here)?(?=[.;,]|$)/gi,
+      (_m, n: string, what: string) => (n === "N" ? "There " : "there ") + (/^published (?:human |clinical )?research/i.test(what) ? "is" : "are") + " no " + what)
     .replace(/\b(no|not)\b([^.;]{0,120}?)\b(is|are|was|were) (?:provided|supplied|listed|given|included)\b/gi, (_m, neg: string, mid: string, be: string) =>
       /stud|trial|research|evidence|data|information|detail|mechanism|interaction/i.test(mid) ? neg + mid + be + " known to me" : _m
     )
     .replace(/\b(is|are|was|were)(?:n't| not) (?:provided|supplied|listed|given)\b(?=[.;,]|$| for| in)/gi, (m: string) => m.replace(/(?:provided|supplied|listed|given)$/i, "known to me"))
+    .replace(/\bknown to me here\b/gi, "known to me")
     .replace(/\s+(?:listed|provided|supplied|available|given|shown|included|cited) here\b/gi, "")
     .replace(/\bCONTEXT(?:\.\w+)*\b|\bcandidateProducts\b|\bsourceIds\b|\bcuratedNotes\b|\bmentionedProducts\b/g, "the product information");
 }

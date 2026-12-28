@@ -31,7 +31,7 @@ import { composeCompareAnswer, mentionsAllComparedProducts } from "./compare-ans
 import { questionDepth, type AnswerDepth } from "./disclosure.js";
 import { cardRelevance, meaningfulScience, productIntentFor, readerLevel } from "./communication.js";
 import { discoveryAnswer } from "./discovery.js";
-import { withCardScience } from "./card-science.js";
+import { cardFindingsFor, withCardScience } from "./card-science.js";
 import { conditionTopic, isMedicalContext, medicalContextProducts, medicalDiscoveryAllowed, presentProducts, scienceKind } from "./presentation.js";
 import { citedSourcesOnly, scoreCitation, stripCitationMarkers } from "./citations.js";
 import { PRODUCT_EVIDENCE, TOPICS_BY_ID } from "./topics.js";
@@ -276,8 +276,11 @@ async function answerPeppyUnfiltered(
 
   // Wider source pool for the model: draft citations + remaining topic sources + live results.
   const condition = conditionTopic(analysis.message);
+  // Ingredient-specific research on a named product that speaks to the question.
+  const ingredientIds = analysis.mentioned.flatMap(p => cardFindingsFor(p).filter(f => f.subject.test(analysis.message)).map(f => f.sourceId));
   const ids = [
     ...draft.research.map(s => s.id),
+    ...ingredientIds,
     ...analysis.mentioned.flatMap(p => PRODUCT_EVIDENCE[p.id]?.sourceIds ?? []),
     ...(condition ? TOPICS_BY_ID.get(condition)?.sourceIds ?? [] : []),
     ...(condition === "thyroid" && analysis.mentioned.some(p => p.id === "endoluten") ? ["pmid:19024016"] : []),
@@ -286,7 +289,7 @@ async function answerPeppyUnfiltered(
   const pool = pickSources(Array.from(new Set(ids)), live, 16);
   // Offer the studies closest to the question first.
   const sources = pool
-    .map((s, i) => ({ s, i, score: scoreCitation(analysis.message, s).score }))
+    .map((s, i) => ({ s, i, score: scoreCitation(analysis.message, s).score + (ingredientIds.includes(s.id) ? 3 : 0) }))
     .sort((x, y) => y.score - x.score || x.i - y.i)
     .slice(0, 8)
     .map(x => x.s);
@@ -365,7 +368,11 @@ export async function answerPeppy(
   const science = response.layout ? response.learnMore : meaningfulScience(response.learnMore, response.summary);
   const learnMore = science?.length ? science : undefined;
   const finished = onlyCitedResearch({ ...response, learnMore, depth, productIntent });
-  return { ...result, response: withoutHiddenProducts(withCardScience(finished, result.analysis)) };
+  // Every card carries its verified directions, whichever path built it.
+  const withFacts = finished.products.some(c => !c.protocol)
+    ? { ...finished, products: finished.products.map(c => (c.protocol ? c : { ...c, protocol: protocolLine(c.product.id), alternatives: c.alternatives ?? productAlternatives(c.product.id) })) }
+    : finished;
+  return { ...result, response: withoutHiddenProducts(withCardScience(withFacts, result.analysis)) };
 }
 
 /** Safety, dosing, urgent and store-policy answers are shown in full; others follow the question's depth. */

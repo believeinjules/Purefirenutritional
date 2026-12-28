@@ -321,7 +321,8 @@ export function validateLlmAnswer(input: {
       ? evidenceNoteRaw
       : draft.evidenceNote;
 
-  const followUps = cleanList(data.followUps, 1, 200).map(q => customerWording(q).replace(/\s+Why or why not\?$/i, ""));
+  // A follow-up chip is a single question; drop anything the model appends after it.
+  const followUps = cleanList(data.followUps, 1, 200).map(q => customerWording(q).replace(/\s+Why or why not\?$/i, "").replace(/^([^?]+\?)\s+\S[\s\S]*$/, "$1"));
   let suggestions = cleanList(
     data.suggestions,
     PEPPY_LIMITS.maxSuggestions,
@@ -358,7 +359,9 @@ export function validateLlmAnswer(input: {
       sections: plainSections(sections).map(s => ({ ...s, body: stripCitationMarkers(s.body) })),
       learnMore: finalScience?.map((s, i) => ({ ...s, body: cited.passages[i + 1] })),
       research: cited.sources,
-      evidenceNote: evidenceNote ? withoutLinks(evidenceNote) : evidenceNote,
+      evidenceNote: evidenceNote && !(evidenceNote === draft.evidenceNote && evidenceNote.startsWith("Unreviewed search results") && !cited.sources.some(s => s.origin === "pubmed-live"))
+        ? withoutLinks(evidenceNote)
+        : undefined,
       safety: draft.safety,
       // Verified manufacturer directions stay visible above the answer.
       ...(draft.dosingFacts ? { dosingFacts: draft.dosingFacts } : {}),

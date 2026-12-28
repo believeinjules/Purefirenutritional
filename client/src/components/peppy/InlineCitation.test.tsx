@@ -102,7 +102,7 @@ describe("Claim-specific research citations", () => {
     expect(card.textContent).not.toContain("the point made in the cited statement");
     expect(card.textContent).toContain(gene.finding);
     expect(card.textContent).toContain("Systematic review");
-    expect(card.textContent).toContain("View original study");
+    expect(card.textContent).toContain("View publication");
     expect(card.textContent).not.toContain("Read study");
     expect(card.textContent).not.toContain("Full text / PDF");
     const studyLink = card.querySelector("a");
@@ -120,7 +120,7 @@ describe("Claim-specific research citations", () => {
     render(<PeppyAnswer answer={sampleAnswer} onAsk={() => {}} headingId="test-links" />);
     fireEvent.click(screen.getAllByTestId(/^inline-citation-link-1-/)[0]);
     const card = screen.getByTestId(/^inline-citation-card-1-/);
-    expect(card.textContent).toContain("View original study");
+    expect(card.textContent).toContain("View publication");
     expect(card.querySelector("a")?.getAttribute("href")).toBe(neurons.url);
     expect(card.textContent).toContain("Kraskovskaya et al. · 2024");
     expect(card.textContent).toContain("Cell-culture study");
