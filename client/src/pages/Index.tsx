@@ -393,7 +393,7 @@ export default function Index() {
                 icon: FlaskConical,
                 color: "bg-blue-100 text-blue-600",
                 title: "Evidence-Informed",
-                text: "Every product is grounded in peer-reviewed research and clinical evidence — not marketing claims.",
+                text: "Our product selection is informed by decades of peptide bioregulation research, published scientific literature, and manufacturer documentation.",
               },
               {
                 icon: Shield,

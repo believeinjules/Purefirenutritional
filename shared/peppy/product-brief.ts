@@ -12,8 +12,12 @@ import { answerWordCount } from "./disclosure.js";
 import { sentenceChunks, toInlinePhrase } from "./text.js";
 import type { AnswerSection, PeppyProduct, PeppySourceCard } from "./types.js";
 
+/** How directly a finding relates to the product being described. */
+export type EvidenceLevel = "product" | "sequence" | "related" | "ingredient" | "general";
+
 interface ProductClaim {
   sourceId: string;
+  level: EvidenceLevel;
   /** Products this statement directly concerns. */
   productIds?: readonly string[];
   /** Verified peptide sequences this statement concerns. */
@@ -23,67 +27,65 @@ interface ProductClaim {
 
 /** Statements that restate one verified study's finding. Product-specific ones come first. */
 const PRODUCT_CLAIMS: readonly ProductClaim[] = [
-  { sourceId: "pmid:39518916", productIds: ["pinealon"], claim: "Researchers have studied Pinealon's potential role in protecting brain cells from age-related changes" },
-  { sourceId: "pmid:21978084", productIds: ["pinealon"], claim: "In cell cultures, Pinealon limited oxidative stress and cell death" },
-  { sourceId: "pmid:17969590", productIds: ["endoluten"], claim: "In a study of old monkeys and older adults, the related pineal preparations Epithalamin and Epitalon restored night-time melatonin release" },
-  { sourceId: "pmid:29124531", productIds: ["endoluten"], claim: "Mass spectrometry has detected the AEDG sequence inside a pineal polypeptide complex studied in the laboratory" },
-  { sourceId: "pmid:33237528", productIds: ["vladonix"], claim: "In laboratory research, the related thymus preparation Thymalin moved human blood stem cells toward mature T-cell markers" },
-  { sourceId: "pmid:28976144", productIds: ["crystagen"], claim: "In research on the ageing spleen, the EDP peptide activated B cells of the immune system" },
-  { sourceId: "pmid:35408963", productIds: ["vladonix"], claim: "In a human immune cell line, the related thymus preparation Thymalin reduced inflammatory signalling molecules" },
-  { sourceId: "pmid:32399807", productIds: ["cartalax"], claim: "In laboratory research, AED changed the expression of ageing-related genes in human bone-marrow stem cells" },
-  { sourceId: "pmid:18306703", productIds: ["cartalax"], claim: "In rats, the AED peptide limited bone-density loss after ovary removal" },
-  { sourceId: "pmid:25408528", productIds: ["vesugen"], claim: "In ageing vascular cell cultures, the KED peptide increased cell-renewal markers and lowered an adhesion molecule" },
-  { sourceId: "pmid:32399807", productIds: ["vesugen"], claim: "In laboratory research, KED changed the expression of ageing-related genes in human bone-marrow stem cells" },
-  { sourceId: "pmid:30859383", productIds: ["visoluten"], claim: "A research overview describes how retinal peptides are proposed to act on gene expression in the retina" },
-  { sourceId: "pmid:27383168", productIds: ["ventfort"], claim: "In old rats, the related vascular peptide preparation Slavinorm increased microvessel density in the brain cortex" },
-  { sourceId: "pmid:24958378", productIds: ["pielotax"], claim: "In ageing kidney-cell cultures, a kidney polypeptide complex activated cell-renewal markers" },
-  { sourceId: "pmid:16075681", productIds: ["thyreogen"], claim: "A controlled study examined the related thyroid peptide preparation Thyramin in older residents with reduced thyroid function" },
-  { sourceId: "pmid:18306703", productIds: ["sigumir", "revilab-ml-08", "revilab-ml-09", "revilab-sl-04"], claim: "In rats, a cartilage tissue extract and the AED peptide limited bone-density loss after ovary removal" },
-  { sourceId: "pmid:35408963", productIds: ["chonluten"], claim: "In a human immune cell line, the EDG peptide reduced the release of inflammatory signalling molecules" },
-  { sourceId: "pmid:22808515", productIds: ["revilab-ml-05", "revilab-sl-06"], claim: "In ageing human bronchial cell cultures, the AEDL peptide raised differentiation markers" },
-  { sourceId: "pmid:22808515", productIds: ["revilab-ml-06", "revilab-sl-05"], claim: "In ageing human pancreatic cell cultures, the KEDW peptide raised differentiation markers" },
-  { sourceId: "pmid:39518916", productIds: ["revilab-ml-03", "revilab-sl-02"], claim: "In neurons made from older donors' cells, the EDR peptide increased dendritic branching and reduced oxidative DNA damage" },
-  { sourceId: "pmid:25408528", productIds: ["revilab-ml-07", "revilab-sl-08"], claim: "In ageing vascular cell cultures, the KED peptide increased cell-renewal markers and lowered an adhesion molecule" },
-  { sourceId: "pmid:29624410", productIds: ["panaxod"], claim: "A systematic review of 10 studies found modest evidence that ginseng reduces fatigue" },
-  { sourceId: "pmid:33742704", productIds: ["prime-peptide-collagen"], claim: "A meta-analysis of 19 trials found that hydrolysed collagen improved skin hydration and elasticity compared with placebo" },
-  { sourceId: "pmid:39518916", sequences: ["KED"], claim: "In neurons made from older donors' cells, the KED peptide increased dendritic branching" },
-  { sourceId: "pmid:39518916", sequences: ["AEDG"], claim: "In neurons made from older donors' cells, the AEDG peptide increased dendritic branching" },
-  { sourceId: "pmid:32399807", sequences: ["AED"], claim: "In laboratory research, the AED peptide changed the expression of ageing-related genes in human bone-marrow stem cells" },
-  { sourceId: "pmid:32399807", sequences: ["KE"], claim: "In laboratory research, the KE peptide changed the expression of ageing-related genes in human bone-marrow stem cells" },
-  { sourceId: "pmid:32399807", sequences: ["KED"], claim: "In laboratory research, the KED peptide changed the expression of ageing-related genes in human bone-marrow stem cells" },
-  { sourceId: "pmid:28976144", sequences: ["EDP"], claim: "In research on the ageing spleen, the EDP peptide activated B cells of the immune system" },
-  { sourceId: "pmid:22808515", sequences: ["AEDL"], claim: "In ageing human bronchial cell cultures, the AEDL peptide raised differentiation markers" },
-  { sourceId: "pmid:27909961", sequences: ["EDL"], claim: "Molecular docking models suggest the EDL peptide could bind a specific DNA sequence" },
-  { sourceId: "pmid:20210190", productIds: ["revilab-ml-04", "revilab-sl-01"], claim: "In rat heart-muscle tissue cultures, the synthetic tetrapeptide Cardiogen stimulated cell proliferation" },
-  { sourceId: "pmid:15085253", productIds: ["revilab-sl-09"], claim: "In white blood cells from older adults, the Prostamax peptide loosened densely packed chromatin and activated ribosomal genes" },
-  { sourceId: "pmid:39153379", productIds: ["revilab-anti-age"], claim: "A research review describes carnosine as a dipeptide with antioxidant and anti-glycation properties studied for muscle function and ageing" },
-  { sourceId: "pmid:40527450", productIds: ["revilab-pro-elements"], claim: "A research review describes glycine's role in the body's synthesis of glutathione, collagen and nucleotides" },
-  { sourceId: "pmid:27259496", productIds: ["revilab-anti-age-serum-5"], claim: "In human skin fibroblasts aged in culture, the AEDG peptide reduced MMP-9, an enzyme that breaks down the skin's supporting matrix" },
-  { sourceId: "pmid:24640697", productIds: ["chitomur"], claim: "In a randomized placebo-controlled study of older men, the bladder peptide bioregulator Chitomur improved urination measures and quality of life" },
-  { sourceId: "pmid:28976156", productIds: ["chitomur"], claim: "In a randomized blind study of older women, Chitomur reduced urinary urgency and improved quality of life" },
-  { sourceId: "pmid:2629662", productIds: ["bonomarlot"], claim: "In an animal model of suppressed blood formation, the related bone marrow peptide preparation haemalin stimulated granulocyte production" },
-  { sourceId: "pmid:28243903", productIds: ["gotratix"], claim: "In animal tissue cultures, a related muscle polypeptide complex stimulated muscle cell renewal" },
-  { sourceId: "pmid:28243903", productIds: ["testoluten"], claim: "In animal tissue cultures, a related testicular polypeptide complex stimulated cell renewal in testicular tissue" },
-  { sourceId: "pmid:28243903", productIds: ["zhenoluten"], claim: "In animal tissue cultures, a related ovarian polypeptide complex stimulated cell renewal in ovarian tissue" },
-  { sourceId: "pmid:28243903", productIds: ["taxorest"], claim: "In animal tissue cultures, a related bronchial polypeptide complex stimulated bronchial cell renewal" },
-  { sourceId: "pmid:1421259", productIds: ["taxorest"], claim: "Oligopeptides isolated from airway tissue sped up relaxation of constricted rat airway strips" },
-  { sourceId: "pmid:25015171", productIds: ["taxorest"], claim: "In human bronchial cell cultures, the synthetic ADEL peptide regulated proteins linked to cell renewal" },
-  { sourceId: "pmid:26390619", productIds: ["cerluten"], claim: "In rat brain cortex cultures, the related brain polypeptide preparation Cortexin stimulated tissue growth" },
-  { sourceId: "pmid:25257443", productIds: ["cerluten"], claim: "In rat brain cortex cultures, Cortexin stimulated expression of serotonin and the cell-renewal marker Ki-67" },
-  { sourceId: "pmid:26390619", productIds: ["libidon"], claim: "In rat prostate tissue cultures, the related prostate polypeptide preparation Prostatilen stimulated tissue growth" },
-  { sourceId: "pmid:26390619", productIds: ["svetinorm"], claim: "In rat liver tissue cultures, the related liver polypeptide preparation Ventvil stimulated tissue growth" },
-  { sourceId: "pmid:32362099", productIds: ["svetinorm"], claim: "A review describes how the liver polypeptide complex Ventvil supported liver function and antioxidant status in animal and laboratory models" },
-  { sourceId: "pmid:25946838", productIds: ["ovagen"], claim: "In ageing kidney cell cultures, the EDL peptide increased cell proliferation and lowered markers of cellular ageing" },
-  { sourceId: "pmid:27909961", productIds: ["ovagen"], claim: "Molecular docking models suggest the EDL peptide could bind a specific DNA sequence" },
-  { sourceId: "pmid:23486591", productIds: ["suprefort"], claim: "In pancreatic cell cultures, the synthetic Pancragen peptide stimulated differentiation factors of pancreatic cells" },
-  { sourceId: "pmid:16206518", productIds: ["stamakort"], claim: "In rats under acute stress, injected gastric cytomedines sped up repair of the stomach lining" },
-  { sourceId: "pmid:32106548", productIds: ["retisil"], claim: "In a 12-week randomized trial, a standardized bilberry extract improved a measure of the eye's focusing muscle after screen work" },
-  { sourceId: "pmid:40976557", productIds: ["retisil"], claim: "A research review describes zinc's high concentration in the retina and its role in retinal structure and function" },
-  { sourceId: "pmid:34386514", productIds: ["digemax"], claim: "A research review describes how low amounts of lactulose act as a prebiotic that encourages beneficial gut bacteria" },
+  { level: "sequence", sourceId: "pmid:39518916", productIds: ["pinealon"], claim: "Researchers have studied Pinealon's potential role in protecting brain cells from age-related changes" },
+  { level: "sequence", sourceId: "pmid:21978084", productIds: ["pinealon"], claim: "In cell cultures, Pinealon limited oxidative stress and cell death" },
+  { level: "related", sourceId: "pmid:17969590", productIds: ["endoluten"], claim: "In a study of old monkeys and older adults, the related pineal preparations Epithalamin and Epitalon restored night-time melatonin release" },
+  { level: "related", sourceId: "pmid:29124531", productIds: ["endoluten"], claim: "Mass spectrometry has detected the AEDG sequence inside a pineal polypeptide complex studied in the laboratory" },
+  { level: "related", sourceId: "pmid:33237528", productIds: ["vladonix"], claim: "In laboratory research, the related thymus preparation Thymalin moved human blood stem cells toward mature T-cell markers" },
+  { level: "sequence", sourceId: "pmid:28976144", productIds: ["crystagen"], claim: "In research on the ageing spleen, the EDP peptide activated B cells of the immune system" },
+  { level: "related", sourceId: "pmid:35408963", productIds: ["vladonix"], claim: "In a human immune cell line, the related thymus preparation Thymalin reduced inflammatory signalling molecules" },
+  { level: "sequence", sourceId: "pmid:32399807", productIds: ["cartalax"], claim: "In laboratory research, AED changed the expression of ageing-related genes in human bone-marrow stem cells" },
+  { level: "sequence", sourceId: "pmid:18306703", productIds: ["cartalax"], claim: "In rats, the AED peptide limited bone-density loss after ovary removal" },
+  { level: "sequence", sourceId: "pmid:25408528", productIds: ["vesugen"], claim: "In ageing vascular cell cultures, the KED peptide increased cell-renewal markers and lowered an adhesion molecule" },
+  { level: "sequence", sourceId: "pmid:32399807", productIds: ["vesugen"], claim: "In laboratory research, KED changed the expression of ageing-related genes in human bone-marrow stem cells" },
+  { level: "related", sourceId: "pmid:30859383", productIds: ["visoluten"], claim: "A research overview describes how retinal peptides are proposed to act on gene expression in the retina" },
+  { level: "related", sourceId: "pmid:27383168", productIds: ["ventfort"], claim: "In old rats, the related vascular peptide preparation Slavinorm increased microvessel density in the brain cortex" },
+  { level: "related", sourceId: "pmid:24958378", productIds: ["pielotax"], claim: "In ageing kidney-cell cultures, a kidney polypeptide complex activated cell-renewal markers" },
+  { level: "related", sourceId: "pmid:16075681", productIds: ["thyreogen"], claim: "A controlled study examined the related thyroid peptide preparation Thyramin in older residents with reduced thyroid function" },
+  { level: "sequence", sourceId: "pmid:35408963", productIds: ["chonluten"], claim: "In a human immune cell line, the EDG peptide reduced the release of inflammatory signalling molecules" },
+  { level: "sequence", sourceId: "pmid:22808515", productIds: ["revilab-ml-05", "revilab-sl-06"], claim: "In ageing human bronchial cell cultures, the AEDL peptide raised differentiation markers" },
+  { level: "sequence", sourceId: "pmid:22808515", productIds: ["revilab-ml-06", "revilab-sl-05"], claim: "In ageing human pancreatic cell cultures, the KEDW peptide raised differentiation markers" },
+  { level: "sequence", sourceId: "pmid:39518916", productIds: ["revilab-ml-03", "revilab-sl-02"], claim: "In neurons made from older donors' cells, the EDR peptide increased dendritic branching and reduced oxidative DNA damage" },
+  { level: "sequence", sourceId: "pmid:25408528", productIds: ["revilab-ml-07", "revilab-sl-08"], claim: "In ageing vascular cell cultures, the KED peptide increased cell-renewal markers and lowered an adhesion molecule" },
+  { level: "sequence", sourceId: "pmid:39518916", sequences: ["KED"], claim: "In neurons made from older donors' cells, the KED peptide increased dendritic branching" },
+  { level: "sequence", sourceId: "pmid:39518916", sequences: ["AEDG"], claim: "In neurons made from older donors' cells, the AEDG peptide increased dendritic branching" },
+  { level: "sequence", sourceId: "pmid:32399807", sequences: ["AED"], claim: "In laboratory research, the AED peptide changed the expression of ageing-related genes in human bone-marrow stem cells" },
+  { level: "sequence", sourceId: "pmid:32399807", sequences: ["KE"], claim: "In laboratory research, the KE peptide changed the expression of ageing-related genes in human bone-marrow stem cells" },
+  { level: "sequence", sourceId: "pmid:32399807", sequences: ["KED"], claim: "In laboratory research, the KED peptide changed the expression of ageing-related genes in human bone-marrow stem cells" },
+  { level: "sequence", sourceId: "pmid:28976144", sequences: ["EDP"], claim: "In research on the ageing spleen, the EDP peptide activated B cells of the immune system" },
+  { level: "sequence", sourceId: "pmid:22808515", sequences: ["AEDL"], claim: "In ageing human bronchial cell cultures, the AEDL peptide raised differentiation markers" },
+  { level: "sequence", sourceId: "pmid:27909961", sequences: ["EDL"], claim: "Molecular docking models suggest the EDL peptide could bind a specific DNA sequence" },
+  { level: "sequence", sourceId: "pmid:20210190", productIds: ["revilab-ml-04", "revilab-sl-01"], claim: "In rat heart-muscle tissue cultures, the synthetic tetrapeptide Cardiogen stimulated cell proliferation" },
+  { level: "sequence", sourceId: "pmid:15085253", productIds: ["revilab-sl-09"], claim: "In white blood cells from older adults, the Prostamax peptide loosened densely packed chromatin and activated ribosomal genes" },
+  { level: "ingredient", sourceId: "pmid:39153379", productIds: ["revilab-anti-age"], claim: "A research review describes carnosine as a dipeptide with antioxidant and anti-glycation properties studied for muscle function and ageing" },
+  { level: "ingredient", sourceId: "pmid:40527450", productIds: ["revilab-pro-elements"], claim: "A research review describes glycine's role in the body's synthesis of glutathione, collagen and nucleotides" },
+  { level: "sequence", sourceId: "pmid:27259496", productIds: ["revilab-anti-age-serum-5"], claim: "In human skin fibroblasts aged in culture, the AEDG peptide reduced MMP-9, an enzyme that breaks down the skin's supporting matrix" },
+  { level: "product", sourceId: "pmid:24640697", productIds: ["chitomur"], claim: "In a randomized placebo-controlled study of older men, the bladder peptide bioregulator Chitomur improved urination measures and quality of life" },
+  { level: "product", sourceId: "pmid:28976156", productIds: ["chitomur"], claim: "In a randomized blind study of older women, Chitomur reduced urinary urgency and improved quality of life" },
+  { level: "related", sourceId: "pmid:2629662", productIds: ["bonomarlot"], claim: "In an animal model of suppressed blood formation, the related bone marrow peptide preparation haemalin stimulated granulocyte production" },
+  { level: "related", sourceId: "pmid:28243903", productIds: ["gotratix"], claim: "In animal tissue cultures, a related muscle polypeptide complex stimulated muscle cell renewal" },
+  { level: "related", sourceId: "pmid:28243903", productIds: ["testoluten"], claim: "In animal tissue cultures, a related testicular polypeptide complex stimulated cell renewal in testicular tissue" },
+  { level: "related", sourceId: "pmid:28243903", productIds: ["zhenoluten"], claim: "In animal tissue cultures, a related ovarian polypeptide complex stimulated cell renewal in ovarian tissue" },
+  { level: "related", sourceId: "pmid:28243903", productIds: ["taxorest"], claim: "In animal tissue cultures, a related bronchial polypeptide complex stimulated bronchial cell renewal" },
+  { level: "related", sourceId: "pmid:1421259", productIds: ["taxorest"], claim: "Oligopeptides isolated from airway tissue sped up relaxation of constricted rat airway strips" },
+  { level: "related", sourceId: "pmid:25015171", productIds: ["taxorest"], claim: "In human bronchial cell cultures, the synthetic ADEL peptide regulated proteins linked to cell renewal" },
+  { level: "related", sourceId: "pmid:26390619", productIds: ["cerluten"], claim: "In rat brain cortex cultures, the related brain polypeptide preparation Cortexin stimulated tissue growth" },
+  { level: "related", sourceId: "pmid:25257443", productIds: ["cerluten"], claim: "In rat brain cortex cultures, Cortexin stimulated expression of serotonin and the cell-renewal marker Ki-67" },
+  { level: "related", sourceId: "pmid:26390619", productIds: ["libidon"], claim: "In rat prostate tissue cultures, the related prostate polypeptide preparation Prostatilen stimulated tissue growth" },
+  { level: "related", sourceId: "pmid:26390619", productIds: ["svetinorm"], claim: "In rat liver tissue cultures, the related liver polypeptide preparation Ventvil stimulated tissue growth" },
+  { level: "related", sourceId: "pmid:32362099", productIds: ["svetinorm"], claim: "A review describes how the liver polypeptide complex Ventvil supported liver function and antioxidant status in animal and laboratory models" },
+  { level: "sequence", sourceId: "pmid:25946838", productIds: ["ovagen"], claim: "In ageing kidney cell cultures, the EDL peptide increased cell proliferation and lowered markers of cellular ageing" },
+  { level: "sequence", sourceId: "pmid:27909961", productIds: ["ovagen"], claim: "Molecular docking models suggest the EDL peptide could bind a specific DNA sequence" },
+  { level: "related", sourceId: "pmid:23486591", productIds: ["suprefort"], claim: "In pancreatic cell cultures, the synthetic Pancragen peptide stimulated differentiation factors of pancreatic cells" },
+  { level: "related", sourceId: "pmid:16206518", productIds: ["stamakort"], claim: "In rats under acute stress, injected gastric cytomedines sped up repair of the stomach lining" },
+  { level: "ingredient", sourceId: "pmid:32106548", productIds: ["retisil"], claim: "In a 12-week randomized trial, a standardized bilberry extract improved a measure of the eye's focusing muscle after screen work" },
+  { level: "ingredient", sourceId: "pmid:40976557", productIds: ["retisil"], claim: "A research review describes zinc's high concentration in the retina and its role in retinal structure and function" },
+  { level: "ingredient", sourceId: "pmid:34386514", productIds: ["digemax"], claim: "A research review describes how low amounts of lactulose act as a prebiotic that encourages beneficial gut bacteria" },
 ];
 
 /** General mechanism statement, used only for peptide products with no product-specific finding. */
 const GENERAL_CLAIM: ProductClaim = {
+  level: "general",
   sourceId: "pmid:34834147",
   claim: "Khavinson's research suggests that short peptides may enter cell nuclei and influence gene expression",
 };
@@ -103,8 +105,20 @@ export function productClaimSources(id: string): string[] {
   return PRODUCT_CLAIMS.filter(c => c.productIds?.includes(id)).map(c => c.sourceId);
 }
 
-/** Cited findings for a product, as "statement [n]." strings indexed into `sources`. */
-export function productFindings(record: CompareProductRecord, sources: readonly PeppySourceCard[], max = 1): string[] {
+const DIRECT_LEVELS: readonly EvidenceLevel[] = ["product", "sequence", "ingredient"];
+
+/**
+ * Cited findings for a product, as "statement [n]." strings indexed into `sources`.
+ * "direct" keeps research on the named product, its exact peptide sequence or a listed ingredient.
+ * "related" keeps research on a related preparation or tissue-derived complex.
+ * "general" is the general peptide bioregulation statement, used only when nothing else applies.
+ */
+export function productFindings(
+  record: CompareProductRecord,
+  sources: readonly PeppySourceCard[],
+  max = 1,
+  scope: "direct" | "related" | "general" | "all" = "direct"
+): string[] {
   const sequences = new Set(record.ingredients.map(i => i.sequence).filter(Boolean));
   const out: string[] = [];
   const used = new Set<string>();
@@ -117,10 +131,25 @@ export function productFindings(record: CompareProductRecord, sources: readonly 
     used.add(c.sourceId);
     out.push(text);
   };
-  for (const c of PRODUCT_CLAIMS) if (c.productIds?.includes(record.id)) add(c);
-  for (const c of PRODUCT_CLAIMS) if (c.sequences?.some(s => sequences.has(s))) add(c);
-  if (!out.length && isKhavinsonPeptide(record)) add(GENERAL_CLAIM);
+  const wants = (level: EvidenceLevel) =>
+    scope === "all" || scope === level || (scope === "direct" && DIRECT_LEVELS.includes(level));
+  for (const level of ["product", "sequence", "ingredient", "related"] as const) {
+    if (!wants(level)) continue;
+    for (const c of PRODUCT_CLAIMS) if (c.level === level && c.productIds?.includes(record.id)) add(c);
+    for (const c of PRODUCT_CLAIMS) if (c.level === level && !c.productIds?.includes(record.id) && c.sequences?.some(s => sequences.has(s))) add(c);
+  }
+  if (!out.length && (scope === "general" || scope === "all") && isKhavinsonPeptide(record)) add(GENERAL_CLAIM);
   return out;
+}
+
+/** Which evidence levels a product has among the curated statements. */
+export function productEvidenceLevels(record: CompareProductRecord): Set<EvidenceLevel> {
+  const sequences = new Set(record.ingredients.map(i => i.sequence).filter(Boolean));
+  const levels = new Set<EvidenceLevel>();
+  for (const c of PRODUCT_CLAIMS)
+    if (c.productIds?.includes(record.id) || c.sequences?.some(s => sequences.has(s))) levels.add(c.level);
+  if (!levels.size && isKhavinsonPeptide(record)) levels.add("general");
+  return levels;
 }
 
 /** The tissue a Khavinson bioregulator is associated with. */
@@ -275,19 +304,19 @@ export function productIdentity(p: PeppyProduct, lineage?: string): string {
 
 const LIMITATIONS: Record<string, string> = {
   chitomur: "This evidence comes from two Russian studies by the developers' institute that have not been independently replicated.",
-  bonomarlot: "This was early animal research on a related preparation, and Bonomarlot has no published human trials.",
-  gotratix: "This is laboratory research, and there are no published trials of Gotratix itself.",
-  testoluten: "This is laboratory research on a related preparation, and Testoluten itself has no published human trials.",
-  zhenoluten: "This is laboratory research on a related preparation, and Zhenoluten itself has no published human trials.",
-  taxorest: "This is laboratory research on related preparations, and Taxorest itself has no published human trials.",
-  cerluten: "This research used Cortexin, a related preparation, and Cerluten itself has no published human trials.",
-  libidon: "This research used Prostatilen, a related preparation, and Libidon itself has no published human trials.",
-  svetinorm: "This research used Ventvil, a related preparation, and Svetinorm itself has no published human trials.",
+  bonomarlot: "Research on related bone marrow preparations is summarized under Explore the science; it is not research on Bonomarlot itself.",
+  gotratix: "Research on related muscle polypeptide complexes is summarized under Explore the science; it is not research on Gotratix itself.",
+  testoluten: "Research on related testicular preparations is summarized under Explore the science; it is not research on Testoluten itself.",
+  zhenoluten: "Research on related ovarian polypeptide complexes is summarized under Explore the science; it is not research on Zhenoluten itself.",
+  taxorest: "Research on related bronchial preparations is summarized under Explore the science; it is not research on Taxorest itself.",
+  cerluten: "Research on Cortexin, a related brain preparation, is summarized under Explore the science; it is not research on Cerluten itself.",
+  libidon: "Research on Prostatilen, a related prostate preparation, is summarized under Explore the science; it is not research on Libidon itself.",
+  svetinorm: "Research on Ventvil, a related liver preparation, is summarized under Explore the science; it is not research on Svetinorm itself.",
   ovagen: "Most published EDL research concerns kidney cells, and Ovagen itself has no published human trials.",
-  suprefort: "Pancragen is a different, synthetic peptide, and Suprefort itself has no published human trials.",
-  stamakort: "This was an injected preparation studied in rats, and Stamakort itself has no published human trials.",
-  bonothyrk: "This is a general proposed mechanism; no published research has examined a parathyroid peptide complex or Bonothyrk itself.",
-  glandokort: "This is a general proposed mechanism; no published research has examined an adrenal peptide complex on its own or Glandokort itself.",
+  suprefort: "Research on Pancragen, a different synthetic peptide, is summarized under Explore the science; it is not research on Suprefort itself.",
+  stamakort: "Research on injected gastric preparations in rats is summarized under Explore the science; it is not research on Stamakort itself.",
+  bonothyrk: "Research specifically on Bonothyrk or a parathyroid peptide complex was not identified in the literature reviewed; the general proposed mechanism for short peptides is described under Explore the science.",
+  glandokort: "Research specifically on Glandokort or an adrenal peptide complex on its own was not identified in the literature reviewed; the general proposed mechanism for short peptides is described under Explore the science.",
   retisil: "That research is on individual ingredients, and the finished Retisil formula has not been tested in published trials.",
   digemax: "That research is on lactulose alone, and the finished Digemax formula has not been tested in published trials.",
 };
@@ -295,17 +324,18 @@ const LIMITATIONS: Record<string, string> = {
 /** One short closing line on what is not established. */
 export function productLimitation(p: PeppyProduct, note?: string): string {
   if (p.id === "pinealon") return "Most of this evidence comes from laboratory research.";
-  if (p.id === "thyreogen") return "Thyreogen itself hasn't been tested in published trials, and it is not a substitute for thyroid medicine.";
-  if (p.id === "endoluten") return "Most of this research used injectable preparations, and Endoluten itself has no published human trials.";
-  if (p.id === "vladonix") return "This research used injectable Thymalin and laboratory models rather than Vladonix itself.";
-  if (p.id === "visoluten") return "Related human studies used injectable retinal preparations rather than Visoluten itself.";
+  if (p.id === "thyreogen") return "Research on Thyramin, a related thyroid preparation, is summarized under Explore the science; it is not research on Thyreogen itself, and Thyreogen is not a substitute for thyroid medicine.";
+  if (p.id === "endoluten") return "Research on related pineal preparations, mostly injectable, is summarized under Explore the science; it is not research on Endoluten itself.";
+  if (p.id === "vladonix") return "Research on Thymalin, a related injectable thymus preparation, is summarized under Explore the science; it is not research on Vladonix itself.";
+  if (p.id === "visoluten") return "Research on retinal peptides and related injectable retinal preparations is summarized under Explore the science; it is not research on Visoluten itself.";
+  if (p.id === "pielotax") return "Research on a related kidney polypeptide complex is summarized under Explore the science; it is not research on Pielotax itself.";
   if (LIMITATIONS[p.id]) return LIMITATIONS[p.id];
   if (p.id === "prime-peptide-collagen") return "That research is on collagen in general rather than this finished formula.";
   if (p.id === "revilab-anti-age-serum-5") return "The finished serum has not been tested in published clinical trials.";
   if (p.id === "revilab-pro-elements") return "The finished formula itself has not been tested in published trials.";
   if (!note) {
     return isKhavinsonPeptide(productRecord(p))
-      ? "This is a proposed mechanism, and this exact product has not been tested in published research."
+      ? "Research specifically on this product was not identified in the literature reviewed."
       : "The finished formula itself has not been tested in published research.";
   }
   const first = sentenceChunks(note.replace(/\s+/g, " ").trim())[0] ?? note;
@@ -318,6 +348,13 @@ export function productLimitation(p: PeppyProduct, note?: string): string {
   return "Its effects in people have not been established.";
 }
 
+/**
+ * Ovagen: patents RU2297239C1 and EA010156B1 report EDL (Glu-Asp-Leu) and liver tissue.
+ * These are patent documents, not peer-reviewed publications, and neither names Ovagen or an oral product.
+ */
+const OVAGEN_PATENTS =
+  "Russian patent RU2297239C1 and Eurasian patent EA010156B1, filed by the peptide's developers, report findings on the EDL peptide (Glu-Asp-Leu) and liver tissue: in rat liver tissue cultures, EDL increased explant growth; in rats, EDL given by injection increased liver-cell division after partial liver removal and limited liver changes in a chemically induced cirrhosis model; and a course given by injection was reported in patients with chronic hepatitis. These are patent-reported findings, not peer-reviewed evidence. The patents describe an injectable preparation and do not name Ovagen or an oral product.";
+
 /** Deeper material for the collapsed "Explore the science" section. */
 export function productScience(
   p: PeppyProduct,
@@ -327,8 +364,30 @@ export function productScience(
   shown: string
 ): AnswerSection[] {
   const out: AnswerSection[] = [];
-  const more = productFindings(record, sources, 3).filter(f => !shown.includes(f));
-  if (more.length) out.push({ heading: "Further research", body: more.join(" ") });
+  const direct = productFindings(record, sources, 3, "direct").filter(f => !shown.includes(f));
+  if (direct.length)
+    out.push({
+      heading: direct.every(f => /Chitomur/.test(f))
+        ? "Research on the named product"
+        : direct.every(f => DIRECT_LEVELS.includes("sequence") && /peptide|EDL|EDR|KED|AED|Pinealon|Cardiogen|Prostamax/.test(f) && !/collagen|ginseng|glycine|carnosine|bilberry|zinc|lactulose|coenzyme/i.test(f))
+          ? "Research on its exact peptide sequence"
+          : "Further research",
+      body: direct.join(" "),
+    });
+  const related = productFindings(record, sources, 4, "related").filter(f => !shown.includes(f));
+  if (related.length)
+    out.push({ heading: "Research on a related preparation or tissue-derived complex", body: related.join(" ") });
+  const levels = productEvidenceLevels(record);
+  const hasSpecific = [...levels].some(l => l !== "general");
+  if (!hasSpecific && isKhavinsonPeptide(record)) {
+    const general = productFindings(record, sources, 1, "general").filter(f => !shown.includes(f));
+    if (general.length)
+      out.push({
+        heading: "General peptide bioregulation research",
+        body: `${general.join(" ")} This is a general proposed mechanism for short peptides, not a finding demonstrated for ${p.name}.`,
+      });
+  }
+  if (p.id === "ovagen") out.push({ heading: "Patent-reported findings", body: OVAGEN_PATENTS });
   const tissue = KHAVINSON_TISSUE[p.id];
   const seq = record.ingredients.find(i => i.sequence)?.sequence;
   if (p.id === "pinealon" || (tissue && /cytogen/i.test(record.shortFamily))) {

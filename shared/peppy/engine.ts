@@ -1431,17 +1431,19 @@ function composeProductAnswer(
     summary = ingredientsAsked;
     science = productScience(product, record, research, ev, summary).filter(s => s.heading !== "Composition");
   } else if (analysis.intent === "evidence") {
-    const findings = productFindings(record, research, 2);
+    const findings = productFindings(record, research, 2, "direct");
     const lead = product.id === "chitomur" ? "Chitomur has been examined in two Russian studies from the developers' institute, which have not been independently replicated." : limitation.includes(product.name) ? limitation : `${product.name} has no published trials as a finished product.`;
     // Name the outcome the customer asked about, not the product's usual topic.
     const askedOutcome = topicScores(analysis.message.split(product.name).join(" ")).find(t => t.products.length > 0 && !/^(?:course-protocols|khavinson-evidence|bioregulators|epitalon|revilab-)/.test(t.id));
     const outcome = askedOutcome ?? topic;
     summary = findings.length
       ? [lead, findings.join(" ")].join("\n\n")
-      : `There's no published research on ${product.name} itself, so nobody can say how well it works${outcome ? ` for ${toInlinePhrase(outcome.label)}` : ""}.`;
+      : limitation.includes(product.name) || /Explore the science|literature reviewed/.test(limitation)
+        ? limitation
+        : `Published research specifically on ${product.name} itself was not identified in the literature reviewed, so how well it works${outcome ? ` for ${toInlinePhrase(outcome.label)}` : ""} has not been established.`;
     science = productScience(product, record, research, ev, summary);
   } else {
-    const findings = productFindings(record, research, 1);
+    const findings = productFindings(record, research, 1, "direct");
     const identity = productIdentity(product, ev?.lineage);
     const level = readerLevel(analysis.message, analysis.history);
     const seq = record.ingredients.find(i => i.sequence)?.sequence;

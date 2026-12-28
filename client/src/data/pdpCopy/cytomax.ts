@@ -82,7 +82,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
       line: LINE,
     },
     research:
-      "Khavinson peptide research has explored whether short peptides from a given tissue interact with the cells of that same tissue. For Bonothyrk, the topics of interest have been parathyroid tissue peptides and gland cell activity in laboratory models, calcium and mineral balance, and bone health with age. Laboratory findings and research on related peptides do not necessarily establish clinical benefits for the finished product. Evidence establishing Bonothyrk's effectiveness and long-term safety in humans remains limited.",
+      "Bonothyrk is a natural parathyroid peptide complex. The manufacturer associates it with parathyroid function and calcium balance, which is its intended biological focus. Research specifically on Bonothyrk, or on a parathyroid peptide complex, was not identified in the literature reviewed. General research on peptide bioregulation proposes that short peptides may influence gene expression, but that is a general proposal, not a finding demonstrated for Bonothyrk. Evidence establishing Bonothyrk's effectiveness and long-term safety in humans remains limited.",
     importantInformation: `Bonothyrk is not presented as a treatment for osteoporosis, parathyroid disorders, calcium imbalances or other medical conditions. ${REVIEW}`,
     dosageCourse: true,
     flags: [
@@ -164,7 +164,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
     compareIntro:
       "Revilab SL 08 and Revilab SL 09 are related combination formulations containing bladder-associated peptide ingredients. Unlike Chitomur, these products combine multiple ingredients within a single formulation. Compare their verified ingredients, quantities, and manufacturer directions to understand the differences. A shared tissue association does not establish identical composition or effects.",
     research:
-      "Studies in the Khavinson program have examined bladder tissue peptides and bladder cell activity in laboratory models, as well as how the bladder wall and lining change with age. These are mainly laboratory investigations, and they do not necessarily establish clinical benefits for the finished product. Evidence establishing Chitomur's effectiveness and long-term safety in humans remains limited.",
+      "Two randomized Russian studies from the developers' institute examined Chitomur itself, the named product. In older men with benign prostatic enlargement, a placebo-controlled study reported improved urination measures and quality of life. In older women with an overactive bladder, a blind study reported reduced urinary urgency and improved quality of life. The abstracts do not give sample sizes, and the studies have not been independently replicated. These findings do not establish that Chitomur changes a urinary condition. Evidence establishing Chitomur's effectiveness and long-term safety in humans remains limited.",
     importantInformation: `Chitomur is not presented as a treatment for overactive bladder, incontinence, urinary tract infections, prostate conditions or other urological conditions. ${REVIEW}`,
     dosageCourse: true,
     flags: [
@@ -218,7 +218,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
       line: LINE,
     },
     research:
-      "Khavinson researchers have studied adrenal tissue peptides and adrenal cell activity in laboratory models, along with the hormones of the stress response and how hormone-producing tissue changes with age. These laboratory findings do not necessarily establish clinical benefits for the finished product. Evidence establishing Glandokort's effectiveness and long-term safety in humans remains limited.",
+      "Glandokort is a natural adrenal peptide complex. The manufacturer associates it with the adrenal glands and the body's stress response, which is its intended biological focus. Research specifically on Glandokort, or on an adrenal peptide complex studied on its own, was not identified in the literature reviewed. General research on peptide bioregulation proposes that short peptides may influence gene expression, but that is a general proposal, not a finding demonstrated for Glandokort. Evidence establishing Glandokort's effectiveness and long-term safety in humans remains limited.",
     importantInformation: `Glandokort is not presented as a treatment for adrenal insufficiency, chronic fatigue, anxiety or other endocrine or medical conditions, and it is not a substitute for prescribed hormone therapy. ${REVIEW}`,
     dosageCourse: true,
     flags: [
@@ -245,7 +245,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
     compareIntro:
       "Revilab SL 04 is a related combination formulation containing muscle-associated peptide ingredients. Unlike Gotratix, this product combines multiple ingredients within a single formulation. Compare their verified ingredients, quantities, and manufacturer directions to understand the differences. A shared tissue association does not establish identical composition or effects.",
     research:
-      "The Khavinson program has examined muscle tissue peptides and muscle cell activity in laboratory models, along with recovery after physical effort and muscle function with age. These findings do not necessarily establish clinical benefits for the finished product. Evidence establishing Gotratix's effectiveness and long-term safety in humans remains limited.",
+      "Gotratix is a natural muscle peptide complex. The manufacturer associates it with muscle function, which is its intended biological focus. Laboratory research has examined a related muscle polypeptide complex, which stimulated muscle cell renewal in animal tissue cultures. That is research on a related tissue-derived complex, not on Gotratix itself, and it does not establish benefits for the finished product. Evidence establishing Gotratix's effectiveness and long-term safety in humans remains limited.",
     importantInformation: `Gotratix is not presented as a treatment for muscle-wasting conditions, injuries or other medical conditions. ${REVIEW}`,
     dosageCourse: true,
     flags: [
@@ -343,7 +343,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
       line: LINE,
     },
     research:
-      "Khavinson research has examined stomach-lining peptides and gastric cell activity in laboratory models, including renewal of the stomach's protective lining and digestive function with age. These findings do not necessarily establish clinical benefits for the finished product. Evidence establishing Stamakort's effectiveness and long-term safety in humans remains limited.",
+      "Stamakort is a natural stomach peptide complex. The manufacturer associates it with stomach function, which is its intended biological focus. Research on related gastric preparations includes a study in which gastric cytomedines given to rats under acute stress sped up recovery of the stomach lining; that work came from other research groups, not from studies of Stamakort. It is research on a related preparation, not on the finished product. Evidence establishing Stamakort's effectiveness and long-term safety in humans remains limited.",
     importantInformation: `Stamakort is not presented as a treatment for gastritis, ulcers, reflux or other digestive conditions. ${REVIEW}`,
     dosageCourse: true,
     flags: [
@@ -439,7 +439,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
       line: LINE,
     },
     research:
-      "Khavinson researchers have studied testicular tissue peptides and cell activity in laboratory models, along with male reproductive and hormonal function with age. These findings do not necessarily establish clinical benefits for the finished product. Evidence establishing Testoluten's effectiveness and long-term safety in humans remains limited.",
+      "Testoluten is a natural testicular peptide complex. The manufacturer associates it with male reproductive function, which is its intended biological focus. Laboratory research has examined a related testicular polypeptide complex, which stimulated cell renewal in animal tissue cultures. Human studies of testicular peptides used Testiwell, a different non-oral drug, not Testoluten. This related-preparation research does not establish benefits for the finished product. Evidence establishing Testoluten's effectiveness and long-term safety in humans remains limited.",
     importantInformation: `Testoluten is not presented as a treatment for low testosterone, infertility, erectile dysfunction or other medical conditions, and it is not a substitute for prescribed hormone therapy. ${REVIEW}`,
     dosageCourse: true,
     flags: [
@@ -554,7 +554,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
       line: LINE,
     },
     research:
-      "Khavinson researchers have studied ovarian tissue peptides and ovarian cell activity in laboratory models, along with female hormonal balance across life stages and how reproductive tissue changes with age. These findings do not necessarily establish clinical benefits for the finished product. Evidence establishing Zhenoluten's effectiveness and long-term safety in humans remains limited.",
+      "Zhenoluten is a natural ovarian peptide complex. The manufacturer associates it with ovarian function, which is its intended biological focus. Laboratory research has examined a related ovarian polypeptide complex, which stimulated cell renewal in ovarian tissue in animal tissue cultures. That is research on a related tissue-derived complex, not on Zhenoluten itself, and it does not establish benefits for the finished product. Evidence establishing Zhenoluten's effectiveness and long-term safety in humans remains limited.",
     importantInformation: `Zhenoluten is not presented as a treatment for menopausal symptoms, infertility, hormonal disorders or other medical conditions, and it is not a substitute for prescribed hormone therapy. ${REVIEW}`,
     dosageCourse: true,
     flags: [

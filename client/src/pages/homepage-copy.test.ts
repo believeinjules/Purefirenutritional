@@ -41,7 +41,7 @@ describe("homepage copy (approved items only)", () => {
   it("keeps the Evidence-Informed card exactly as it was", () => {
     expect(index).toContain('title: "Evidence-Informed",');
     expect(index).toContain(
-      'text: "Every product is grounded in peer-reviewed research and clinical evidence — not marketing claims.",'
+      'text: "Our product selection is informed by decades of peptide bioregulation research, published scientific literature, and manufacturer documentation.",'
     );
   });
 });

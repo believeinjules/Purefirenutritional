@@ -48,7 +48,7 @@ describe("About copy (Julia, item 8 lines 8–13 only)", () => {
 
     // Homepage copy must stay exactly
     expect(index).toContain(
-      "Every product is grounded in peer-reviewed research and clinical evidence — not marketing claims.",
+      "Our product selection is informed by decades of peptide bioregulation research, published scientific literature, and manufacturer documentation.",
     );
     expect(index).toContain(
       "Lot number, expiry, and certificate of analysis listed on every product where available.",

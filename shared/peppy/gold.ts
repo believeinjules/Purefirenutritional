@@ -201,7 +201,8 @@ export const GOLD: GoldAnswer[] = [
   {
     id: "endoluten-what", level: "show", intent: "product-info",
     patterns: [/\b(what(?:'s| is)|tell me about|explain)\b.{0,10}\bendoluten\b/i],
-    summary: "Endoluten is a natural peptide complex from the pineal gland, the gland that releases melatonin at night to help set the body clock. In a small study of old monkeys and older adults, the related pineal preparations Epithalamin and Epitalon restored night-time melatonin release [1]. Endoluten itself has no published human trials.",
+    summary: "Endoluten is a natural peptide complex from the pineal gland, the gland that releases melatonin at night to help set the body clock. Research on related pineal preparations, mostly non-oral, is summarized under Explore the science; it is not research on Endoluten itself.",
+    learnMore: [{ heading: "Research on a related preparation or tissue-derived complex", body: "In a small study of old monkeys and older adults, the related pineal preparations Epithalamin and Epitalon restored night-time melatonin release [1]. Endoluten itself has no published human trials." }],
     products: [{ id: "endoluten", relevance: "Pineal gland peptide complex for the body's daily rhythm." }],
     sourceIds: ["topic:sleep"],
     followUp: "Would directions or the research help most?",

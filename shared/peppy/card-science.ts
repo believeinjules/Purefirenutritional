@@ -29,6 +29,11 @@ interface CardFinding {
   subject: RegExp;
   /** Shown only when no more direct finding applies. */
   secondary?: boolean;
+  /**
+   * Research on a related preparation or tissue-derived complex. It stays available under
+   * "Explore the science" and is not shown inside the expanded product card.
+   */
+  related?: boolean;
 }
 
 const SKIN = /\b(?:skin|skincare|hydrat\w*|elastic\w*|firm\w*|wrinkl\w*|fine lines|complexion|beauty)\b/i;
@@ -73,7 +78,7 @@ export const CARD_FINDINGS: readonly CardFinding[] = [
   { sourceId: "pmid:39518916", sequence: "AEDG", except: UNCONFIRMED_AEDG, studied: "the AEDG peptide", subject: BRAIN,
     claim: "In neurons made from older donors' cells, the AEDG peptide increased dendritic branching" },
   // Sleep and pineal
-  { sourceId: "pmid:17969590", productIds: ["endoluten"], studied: "the related pineal preparations Epithalamin and Epitalon", subject: /\b(?:sleep\w*|melatonin|circadian|rhythm|pineal|ag(?:e)?ing|longevity)\b/i,
+  { related: true, sourceId: "pmid:17969590", productIds: ["endoluten"], studied: "the related pineal preparations Epithalamin and Epitalon", subject: /\b(?:sleep\w*|melatonin|circadian|rhythm|pineal|ag(?:e)?ing|longevity)\b/i,
     claim: "In a study of old monkeys and older adults, the related pineal preparations Epithalamin and Epitalon restored night-time melatonin release" },
   { sourceId: "pmid:17969590", sequence: "AEDG", except: UNCONFIRMED_AEDG, studied: "Epitalon, which shares the AEDG sequence", subject: SLEEP,
     claim: "In a study of old monkeys and older adults, Epitalon, a peptide with the AEDG sequence, restored night-time melatonin release" },
@@ -84,10 +89,10 @@ export const CARD_FINDINGS: readonly CardFinding[] = [
     claim: "In rat heart-muscle tissue cultures, the synthetic tetrapeptide Cardiogen stimulated cell proliferation" },
   { sourceId: "pmid:25408528", sequence: "KED", studied: "the KED peptide", subject: VESSELS,
     claim: "In ageing vascular cell cultures, the KED peptide increased cell-renewal markers and lowered an adhesion molecule" },
-  { sourceId: "pmid:27383168", productIds: ["ventfort"], studied: "the related vascular peptide preparation Slavinorm", subject: VESSELS,
+  { related: true, sourceId: "pmid:27383168", productIds: ["ventfort"], studied: "the related vascular peptide preparation Slavinorm", subject: VESSELS,
     claim: "In old rats, the related vascular peptide preparation Slavinorm increased microvessel density in the brain cortex" },
   // Immune
-  { sourceId: "pmid:33237528", productIds: ["vladonix"], studied: "the related thymus preparation Thymalin", subject: IMMUNE,
+  { related: true, sourceId: "pmid:33237528", productIds: ["vladonix"], studied: "the related thymus preparation Thymalin", subject: IMMUNE,
     claim: "In laboratory research, the related thymus preparation Thymalin moved human blood stem cells toward mature T-cell markers" },
   { sourceId: "pmid:28976144", sequence: "EDP", studied: "the EDP peptide", subject: IMMUNE,
     claim: "In research on the ageing spleen, the EDP peptide activated B cells of the immune system" },
@@ -99,10 +104,10 @@ export const CARD_FINDINGS: readonly CardFinding[] = [
   // Respiratory
   { sourceId: "pmid:22808515", sequence: "AEDL", studied: "the AEDL peptide", subject: RESPIRATORY,
     claim: "In ageing human bronchial cell cultures, the AEDL peptide raised differentiation markers" },
-  { sourceId: "pmid:26468022", sequence: "AEDL", studied: "the related bronchial peptide Bronchogen", subject: RESPIRATORY,
+  { related: true, sourceId: "pmid:26468022", sequence: "AEDL", studied: "the related bronchial peptide Bronchogen", subject: RESPIRATORY,
     claim: "In a rat model of lung damage, the related bronchial peptide Bronchogen improved the structure of the bronchial lining" },
   // Kidney, pancreas, thyroid
-  { sourceId: "pmid:24958378", productIds: ["pielotax"], studied: "a calf kidney polypeptide complex", subject: KIDNEY,
+  { related: true, sourceId: "pmid:24958378", productIds: ["pielotax"], studied: "a calf kidney polypeptide complex", subject: KIDNEY,
     claim: "In ageing kidney-cell cultures, a calf kidney polypeptide complex activated cell-renewal markers" },
   { sourceId: "pmid:24958378", sequence: "AED", studied: "the AED peptide", subject: KIDNEY,
     claim: "In ageing kidney-cell cultures, the AED peptide activated cell-renewal markers" },
@@ -110,12 +115,12 @@ export const CARD_FINDINGS: readonly CardFinding[] = [
     claim: "In old rats, the EDL peptide changed markers of kidney function and raised antioxidant enzyme activity" },
   { sourceId: "pmid:22808515", sequence: "KEDW", studied: "the KEDW peptide", subject: /\b(?:pancrea\w*|digest\w*|metaboli\w*)\b/i,
     claim: "In ageing human pancreatic cell cultures, the KEDW peptide raised differentiation markers" },
-  { sourceId: "pmid:16075681", productIds: ["thyreogen"], studied: "the related thyroid peptide preparation Thyramin", subject: /\b(?:thyroid|hypothyroid\w*)\b/i,
+  { related: true, sourceId: "pmid:16075681", productIds: ["thyreogen"], studied: "the related thyroid peptide preparation Thyramin", subject: /\b(?:thyroid|hypothyroid\w*)\b/i,
     claim: "A controlled study examined the related thyroid peptide preparation Thyramin in older residents with reduced thyroid function" },
   // Bone, joints, muscle
   { sourceId: "pmid:18306703", sequence: "AED", studied: "the AED peptide", subject: BONES,
     claim: "In rats, the AED peptide limited bone-density loss after ovary removal" },
-  { sourceId: "pmid:18306703", productIds: ["sigumir"], studied: "a cartilage tissue extract", subject: BONES,
+  { related: true, sourceId: "pmid:18306703", productIds: ["sigumir"], studied: "a cartilage tissue extract", subject: BONES,
     claim: "In rats, a cartilage tissue extract limited bone-density loss after ovary removal" },
   { sourceId: "pmid:39153379", ingredient: /carnosine|\bAA-17\b/i, studied: "carnosine", subject: /\b(?:muscles?|recovery|exercise|ag(?:e)?ing|longevity|antioxidant\w*)\b/i,
     claim: "A research review describes carnosine as a dipeptide with antioxidant and anti-glycation properties studied for muscle function and ageing" },
@@ -130,25 +135,25 @@ export const CARD_FINDINGS: readonly CardFinding[] = [
     claim: "In white blood cells from older adults, the Prostamax peptide loosened densely packed chromatin and activated ribosomal genes" },
   { sourceId: "pmid:27909961", sequence: "EDL", studied: "the EDL peptide", subject: GENES,
     claim: "Molecular docking models suggest the EDL peptide could bind a specific DNA sequence" },
-  { sourceId: "pmid:2629662", productIds: ["bonomarlot"], studied: "the related bone marrow peptide preparation haemalin", subject: /\b(?:bone marrow|blood|hematopoie\w*|haematopoie\w*)\b/i,
+  { related: true, sourceId: "pmid:2629662", productIds: ["bonomarlot"], studied: "the related bone marrow peptide preparation haemalin", subject: /\b(?:bone marrow|blood|hematopoie\w*|haematopoie\w*)\b/i,
     claim: "In an animal model of suppressed blood formation, the related bone marrow peptide preparation haemalin stimulated granulocyte production" },
-  { sourceId: "pmid:28243903", productIds: ["gotratix"], studied: "a related muscle polypeptide complex", subject: /\b(?:muscles?|recovery|exercise)\b/i,
+  { related: true, sourceId: "pmid:28243903", productIds: ["gotratix"], studied: "a related muscle polypeptide complex", subject: /\b(?:muscles?|recovery|exercise)\b/i,
     claim: "In animal tissue cultures, a related muscle polypeptide complex stimulated muscle cell renewal" },
-  { sourceId: "pmid:28243903", productIds: ["testoluten"], studied: "a related testicular polypeptide complex", subject: /\b(?:testic\w*|testes|male|men'?s)\b/i,
+  { related: true, sourceId: "pmid:28243903", productIds: ["testoluten"], studied: "a related testicular polypeptide complex", subject: /\b(?:testic\w*|testes|male|men'?s)\b/i,
     claim: "In animal tissue cultures, a related testicular polypeptide complex stimulated cell renewal in testicular tissue" },
-  { sourceId: "pmid:28243903", productIds: ["zhenoluten"], studied: "a related ovarian polypeptide complex", subject: /\b(?:ovar\w*|women'?s?|female)\b/i,
+  { related: true, sourceId: "pmid:28243903", productIds: ["zhenoluten"], studied: "a related ovarian polypeptide complex", subject: /\b(?:ovar\w*|women'?s?|female)\b/i,
     claim: "In animal tissue cultures, a related ovarian polypeptide complex stimulated cell renewal in ovarian tissue" },
-  { sourceId: "pmid:28243903", productIds: ["taxorest"], studied: "a related bronchial polypeptide complex", subject: RESPIRATORY,
+  { related: true, sourceId: "pmid:28243903", productIds: ["taxorest"], studied: "a related bronchial polypeptide complex", subject: RESPIRATORY,
     claim: "In animal tissue cultures, a related bronchial polypeptide complex stimulated bronchial cell renewal" },
-  { sourceId: "pmid:26390619", productIds: ["cerluten"], studied: "the related brain polypeptide preparation Cortexin", subject: BRAIN,
+  { related: true, sourceId: "pmid:26390619", productIds: ["cerluten"], studied: "the related brain polypeptide preparation Cortexin", subject: BRAIN,
     claim: "In rat brain cortex cultures, the related brain polypeptide preparation Cortexin stimulated tissue growth" },
-  { sourceId: "pmid:26390619", productIds: ["libidon"], studied: "the related prostate polypeptide preparation Prostatilen", subject: /\b(?:prostate|male|men'?s)\b/i,
+  { related: true, sourceId: "pmid:26390619", productIds: ["libidon"], studied: "the related prostate polypeptide preparation Prostatilen", subject: /\b(?:prostate|male|men'?s)\b/i,
     claim: "In rat prostate tissue cultures, the related prostate polypeptide preparation Prostatilen stimulated tissue growth" },
-  { sourceId: "pmid:26390619", productIds: ["svetinorm"], studied: "the related liver polypeptide preparation Ventvil", subject: /\b(?:liver|hepatic)\b/i,
+  { related: true, sourceId: "pmid:26390619", productIds: ["svetinorm"], studied: "the related liver polypeptide preparation Ventvil", subject: /\b(?:liver|hepatic)\b/i,
     claim: "In rat liver tissue cultures, the related liver polypeptide preparation Ventvil stimulated tissue growth" },
-  { sourceId: "pmid:23486591", productIds: ["suprefort"], studied: "the synthetic Pancragen peptide", subject: /\b(?:pancrea\w*|glucose|metaboli\w*)\b/i,
+  { related: true, sourceId: "pmid:23486591", productIds: ["suprefort"], studied: "the synthetic Pancragen peptide", subject: /\b(?:pancrea\w*|glucose|metaboli\w*)\b/i,
     claim: "In pancreatic cell cultures, the synthetic Pancragen peptide stimulated differentiation factors of pancreatic cells" },
-  { sourceId: "pmid:16206518", productIds: ["stamakort"], studied: "injected gastric cytomedines", subject: /\b(?:stomach|gastric|digest\w*)\b/i,
+  { related: true, sourceId: "pmid:16206518", productIds: ["stamakort"], studied: "injected gastric cytomedines", subject: /\b(?:stomach|gastric|digest\w*)\b/i,
     claim: "In rats under acute stress, injected gastric cytomedines sped up repair of the stomach lining" },
   // Nutrients
   { sourceId: "pmid:32106548", productIds: ["retisil"], studied: "a standardized bilberry extract", subject: /\b(?:eyes?|vision|visual|retina\w*|screens?)\b/i,
@@ -185,6 +190,7 @@ export function cardFindingsFor(p: PeppyProduct): CardFinding[] {
   const sequences = documentedSequences(p);
   const ingredients = ingredientText(p);
   return CARD_FINDINGS.filter(f => {
+    if (f.related) return false;
     if (f.except?.includes(p.id)) return false;
     if (f.productIds) return f.productIds.includes(p.id);
     if (f.sequence) return sequences.has(f.sequence);
