@@ -91,6 +91,86 @@ function cleanList(v: unknown, max: number, maxLen: number): string[] {
   return out;
 }
 
+
+const RELATED_HEADING = "Research on a related preparation or tissue-derived complex";
+const RELATED_PREPARATIONS =
+  /\b(?:Epithalamin|Epitalon|Thymalin|Cortexin|Prostatilen|Ventvil|Thyramin|Slavinorm|ha?emalin|Testiwell|Pancragen|gastric cytomedines)\b/i;
+const RELATED_STOP = new Set([
+  "about", "after", "animal", "been", "being", "cells", "complex", "complexes", "could", "finding", "findings", "from", "have", "human", "laboratory", "peptide", "peptides", "polypeptide", "preparation", "preparations", "related", "research", "researchers", "studied", "studies", "study", "their", "there", "these", "tissue", "which", "with",
+]);
+
+function relatedContentWords(text: string): Set<string> {
+  const words = text.toLowerCase().replace(/\[[\d,\s]+\]/g, " ").match(/[a-z][a-z-]{4,}/g) ?? [];
+  return new Set(words.filter(w => !RELATED_STOP.has(w)));
+}
+
+/** A sentence that reports a related-preparation finding, not the pointer that sends the reader to Explore the science. */
+function describesRelatedFinding(text: string, relatedBody: string): boolean {
+  if (/Explore the science/i.test(text)) return false;
+  if (!/\b(?:research|stud(?:y|ies|ied)|found|stimulated|examined|reported|laboratory|trial|observed|increased|activated|regulated|looked)\b/i.test(text)) return false;
+  if (/\brelated\b/i.test(text) && /\b(?:preparations?|complex(?:es)?|polypeptides?|peptides?|extracts?|cytomedines?)\b/i.test(text)) return true;
+  if (RELATED_PREPARATIONS.test(text)) return true;
+  const said = relatedContentWords(text);
+  const known = relatedContentWords(relatedBody);
+  let overlap = 0;
+  Array.from(said).forEach(w => { if (known.has(w)) overlap++; });
+  return overlap >= 3;
+}
+
+function splitRelatedClauses(sentence: string): string[] {
+  const parts = sentence.split(/;\s+/);
+  return parts.length > 1 ? parts : [sentence];
+}
+
+/**
+ * Related-preparation research belongs under Explore the science.
+ * The live model sometimes states it in the summary; move those sentences there,
+ * and keep the curated related-preparation section available.
+ */
+function keepRelatedResearchInScience(
+  summary: string,
+  science: AnswerSection[] | undefined,
+  draft: PeppyResponse
+): { summary: string; science: AnswerSection[] | undefined } {
+  const draftRelated = (draft.learnMore ?? []).filter(s => s.heading === RELATED_HEADING);
+  if (!draftRelated.length) return { summary, science };
+  const relatedBody = draftRelated.map(s => s.body).join(" ");
+  const moved: string[] = [];
+  const paragraphs = summary.split(/\n{2,}/).map(paragraph => {
+    const keptSentences: string[] = [];
+    for (const sentence of sentenceChunks(paragraph)) {
+      const clauses = splitRelatedClauses(sentence);
+      const kept: string[] = [];
+      for (const clause of clauses) {
+        if (describesRelatedFinding(clause, relatedBody)) moved.push(clause.trim());
+        else kept.push(clause.trim());
+      }
+      if (!kept.length) continue;
+      if (moved.length && kept.length === 1 && /^(?:but |and )?that (?:was|is) not (?:a study|research) (?:of|on)\b/i.test(kept[0])) continue;
+      let rebuilt = kept.join("; ");
+      if (!/[.!?]$/.test(rebuilt) && /[.!?]$/.test(sentence.trim())) rebuilt += sentence.trim().slice(-1);
+      keptSentences.push(rebuilt);
+    }
+    return keptSentences.join(" ");
+  }).filter(Boolean);
+  let nextSummary = paragraphs.join("\n\n").trim();
+  const pointer = sentenceChunks(draft.summary).find(s => /Explore the science/i.test(s) && /related|different synthetic|injected gastric/i.test(s));
+  if (moved.length && pointer && !/Explore the science/i.test(nextSummary)) {
+    nextSummary = nextSummary ? `${nextSummary}\n\n${pointer}` : pointer;
+  }
+  if (nextSummary.length < 20) nextSummary = draft.summary;
+
+  let nextScience = science ? [...science] : [];
+  const hasRelated = nextScience.some(s => s.heading === RELATED_HEADING || draftRelated.some(d => s.body.includes(d.body.slice(0, 40))));
+  if (!hasRelated) nextScience = [...draftRelated.map(s => ({ ...s })), ...nextScience];
+  if (moved.length) {
+    const extra = moved.join(" ");
+    const index = nextScience.findIndex(s => s.heading === RELATED_HEADING);
+    if (index < 0) nextScience.unshift({ heading: RELATED_HEADING, body: extra });
+  }
+  return { summary: nextSummary, science: nextScience.length ? nextScience : science };
+}
+
 export function validateLlmAnswer(input: {
   raw: string | Record<string, unknown>;
   analysis: Analysis;
@@ -348,13 +428,19 @@ export function validateLlmAnswer(input: {
       })
       .filter(x => x.body);
 
-  const finalSummary = withoutLinks(summaryText) || fromDraft(draft.summary);
   // A general product question that names no symptom shouldn't be followed up as if it did.
   const generalGoal = analysis.intent === "product-finding" && !analysis.continuation && !analysis.safetyKind &&
     !Object.values(analysis.guards).some(Boolean) && !/\b(?:i'm|i am|i've|i have|i feel|my|symptoms?|fatigue|tired\w*|pain\w*|problems?|issues?|trouble|low)\b/i.test(analysis.message);
-  const finalScience = science.length
+  let finalScience = science.length
     ? plainSections(science).map(s => ({ ...s, body: fromModel(s.body) }))
     : useDraftScience ? draft.learnMore?.map(s => ({ ...s, body: fromDraft(s.body) })) : undefined;
+  const placed = keepRelatedResearchInScience(
+    withoutLinks(summaryText) || fromDraft(draft.summary),
+    finalScience,
+    draft
+  );
+  const finalSummary = placed.summary;
+  finalScience = placed.science;
   const cited = citedSourcesOnly([finalSummary, ...(finalScience ?? []).map(s => s.body)], finalResearch);
 
   return {
