@@ -13,7 +13,7 @@
  *    extrapolated between products, or adjusted by age/sex/goal.
  */
 import DATA from "./product-data.json" with { type: "json" };
-import { getProductFacts } from "../product-facts.js";
+import { compositionText, getProductFacts } from "../product-facts.js";
 import STOREFRONT from "./storefront-directions.json" with { type: "json" };
 
 export type FieldStatus = "verified" | "unverified";
@@ -137,6 +137,8 @@ export function getProductData(id: string): ProductDataRecord | undefined {
 }
 
 export function verified(id: string, field: ProductDataFieldName): string | null {
+  // Composition has one source for the storefront and Pepita: shared/product-facts.json.
+  if (field === "ingredients" && getProductFacts(id)) return compositionText(id);
   const f = BY_ID.get(id)?.[field];
   return f && f.status === "verified" && f.source && f.value && f.value.trim() ? f.value.trim() : null;
 }
@@ -185,6 +187,8 @@ export function verifiedFacts(id: string): Record<string, unknown> {
     const v = verified(id, f);
     if (v) out[f] = v;
   }
+  const cautions = getProductFacts(id)?.ingredientCautions;
+  if (cautions?.length) out.ingredientCautions = cautions;
   const store = storefrontDirections(id);
   if (store && !out.labelDirections)
     out.manufacturerRecommendedDirections = { text: store.text, source: storefrontSourceLabel(store) };

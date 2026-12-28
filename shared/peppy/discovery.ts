@@ -4,7 +4,7 @@
  */
 import { tagsFor } from "../../client/src/data/productTags.js";
 import { isHiddenProduct } from "../hidden-products.js";
-import { getProductFacts } from "../product-facts.js";
+import { compositionText, getProductFacts } from "../product-facts.js";
 import { DISEASE_TERMS, isCompliantEvidenceNote, isCompliantProductCopy, sanitizeAnswerProse } from "./claims.js";
 import { cardRelevance } from "./communication.js";
 import { withCardFacts, type Analysis } from "./engine.js";
@@ -117,10 +117,10 @@ const GOALS: Goal[] = [
     match: /\b(?:sleep|circadian|melatonin|daily rhythms?|pineal)\b/i,
     tag: "goal:sleep-daily-rhythms",
     intro: "Our sleep-focused products center on the body's daily rhythm, with pineal peptides and nutrients such as glycine.",
-    followUp: "Is it harder to fall asleep, stay asleep, or keep a regular schedule?",
+    followUp: "Are you more interested in restful sleep or in a regular daily rhythm?",
     facets: [
-      { ask: /\b(?:schedule|rhythm|routine|jet lag)\b/i, match: /\b(?:circadian|rhythm)\b/i, label: "daily rhythm" },
-      { ask: /\b(?:fall|stay|asleep|wind down|relax\w*)\b/i, match: /\b(?:calm|restful sleep|melatonin)\b/i, label: "restful sleep" },
+      { ask: /\b(?:schedule|rhythm|routine|regular|jet lag)\b/i, match: /\b(?:circadian|rhythm)\b/i, label: "daily rhythm" },
+      { ask: /\b(?:restful|fall|stay|asleep|wind down|relax\w*)\b/i, match: /\b(?:calm|restful sleep|melatonin)\b/i, label: "restful sleep" },
     ],
     link: goalLink("sleep-daily-rhythms", "Explore sleep and daily rhythm products"),
   },
@@ -313,6 +313,32 @@ const GOALS: Goal[] = [
     intro: "Our men's range includes testicular and prostate peptide bioregulators and multi-peptide formulas.",
     link: systemLink("hormonal-reproductive-health", "Explore hormonal and reproductive health products"),
   },
+  {
+    id: "antioxidant",
+    topic: "longevity",
+    label: "antioxidant support",
+    ask: /\b(?:anti-?oxidants?|oxidative stress|free radicals?)\b/i,
+    match: /\b(?:antioxidant\w*|oxidative)\b/i,
+    intro: "Our antioxidant range includes dedicated blends with nutrients such as resveratrol, coenzyme Q10, glutathione and carnosine, as well as peptide formulas that list antioxidant support among their purposes.",
+    link: goalLink("healthy-aging", "Explore healthy aging products"),
+  },
+  {
+    id: "metabolism",
+    topic: "digestion",
+    label: "metabolism",
+    ask: /\b(?:metaboli\w*|mitochondri\w*|cellular energy|energy production|pancrea\w*|glucose|carbohydrates?)\b/i,
+    match: /\b(?:metaboli\w*|cellular energy|pancrea\w*|thyroid gland|liver)\b/i,
+    intro: "Metabolism covers several processes: how cells make energy, the thyroid's role in setting its pace, the pancreas's role in using glucose, and the liver's role in processing nutrients.",
+    followUp: "Which of these are you most interested in?",
+    facets: [
+      { ask: /\b(?:thyroid)\b/i, match: /\bthyroid\b/i, label: "thyroid-related metabolism" },
+      { ask: /\b(?:pancrea\w*|glucose|carbohydrates?)\b/i, match: /\bpancrea\w*\b/i, label: "pancreatic and glucose metabolism" },
+      { ask: /\b(?:liver|hepatic)\b/i, match: /\b(?:liver|hepatic)\b/i, label: "liver-related metabolism" },
+      { ask: /\b(?:digest\w*|gut)\b/i, match: /\bdigest\w*\b/i, label: "digestive and metabolic function" },
+      { ask: /\b(?:cellular|cells?|mitochondri\w*|energy production|energy)\b/i, match: /\b(?:cellular energy|energy metabolism|everyday energy|mitochondri\w*)\b/i, label: "cellular energy metabolism" },
+    ],
+    link: systemLink("digestion-metabolism", "Explore digestion and metabolism products"),
+  },
 ];
 
 export const GOAL_CHOICES: GoalChoice[] = [
@@ -341,6 +367,11 @@ const clean = (s: string) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/
 
 function goalsIn(text: string): Goal[] {
   const hits = GOALS.filter(g => g.ask.test(text));
+  // "Thyroid metabolism" or "oxidative stress" names one goal, not two.
+  const metabolism = hits.find(g => g.id === "metabolism");
+  if (metabolism) return [metabolism];
+  const antioxidant = hits.find(g => g.id === "antioxidant");
+  if (antioxidant) return hits.filter(g => g.id !== "stress" && g.id !== "longevity").sort((a, b) => text.search(a.ask) - text.search(b.ask));
   // "anti-aging skin" is a skin question; "skin and hair" covers both.
   if (hits.some(g => g.id === "skin") && hits.some(g => g.id === "longevity")) return hits.filter(g => g.id !== "longevity");
   if (hits.some(g => g.id === "joints") && hits.some(g => g.id === "recovery") && !/\brecovery\b/i.test(text)) return hits.filter(g => g.id !== "recovery");
@@ -351,17 +382,34 @@ type Intent = { kind: "open" } | { kind: "goal"; goals: Goal[]; facet?: Facet; r
 
 const NARROW_UP_FRONT = new Set(["skin", "brain", "kidney", "recovery"]);
 
+/** Words that describe a wellness goal rather than a request for science or medical advice. */
+const GOAL_WORDS = /\b(?:metaboli\w*|cellular|cells?|mitochondri\w*|blood vessels?)\b|\b(?:contain\w*|with|have) anti-?oxidants?\b/gi;
+const withoutGoalWords = (m: string) => m.replace(GOAL_WORDS, " ");
+
+/** The metabolism subtype a question names; "energy metabolism or metabolic balance" stays broad. */
+function metabolismFacet(goal: Goal, m: string): Facet | undefined {
+  const named = goal.facets?.filter(f => f.ask.test(m)) ?? [];
+  if (named.length !== 1) return undefined;
+  const f = named[0];
+  if (f.label === "cellular energy metabolism" && !/\b(?:cellular|cells?|mitochondri\w*|energy production)\b/i.test(m) &&
+      /\b(?:or|and)\b.*\bmetaboli\w*|\bmetabolic balance\b/i.test(m)) return undefined;
+  return f;
+}
+
 function intentOf(message: string): Intent | null {
   const m = clean(message);
-  if (!m || m.split(" ").length > 16) return null;
+  const words = m.split(" ").length;
+  if (!m || words > 24) return null;
+  if (words > 16 && !/^(?:which|what) (?:of your |of the )?(?:products?|supplements?)\b/.test(m)) return null;
   if (OPEN_ENDED.test(m) || NEWCOMER.test(m)) return { kind: "open" };
-  if (NOT_SHOPPING.test(m) || PERSONAL_SYMPTOM.test(m) || DISEASE_TERMS.test(m) || isDoctorOnly(m)) return null;
+  if (NOT_SHOPPING.test(withoutGoalWords(m)) || PERSONAL_SYMPTOM.test(m) || DISEASE_TERMS.test(m) || isDoctorOnly(m.replace(/\bglucose metaboli\w*/g, " "))) return null;
   if (!SHOPPING.test(m)) return null;
   const goals = goalsIn(m);
   if (!goals.length || goals.length > 2) return null;
   const peptidesOnly = /\b(?:peptides?|bioregulators?)\b/i.test(m) && !/\b(?:products?|supplements?)\b/i.test(m);
   // A narrower purpose named up front ("skin hydration", "memory") is used directly.
-  const named = goals.length === 1 && NARROW_UP_FRONT.has(goals[0].id) ? goals[0].facets?.find(f => f.ask.test(m)) : undefined;
+  const named = goals[0].id === "metabolism" ? metabolismFacet(goals[0], m)
+    : goals.length === 1 && NARROW_UP_FRONT.has(goals[0].id) ? goals[0].facets?.find(f => f.ask.test(m)) : undefined;
   return { kind: "goal", goals, facet: named, peptidesOnly, wording: m };
 }
 
@@ -389,7 +437,8 @@ export function discoveryIntent(a: Analysis): Intent | null {
     const chosen = prior.goals.filter(g => g.ask.test(m));
     if (chosen.length === 1) return { kind: "goal", goals: chosen, peptidesOnly: prior.peptidesOnly };
   }
-  if (prior?.kind === "goal" && prior.goals.length === 1 && m.split(" ").length <= 8 && !NOT_SHOPPING.test(m) && !a.mentioned.length) {
+  if (prior?.kind === "goal" && prior.goals.length === 1 && m.split(" ").length <= 8 && !NOT_SHOPPING.test(withoutGoalWords(m)) && !a.mentioned.length &&
+      !PERSONAL_SYMPTOM.test(m) && !DISEASE_TERMS.test(m) && !isDoctorOnly(m.replace(/\bglucose(?: metaboli\w*)?/g, " "))) {
     const goal = prior.goals[0];
     const facet = goal.facets?.find(f => f.ask.test(m));
     if (facet && goal.followUp && priorAnswer.includes(goal.followUp) && !SHOPPING.test(m)) {
@@ -588,8 +637,8 @@ const DESCRIPTIONS: Record<string, string> = {
   "gpl-femme": "Women's multi-peptide formula with pineal, brain, thyroid and ovarian peptide complexes.",
   "gpl-man": "Men's multi-peptide formula with pineal, brain, vascular and testicular peptide complexes.",
   "pinalex-tab": "Eye-focused tablet with lutein, astaxanthin, blueberry and the AA-6 peptide complex.",
-  retisil: "Eye-focused liquid with blueberry, rosehip and grape seed extracts and zinc.",
-  digemax: "Liquid formula with lactulose and herbal extracts, focused on comfortable digestion.",
+  retisil: "Eye-focused liquid with bilberry and lingonberry concentrates, plant extracts and zinc.",
+  digemax: "Liquid formula with lactulose, fruit concentrates and herbal extracts, focused on comfortable digestion.",
   getrufline: "Chewable herbal formula focused on a healthy gut microbiome and digestive comfort.",
   likam: "Formula with glycine, astragalus and resveratrol, focused on normal liver function and bile flow.",
   reviplant: "Botanical formula focused on normal liver and immune function.",
@@ -600,6 +649,12 @@ const DESCRIPTIONS: Record<string, string> = {
   ensil: "Coenzyme Q10, L-carnitine and B vitamins formulated for cellular energy.",
 };
 
+const ANTIOXIDANT_DESCRIPTIONS: Record<string, string> = {
+  "prime-peptide-protect": "IPH REG and IPH EP peptide formula focused on normal antioxidant enzyme activity.",
+  "complex-3r": "Antioxidant formula with dihydroquercetin, resveratrol and coenzyme Q10.",
+  "complex-3d": "Antioxidant formula with glutathione, catalase, dihydroquercetin, selenium and vitamins C, E and A.",
+};
+
 function describe(d: Doc, goal: Goal, facet?: Facet): string {
   const id = d.product.id;
   const purpose = (facet && d.purposes.find(p => facet.match.test(p))) || d.purposes.find(p => goal.match.test(p)) || d.purposes[0];
@@ -607,6 +662,8 @@ function describe(d: Doc, goal: Goal, facet?: Facet): string {
   let line: string;
   if (id === "prime-peptide-collagen" && goal.id === "hair") {
     line = "Marine collagen formulation with biotin, focused on hair and nail strength.";
+  } else if (goal.id === "antioxidant" && ANTIOXIDANT_DESCRIPTIONS[id]) {
+    line = ANTIOXIDANT_DESCRIPTIONS[id];
   } else if (DESCRIPTIONS[id]) {
     line = DESCRIPTIONS[id];
   } else if (d.tags.includes("collection:khavinson-cytomaxes") || d.tags.includes("collection:khavinson-cytogens")) {
@@ -614,7 +671,7 @@ function describe(d: Doc, goal: Goal, facet?: Facet): string {
     const natural = d.tags.includes("collection:khavinson-cytomaxes");
     const head = natural ? "Natural " + toInlinePhrase(tissue) + " peptide complex" : "Synthetic " + toInlinePhrase(tissue) + " peptide";
     const others = d.purposes.filter(p => !p.toLowerCase().includes(tissue.toLowerCase()) && !tissue.toLowerCase().includes(p.toLowerCase()) && !/strain/i.test(p));
-    const focus = (facet && others.find(p => facet.match.test(p))) || others.find(p => goal.match.test(p) && p.includes(" ")) || others.find(p => p.includes(" ")) || others[0];
+    const focus = (goal.id === "metabolism" && others.find(p => /\bmetaboli\w*\b/i.test(p))) || (facet && others.find(p => facet.match.test(p))) || others.find(p => goal.match.test(p) && p.includes(" ")) || others.find(p => p.includes(" ")) || others[0];
     const f = focus ? toInlinePhrase(focus.replace(/ & /g, " and ")) : "";
     line = head + (f ? ", associated with " + (/\b(?:system|tract|rhythm|response)$/.test(f) ? "the " + f : f) : "") + ".";
   } else {
@@ -657,6 +714,65 @@ function base(a: Analysis, summary: string, extra: Partial<PeppyResponse>): Pepp
     productIntent: "discovery",
     ...extra,
   };
+}
+
+const METABOLISM_INTROS: Record<string, string> = {
+  "cellular energy metabolism": "Cellular energy metabolism is how cells turn nutrients into usable energy. These formulations focus on that process.",
+  "thyroid-related metabolism": "The thyroid's hormones help set the pace of the body's energy use. These products are associated with the thyroid gland.",
+  "pancreatic and glucose metabolism": "The pancreas releases hormones such as insulin that help the body use glucose from food. These formulations focus on the pancreas.",
+  "liver-related metabolism": "The liver processes nutrients and helps manage how the body stores and uses them. These formulations focus on the liver.",
+  "digestive and metabolic function": "Digestion and metabolism work together to break down and use nutrients. These formulations focus on both.",
+};
+
+/** Products documented for one kind of metabolism. */
+function metabolismRank(catalog: Map<string, PeppyProduct>, goal: Goal, facet: Facet, peptidesOnly: boolean) {
+  const cellular = facet.label === "cellular energy metabolism";
+  const scoped: Goal = { ...goal, match: facet.match, tag: cellular ? "goal:energy-vitality" : undefined, facets: undefined };
+  const ranked = rank(catalog, scoped, undefined, peptidesOnly)
+    .filter(({ d }) => {
+      const documented = [d.target, ...d.purposes].join(" ");
+      // Cellular energy: documented for it, or an energy formula built on nutrients used in energy metabolism.
+      if (cellular) return facet.match.test(documented) && !/\b(?:heart|pancrea\w*|liver)\b/i.test(d.target) &&
+        (/\b(?:cellular energy|energy metabolism)\b/i.test(documented) || /\b(?:b vitamins?|vitamin b\d*|coenzyme q10|carnitine|lipoic acid)\b/i.test(d.ingredients + " " + (compositionText(d.product.id) ?? "")));
+      if (facet.label === "digestive and metabolic function") return /\bmetaboli\w*\b/i.test(documented) && /\bdigest\w*\b/i.test(d.target);
+      if (facet.label === "liver-related metabolism") return /\bliver\b/i.test(d.target) || /\bliver\b/i.test(d.purposes[0] ?? "");
+      if (facet.label === "pancreatic and glucose metabolism") return /\bpancrea\w*\b/i.test(d.target + " " + (d.purposes[0] ?? ""));
+      return true;
+    });
+  return ranked;
+}
+
+function metabolismAnswer(a: Analysis, catalog: Map<string, PeppyProduct>, goal: Goal, facet: Facet | undefined, refined: boolean, peptidesOnly: boolean): PeppyResponse | null {
+  const facets = goal.facets ?? [];
+  const topicFor: Record<string, string> = {
+    "cellular energy metabolism": "fatigue", "thyroid-related metabolism": "thyroid", "liver-related metabolism": "liver",
+  };
+  if (facet) {
+    const scoped: Goal = { ...goal, match: facet.match };
+    const chosen = pick(metabolismRank(catalog, goal, facet, peptidesOnly), 3);
+    if (!chosen.length) return null;
+    const before = refined ? shownBefore(a.history) : new Set<string>();
+    const fresh = chosen.filter(d => !before.has(d.product.name));
+    const shown = fresh.length ? fresh : chosen;
+    const link = facet.label === "thyroid-related metabolism" ? systemLink("hormonal-reproductive-health", "Explore hormonal and reproductive health products")
+      : facet.label === "cellular energy metabolism" ? goalLink("energy-vitality", "Explore energy and vitality products") : goal.link;
+    const intro = chosen.length === 1 ? METABOLISM_INTROS[facet.label].replace(/These (?:products|formulations) (are associated with|focus on)/, (_m, v: string) => chosen[0].product.name + (v.startsWith("are") ? " is associated with" : " focuses on")) : METABOLISM_INTROS[facet.label];
+    return base(a, intro, {
+      topics: [topicFor[facet.label] ?? goal.topic],
+      products: shown.map(d => card(d, scoped, facet)),
+      discoveryLink: link,
+    });
+  }
+  // A broad question gets one product from each of several kinds of metabolism.
+  const order = ["cellular energy metabolism", "pancreatic and glucose metabolism", "liver-related metabolism", "thyroid-related metabolism"];
+  const products: PeppyProductSuggestion[] = [];
+  for (const label of order) {
+    const f = facets.find(x => x.label === label)!;
+    const top = metabolismRank(catalog, goal, f, peptidesOnly).find(({ d }) => !products.some(p => p.product.id === d.product.id));
+    if (top && products.length < 3) products.push(card(top.d, { ...goal, match: f.match }, f));
+  }
+  if (!products.length) return null;
+  return base(a, goal.intro + " " + goal.followUp, { topics: [goal.topic], products, discoveryLink: goal.link });
 }
 
 /** A deterministic discovery answer, or null when the question isn't a broad shopping one. */
@@ -709,6 +825,7 @@ export function discoveryAnswer(a: Analysis, catalog: Map<string, PeppyProduct>)
   }
 
   const goal = goals[0];
+  if (goal.id === "metabolism") return metabolismAnswer(a, catalog, goal, facet, !!refined, !!peptidesOnly);
   const ranked = rank(catalog, goal, facet, !!peptidesOnly, wording);
   if (!ranked.length) return null;
   let chosen = pick(ranked, 3);
@@ -766,6 +883,87 @@ export function discoveryAnswer(a: Analysis, catalog: Map<string, PeppyProduct>)
   const safe = sanitizeAnswerProse(summary, names);
   if (safe.removed) return null;
   return base(a, safe.text, { topics, products, discoveryLink: goal.link });
+}
+
+const WELLNESS_SHOPPING = /\b(?:products?|supplements?|formulas?|formulations?|peptides?|bioregulators?)\b.*\b(?:support\w*|for|formulated|designed|help\w*|focus\w*|target\w*|promot\w*|maintain\w*|improv\w*|boost\w*)\b/i;
+const SYMPTOM_WORDS = /\b(?:i'm|i am|i've|i have|i feel|i get|my|fatigue|tired\w*|exhaust\w*|low|poor|bad|weak\w*|issues?|problems?|trouble|deficien\w*|bloat\w*|inflamm\w*|brain fog|foggy|cramps?|cravings?|hangover|sick|ill|cold|cough\w*|allerg\w*|detox after|after|post|following|injur\w*|recover(?:ing)? from|stress(?:ed)? out)\b/i;
+
+/** A general question about which products support a wellness goal, with no symptom described. */
+export function isWellnessShopping(a: Analysis): boolean {
+  if (a.redFlag || a.safetyKind || a.shippingQuestion || a.greeting || a.offTopic || a.continuation || a.mentioned.length) return false;
+  if (Object.values(a.guards).some(Boolean) || a.intent !== "product-finding") return false;
+  if (a.profile.duration || a.profile.area) return false;
+  const m = clean(a.message);
+  const plain = m.replace(/\bfor my (heart|liver|brain|skin|eyes?|joints?|gut|immune system|kidneys?|lungs?|thyroid|energy|sleep|memory|metabolism)\b/g, "for $1");
+  if (!WELLNESS_SHOPPING.test(m) || SYMPTOM_WORDS.test(plain) || PERSONAL_SYMPTOM.test(m) || DISEASE_TERMS.test(m) || isDoctorOnly(m)) return false;
+  const rest = withoutGoalWords(m).replace(/\b(?:hormones?|hormonal|cellular|cells?)\b/g, " ");
+  return !NOT_SHOPPING.test(rest);
+}
+
+const GENERIC_WORDS = new Set(["formulated", "catalog", "catalogue", "supports", "supporting", "normal", "overall", "general", "wellness", "wellbeing", "well-being", "balance", "function", "range", "carry", "sell", "offer", "products", "formulations", "formulation", "designed", "intended", "adult", "adults", "people", "levels", "level", "help", "body", "area", "areas", "focus", "focused", "promote", "maintain", "maintenance", "upkeep", "preventive", "prevention", "daily", "everyday", "natural", "store", "shop", "fire", "pure", "khavinson"]);
+
+/** Catalog matches for a wellness goal that has no dedicated discovery answer. */
+export function wellnessAnswer(a: Analysis, catalog: Map<string, PeppyProduct>): PeppyResponse | null {
+  if (!isWellnessShopping(a)) return null;
+  const m = clean(a.message);
+  const goals = goalsIn(m);
+  if (goals.length) {
+    const products: PeppyProductSuggestion[] = [];
+    for (const g of goals) {
+      const top = rank(catalog, g, undefined, false).find(({ d }) => !products.some(p => p.product.id === d.product.id));
+      if (top && products.length < 3) products.push(card(top.d, g));
+    }
+    if (products.length) return base(a, "These are the products in our range whose documented purpose is closest to " + listOf(goals.slice(0, 3).map(g => g.label)) + ".", {
+      topics: [goals[0].topic], products, discoveryLink: goals[0].link,
+    });
+  }
+  const topic = a.topics[0];
+  if (topic && topic.productPolicy !== "never" && topic.products.length) {
+    const products = topic.products.flatMap(tp => {
+      const p = catalog.get(tp.id);
+      if (!p || !p.inStock || isHiddenProduct(p) || !isCompliantProductCopy(tp.why) || !isCompliantEvidenceNote(tp.evidenceNote)) return [];
+      return [withCardFacts({ product: p, why: cardRelevance(tp.why), evidenceNote: tp.evidenceNote }, tp)];
+    }).slice(0, 3);
+    if (products.length) return base(a, "These are the products in our range most closely associated with that goal.", {
+      topics: [topic.id], products, discoveryLink: categoryLinkFor(topic.id) ?? POPULAR_LINK,
+    });
+  }
+  const terms = questionTerms(m).filter(t => !GENERIC_WORDS.has(t) && !/^(?:these|those|there|their|they|them|from|into|does|make|made|take|using|used|need|want|like|more|most|some|other|also|that|this|when|where|while|should|might|could|would|about|over|under|than|then|very|just|only|each|every|help|helps|helpful|glands?|organs?|tissue|tissues)$/.test(t));
+  const stems = terms.map(t => t.replace(/^(?:hormone?s?|hormonal)$/, "hormon").replace(/(?:ing|ness|ity|es|s)$/, "")).filter(s => s.length >= 4);
+  const ranked: { d: Doc; s: number }[] = [];
+  if (stems.length) {
+    const match = new RegExp("\\b(?:" + stems.map(s => s.replace(/[^a-z]/g, "")).filter(Boolean).join("|") + ")\\w*(?! marrow)", "i");
+    const goal: Goal = { id: "wellness", topic: "", label: terms.join(" "), ask: match, match, intro: "", link: POPULAR_LINK };
+    for (const p of Array.from(catalog.values())) {
+      if (!p.inStock || isHiddenProduct(p) || !(p.priceUSD > 0) || p.id === "volustom" || p.id === "reviform-cocktail") continue;
+      const d = docOf(p);
+      const s = score(d, goal, undefined, terms);
+      if (s >= 5) ranked.push({ d, s });
+    }
+    ranked.sort((x, y) => y.s - x.s || x.d.product.name.localeCompare(y.d.product.name));
+    const chosen = pick(ranked, 3);
+    if (chosen.length) {
+      const products = chosen.map(d => card(d, goal));
+      return base(a, "These are the products in our range whose documented purpose is closest to that goal.", { topics: a.topics.map(t => t.id), products, discoveryLink: POPULAR_LINK });
+    }
+  }
+  return base(a, "I couldn't match that to a specific product in our range. Which area would you most like to support?", {
+    topics: [], goalChoices: GOAL_CHOICES, discoveryLink: { label: "Or explore popular products", href: POPULAR_LINK.href },
+  });
+}
+
+/** Catalog products for antioxidant or metabolism questions that still go to the AI. */
+export function discoveryCandidates(message: string, catalog: Map<string, PeppyProduct>): PeppyProductSuggestion[] {
+  const m = clean(message);
+  const goal = goalsIn(m).find(g => g.id === "antioxidant" || g.id === "metabolism");
+  if (!goal) return [];
+  if (goal.id === "antioxidant") return pick(rank(catalog, goal, undefined, false), 3).map(d => card(d, goal));
+  const facet = metabolismFacet(goal, m);
+  if (facet) return pick(metabolismRank(catalog, goal, facet, false), 3).map(d => card(d, { ...goal, match: facet.match }, facet));
+  return (goal.facets ?? []).flatMap(f => {
+    const top = metabolismRank(catalog, goal, f, false)[0];
+    return top ? [card(top.d, { ...goal, match: f.match }, f)] : [];
+  });
 }
 
 /** The category link for an organ-specific biology question. */

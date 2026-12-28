@@ -6,6 +6,7 @@
 import type { PeppyProduct, PeppyResponse, SafetyNotice } from "./types.js";
 import { DISEASE_TERMS, type RedFlagKind } from "./claims.js";
 import { capitalizeFirst, normalizeForMatch } from "./text.js";
+import { compositionText, getProductFacts } from "../product-facts.js";
 
 type SafetyPart = Pick<
   PeppyResponse,
@@ -200,7 +201,40 @@ const RISK_INGREDIENTS: { label: string; pattern: RegExp; note: string }[] = [
     note: "has been reported to raise INR with warfarin",
   },
   { label: "ginkgo", pattern: /ginkgo/i, note: "may increase bleeding risk" },
+  { label: "St. John's wort", pattern: /st\.? john['’]?s wort|hypericum/i, note: "can make warfarin less effective" },
 ];
+
+/** Ingredient-specific cautions recorded for a product in shared/product-facts.json. */
+export function ingredientCautions(p: PeppyProduct | undefined): string[] {
+  return p ? getProductFacts(p.id)?.ingredientCautions ?? [] : [];
+}
+
+function cautionSection(products: PeppyProduct[]) {
+  return products.flatMap(p => {
+    const cautions = ingredientCautions(p);
+    return cautions.length ? [{ heading: `Ingredients in ${p.name}`, body: cautions.map(c => "- " + c).join("\n") }] : [];
+  });
+}
+
+/** Keeps a named product's ingredient cautions visible on every safety answer, AI or built-in. */
+export function withIngredientCautions(response: PeppyResponse, mentioned: readonly PeppyProduct[], safetyAsk: boolean): PeppyResponse {
+  if (!safetyAsk || response.mode === "urgent") return response;
+  const product = mentioned.find(p => ingredientCautions(p).length);
+  if (!product) return response;
+  const cautions = ingredientCautions(product);
+  const lead = cautions[0];
+  const subject = lead.split(/ (?:interacts|can) /)[0].toLowerCase();
+  const summary = response.summary.toLowerCase().replace(/’/g, "'").includes(subject)
+    ? response.summary
+    : `${response.summary}\n\n${product.name} contains ingredients with known cautions. ${lead}`;
+  const rest = cautions.slice(1);
+  const heading = `Other ingredients in ${product.name}`;
+  const more = (response.learnMore ?? []).filter(s => s.heading !== heading);
+  const learnMore = rest.length ? [{ heading, body: rest.map(c => "- " + c).join("\n") }, ...more] : more;
+  return { ...response, summary, learnMore: learnMore.length ? learnMore : undefined };
+}
+
+const ingredientHay = (p: PeppyProduct) => [p.name, p.summary, ...p.ingredients, compositionText(p.id) ?? ""].join(" ");
 
 function productsContaining(
   pattern: RegExp,
@@ -208,8 +242,7 @@ function productsContaining(
 ): string[] {
   const names: string[] = [];
   for (const p of Array.from(catalog.values())) {
-    const hay = [p.name, p.summary, ...p.ingredients].join(" ");
-    if (pattern.test(hay)) names.push(p.name);
+    if (pattern.test(ingredientHay(p))) names.push(p.name);
   }
   return names;
 }
@@ -230,14 +263,27 @@ export function bloodThinnerResponse(
   const askedLine = asked
     ? `For ${asked.name} specifically: ${
         RISK_INGREDIENTS.some(r =>
-          r.pattern.test(
-            [asked.name, asked.summary, ...asked.ingredients].join(" ")
-          )
+          r.pattern.test(ingredientHay(asked))
         )
           ? "it contains at least one ingredient on that list. Check with your anticoagulation clinician first."
           : "none of its listed ingredients are on that list. It has also never been studied alongside anticoagulants, so the risk is unknown."
       }`
     : "";
+  if (asked && ingredientCautions(asked).length) {
+    return {
+      summary: `${asked.name} contains ingredients with known cautions. ${ingredientCautions(asked)[0]} Check with whoever manages your anticoagulant before starting it.`,
+      sections: cautionSection([asked]),
+      sourceIds: ["ref:medlineplus-blood-thinners"],
+      safety: {
+        level: "caution",
+        title: "Blood thinners",
+        body: "We don't suggest starting any supplement on a blood thinner without your prescriber's OK.",
+      },
+      followUps: ["Which blood thinner do you take?"],
+      suggestions: ["Do Khavinson peptides actually work in humans?"],
+      evidenceNote: "No interaction studies exist for the finished formula; these cautions come from its individual ingredients.",
+    };
+  }
   return {
     summary:
       "Peptide bioregulators themselves have no published interaction studies with blood thinners — that means the risk is unknown, not that it's zero. The clearer concerns are several non-peptide ingredients that can affect bleeding or clotting tests. Check with whoever manages your anticoagulant before starting anything new.",
@@ -249,6 +295,7 @@ export function bloodThinnerResponse(
           "None of our listed ingredients are on the common bleeding-risk list.",
       },
       ...(askedLine ? [{ body: askedLine }] : []),
+      ...cautionSection(mentioned),
       {
         heading: "If you and your clinician decide to go ahead",
         body: "- Start one product at a time.\n- On warfarin, ask whether to recheck your INR after starting or stopping a supplement.\n- Watch for unusual bruising, nosebleeds, bleeding gums, pink or dark urine, or black stools — and call your clinician if they appear.\n- Melatonin should also only be used under medical supervision with blood thinners (NCCIH).",
@@ -291,9 +338,21 @@ export function combinationResponse(
   const product = mentioned[0];
   const second = mentioned[1];
   const withMelatonin = /melatonin/.test(t);
+  const cautioned = mentioned.find(p => ingredientCautions(p).length);
   const withAlcohol = /alcohol|wine|beer|drink(?:ing|s)?\b/.test(t);
   const pName = product?.name ?? "these products";
 
+  if (cautioned) {
+    const pair = second ? `${pName} and ${second.name}` : pName;
+    return {
+      summary: `${cautioned.name} contains ingredients with known interactions. ${ingredientCautions(cautioned)[0]} Check with your pharmacist or doctor before combining ${pair}${second ? "" : " with anything else"}.`,
+      sections: cautionSection(mentioned),
+      sourceIds: ["ref:nccih-supplements-wisely"],
+      followUps: [],
+      suggestions: ["Is it safe with blood thinners?", "Do Khavinson peptides actually work in humans?"],
+      evidenceNote: "No interaction studies exist for the finished formula; these cautions come from its individual ingredients.",
+    };
+  }
   if (withMelatonin) {
     const pineal = product ? PINEAL_PRODUCTS.test(product.name) : false;
     return {
@@ -356,6 +415,22 @@ export function combinationResponse(
 
 export function medicationsResponse(mentioned: PeppyProduct[]): SafetyPart {
   const p = mentioned[0];
+  const cautions = ingredientCautions(p);
+  if (p && cautions.length) {
+    return {
+      summary: `${p.name} contains ingredients that can interact with medicines. ${cautions[0]} Show the full ingredient list to your pharmacist or prescriber before starting.`,
+      sections: cautionSection([p]),
+      sourceIds: ["ref:nccih-supplements-wisely", "ref:fda-supplements-qa"],
+      safety: {
+        level: "caution",
+        title: "Medicines",
+        body: "Check new supplements with your pharmacist or prescriber, and tell them everything you take.",
+      },
+      followUps: ["Which medicines do you take?"],
+      suggestions: ["Is it safe with blood thinners?", "Do Khavinson peptides actually work in humans?"],
+      evidenceNote: "No interaction studies exist for the finished formula; these cautions come from its individual ingredients.",
+    };
+  }
   return {
     summary: `There are no published interaction studies between peptide bioregulators and prescription medicines, so the honest answer is "unknown". ${p ? `For ${p.name}, ` : ""}the practical step is to show the full ingredient list to your pharmacist or prescriber before starting — most interaction concerns come from the non-peptide ingredients (herbs, vitamins, omega-3s).`,
     sections: [
@@ -391,6 +466,20 @@ export function medicationsResponse(mentioned: PeppyProduct[]): SafetyPart {
 
 export function sideEffectsResponse(mentioned: PeppyProduct[]): SafetyPart {
   const p = mentioned[0];
+  const cautions = ingredientCautions(p);
+  if (p && cautions.length) {
+    return {
+      summary: `${p.name} hasn't been through systematic safety studies, but some of its ingredients have known cautions. ${cautions[0]}`,
+      sections: [
+        ...cautionSection([p]),
+        { heading: "What to watch for", body: "- Allergic reactions (rash, itching, swelling) — stop and seek care.\n- Anything new after starting — keep a short log and stop if unsure." },
+      ],
+      sourceIds: ["ref:fda-supplements-qa", "ref:nccih-supplements-wisely"],
+      followUps: [],
+      suggestions: [`Is ${p.name} safe with my medications?`, "Do Khavinson peptides actually work in humans?"],
+      evidenceNote: "No systematic safety studies exist for the finished formula.",
+    };
+  }
   const animal =
     p &&
     /cytomax|calves|young animals|bovine|from young/i.test(

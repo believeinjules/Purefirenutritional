@@ -54,7 +54,7 @@ export const TOPICS: Topic[] = [
     id: "fatigue",
     label: "Energy and tiredness",
     patterns: [
-      /\b(tired\w*|fatigu\w*|exhaust\w*|low energy|no energy|lack of energy|more energy|energy levels?|energy|sluggish|drained|wiped out|afternoon (?:slump|crash|dip)|crash(?:ing)? in the afternoon|run down|worn out|lethargic)\b/i,
+      /\b(tired\w*|fatigu\w*|exhaust\w*|low energy|no energy|lack of energy|more energy|energy levels?|(?<!cellular |mitochondrial )energy(?! (?:metaboli\w*|production))|sluggish|drained|wiped out|afternoon (?:slump|crash|dip)|crash(?:ing)? in the afternoon|run down|worn out|lethargic)\b/i,
     ],
     summary:
       "Ensil combines CoQ10, L-carnitine and B vitamins, nutrients involved in how cells make energy, while Revimite includes iron and B vitamins, which matter if a blood test shows your iron or B12 is low. Tiredness lasting more than 2–3 weeks is worth checking for low iron, B12 or thyroid changes.",
@@ -580,7 +580,7 @@ export const TOPICS: Topic[] = [
       },
       {
         id: "retisil",
-        why: "An eye-focused liquid with blueberry, rosehip and grape seed extracts and zinc.",
+        why: "An eye-focused liquid with bilberry, lingonberry, rosehip and grape seed extracts and zinc.",
         evidenceNote:
           "Retisil as a finished formula hasn't been tested in published trials.",
       },
@@ -1093,7 +1093,7 @@ export const TOPICS: Topic[] = [
         id: "chitomur",
         why: "A Khavinson Cytomax: a natural bladder peptide complex (A-12), believed to support normal bladder function.",
         evidenceNote:
-          "Researchers have investigated organ-specific peptides mostly in cell and animal work; Chitomur as a finished product has no published human trials.",
+          "Two Russian studies from the developers' institute examined Chitomur; they have not been independently replicated.",
       },
     ],
     maxProducts: 2,
@@ -1168,7 +1168,7 @@ export const TOPICS: Topic[] = [
     sections: [
       {
         heading: "What the research says",
-        body: "We couldn't find PubMed-indexed trials of testicular or prostate peptide supplements. The only indexed human studies in this line are 1991 Russian reports on an injectable prostate extract, which tell us little about today's oral products.",
+        body: "We couldn't find PubMed-indexed trials of oral testicular or prostate peptide supplements. Indexed human studies in this area used injectable prostate or testicular preparations, which tell us little about today's oral products.",
       },
     ],
     sourceIds: [],
@@ -1180,7 +1180,7 @@ export const TOPICS: Topic[] = [
         id: "testoluten",
         why: "A natural testicular peptide complex (A-13) the catalog describes for male reproductive function and hormonal balance.",
         evidenceNote:
-          "There are no published human trials of testicular peptide products, including Testoluten.",
+          "Testoluten itself has no published human trials; related testicular peptide research is on other preparations.",
       },
       {
         id: "revilab-ml-07",
@@ -1743,7 +1743,7 @@ export const PRODUCT_EVIDENCE: Record<
     lineage: "a natural testicular peptide complex (A-13)",
     sourceIds: [],
     productNote:
-      "We found no PubMed-indexed human trials of testicular peptide products.",
+      "Testoluten itself has no published human trials.",
   },
   gotratix: {
     lineage: "a natural muscle-tissue peptide complex (A-18)",
@@ -1763,10 +1763,16 @@ export const PRODUCT_EVIDENCE: Record<
       "Panaxod as a finished formula hasn't been tested; the research is on ginseng.",
   },
   retisil: {
-    lineage: "an eye-focused liquid formula with blueberry, rosehip and grape seed extracts and zinc",
-    sourceIds: [],
+    lineage: "an eye-focused liquid formula with bilberry and lingonberry concentrates, rosehip, grape seed and other plant extracts, and zinc",
+    sourceIds: ["pmid:32106548", "pmid:40976557"],
     productNote:
       "Retisil as a finished formula hasn't been tested in published trials.",
+  },
+  digemax: {
+    lineage: "a digestive liquid formula with lactulose, apple and chokeberry concentrates, and herbal extracts including chamomile, peppermint, licorice and St. John's wort",
+    sourceIds: ["pmid:34386514"],
+    productNote:
+      "Digemax as a finished formula hasn't been tested in published trials.",
   },
   olecap: {
     lineage: "a salmon and flaxseed oil omega-3 formula",

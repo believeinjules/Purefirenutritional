@@ -13,6 +13,7 @@
 import { products as codeProducts } from "../client/src/data/products.js";
 import { firestoreDocToPriceable } from "../api/_lib/catalog.js";
 import { resolveFulfillment } from "./fulfillment.js";
+import { getProductFacts } from "./product-facts.js";
 import type { SeoProduct, SeoVariant } from "../client/src/lib/seo/index.js";
 
 export type SeoCatalogEntry = {
@@ -103,7 +104,7 @@ export function mergeFirestoreProduct(
   return {
     id,
     name: priceable.name,
-    description: str(data.description) ?? code?.description ?? "",
+    description: (code && getProductFacts(id)?.catalogCopyFromCode ? code.description : str(data.description)) ?? code?.description ?? "",
     category: str(data.category) ?? code?.category ?? null,
     priceUSD: priceable.priceUSD,
     image: priceable.image ?? code?.image ?? null,

@@ -167,12 +167,13 @@ const DRAFTS: Record<string, Draft> = {
     contains: "herbal ingredients in a chewable truffle",
   },
   digemax: {
-    form: "unknown", subline: NS,
-    snapshot: "A digestive support formula designed to support comfortable digestion and nutrient absorption.",
-    ingredients: [], labelLines: [],
-    focusHeading: "Digestion",
-    focus: "Digestive enzymes break food down into nutrients the gut can absorb.",
-    contains: "digestive support ingredients",
+    form: "liquid", subline: `${NS} · Herbal Liquid`,
+    snapshot: "A digestive liquid formula with lactulose, apple and chokeberry concentrates and herbal extracts.",
+    ingredients: ["Listed ingredients: lactulose; apple and chokeberry juice concentrates; calendula, licorice root, St. John's wort, chamomile, marshmallow root, peppermint, yarrow and fennel extracts."],
+    labelLines: [],
+    focusHeading: "Digestion & gut microbiome",
+    focus: "Lactulose is a sugar that passes to the colon, where gut bacteria ferment it.",
+    contains: "lactulose, fruit concentrates and eight herbal extracts",
   },
   imusil: {
     form: "unknown", subline: NS,
@@ -286,13 +287,13 @@ const DRAFTS: Record<string, Draft> = {
     contains: "kidney support ingredients",
   },
   retisil: {
-    form: "unknown", subline: NS,
-    snapshot: "An eye-health formula with lutein, zeaxanthin and complementary nutrients.",
-    ingredients: ["Listed ingredients include lutein and zeaxanthin."],
+    form: "liquid", subline: `${NS} · Herbal Liquid`,
+    snapshot: "An eye-focused liquid formula with bilberry and lingonberry concentrates, plant extracts and zinc.",
+    ingredients: ["Listed ingredients: bilberry and lingonberry juice concentrates; bilberry, rosehip, grape seed, green tea, licorice root, nettle and schisandra extracts; zinc lactate."],
     labelLines: [],
     focusHeading: "Eyes & retina",
-    focus: "Lutein and zeaxanthin are pigments found naturally in the macula, the central part of the retina.",
-    contains: "lutein, zeaxanthin and complementary nutrients",
+    focus: "Zinc is a trace mineral found in high concentrations in the retina, and bilberry contains polyphenols called anthocyanins.",
+    contains: "bilberry and lingonberry concentrates, plant extracts and zinc",
   },
   rinolax: {
     form: "unknown", subline: NS, noDosage: true,
@@ -389,7 +390,8 @@ function build(id: string, d: Draft): FormulaPdpContent {
     importantInformation: "",
     dosageCourse: !d.noDosage,
     legacyTitle: true,
-    labelLines: d.labelLines,
+    // The facts file's composition is the label list whenever it exists.
+    labelLines: f?.composition?.length ? f.composition : d.labelLines,
     size: d.size,
     form: d.form,
   };

@@ -12,6 +12,7 @@ import { clampText, normalizeForMatch, splitSentences } from "./text.js";
 import type { PeppyProduct } from "./types.js";
 import { isHiddenProduct } from "../hidden-products.js";
 import { resolveFulfillment } from "../fulfillment.js";
+import { compositionFor, getProductFacts } from "../product-facts.js";
 import { plainAudience, verified } from "./product-data.js";
 
 /** Minimal shape shared by products.ts entries and Firestore product docs. */
@@ -145,8 +146,17 @@ export function mergeCatalog(
 ): Map<string, PeppyProduct> {
   const byId = new Map<string, RawCatalogProduct>();
   for (const p of code) byId.set(p.id, p);
-  for (const p of firestore)
-    byId.set(p.id, { ...(byId.get(p.id) ?? {}), ...p, id: p.id });
+  for (const p of firestore) {
+    const local = byId.get(p.id);
+    const merged: RawCatalogProduct = { ...(local ?? {}), ...p, id: p.id };
+    // Composition always comes from shared/product-facts.json, as on the storefront.
+    merged.ingredients = compositionFor(p.id, stringList(merged.ingredients));
+    if (local && getProductFacts(p.id)?.catalogCopyFromCode) {
+      merged.description = local.description;
+      merged.benefits = local.benefits;
+    }
+    byId.set(p.id, merged);
+  }
   return buildCatalog(Array.from(byId.values()));
 }
 

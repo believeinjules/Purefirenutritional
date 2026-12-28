@@ -60,6 +60,15 @@ export interface ProductFacts {
   id: string;
   name: string;
   composition: string[] | null;
+  /**
+   * Manufacturer-printed ingredient list for products whose storefront composition has not been
+   * curated. Pepita uses it only when composition is empty.
+   */
+  manufacturerIngredients?: { text: string; source: string };
+  /** Ingredient-specific safety cautions, also included in pdp.safety. */
+  ingredientCautions?: string[];
+  /** The code catalog's description and benefits replace a stale Firestore copy. */
+  catalogCopyFromCode?: boolean;
   biologicalTarget: string | null;
   manufacturerDirections: {
     text: string | null;
@@ -92,6 +101,19 @@ export const PRODUCT_FACTS: Record<string, ProductFacts> = (FACTS as unknown as 
 
 export function getProductFacts(id: string): ProductFacts | undefined {
   return PRODUCT_FACTS[id];
+}
+
+/** The one composition for a product: the curated composition, else the manufacturer-printed list. */
+export function compositionText(id: string): string | null {
+  const f = PRODUCT_FACTS[id];
+  if (f?.composition?.length) return f.composition.join("; ");
+  return f?.manufacturerIngredients?.text.trim() || null;
+}
+
+/** Ingredients a catalog entry shows: the facts file's composition whenever it has one. */
+export function compositionFor(id: string, fallback: readonly string[] | undefined): string[] {
+  const c = PRODUCT_FACTS[id]?.composition;
+  return c?.length ? [...c] : [...(fallback ?? [])];
 }
 
 /** Directions Pepita may state: verified label text that is exactly what the product page shows. */

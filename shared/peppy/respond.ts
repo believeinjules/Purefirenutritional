@@ -30,11 +30,13 @@ import { aiTier, curatedNeedsAi, isCacheableQuestion, lookupReason, type AiTier 
 import { composeCompareAnswer, mentionsAllComparedProducts } from "./compare-answer.js";
 import { questionDepth, type AnswerDepth } from "./disclosure.js";
 import { cardRelevance, meaningfulScience, productIntentFor, readerLevel } from "./communication.js";
-import { discoveryAnswer } from "./discovery.js";
+import { discoveryAnswer, discoveryCandidates, isWellnessShopping, wellnessAnswer } from "./discovery.js";
+import { withIngredientCautions } from "./safety.js";
 import { cardFindingsFor, withCardScience } from "./card-science.js";
 import { conditionTopic, isMedicalContext, medicalContextProducts, medicalDiscoveryAllowed, presentProducts, scienceKind } from "./presentation.js";
 import { citedSourcesOnly, scoreCitation, stripCitationMarkers } from "./citations.js";
 import { PRODUCT_EVIDENCE, TOPICS_BY_ID } from "./topics.js";
+import { matchGold } from "./gold.js";
 
 /** Only short plain strings in known slots (the profile comes from the browser). */
 export function sanitizeProfile(p: unknown): PeppyProfile | undefined {
@@ -149,6 +151,7 @@ export function llmCandidates(
       alternatives: s.alternatives ?? productAlternatives(s.product.id),
     });
   };
+  if (!analysis.mentioned.length && !analysis.topics.length) for (const c of discoveryCandidates(analysis.message, catalog)) add(c);
   const topic = analysis.topics[0];
   // "Oxidative stress" is a cellular process, not everyday stress.
   const oxidative = topic?.id === "stress" && /\boxidative stress\b/i.test(analysis.message) && analysis.mentioned.length > 0;
@@ -244,6 +247,16 @@ async function answerPeppyUnfiltered(
   const draft = compareDraft
     ? compareDraft
     : applyRelatedTopics(composeFallback(analysis, deps.catalog, live, asked), analysis, deps.catalog);
+
+  // A general wellness shopping question with no dedicated answer is matched against the catalog.
+  const wellness = !compareDraft && !req.productId && isWellnessShopping(analysis) &&
+    (!draft.gold || matchGold(analysis.message)?.intent === "symptom") && !draft.layout &&
+    !analysis.topics.some(t => /^(?:epitalon|course-protocols|khavinson-evidence|bioregulators|revilab-)/.test(t.id))
+    ? wellnessAnswer(analysis, deps.catalog) : null;
+  if (wellness) {
+    meta.directReason = "discovery";
+    return { response: ensureProductNotes(wellness), analysis, meta };
+  }
 
   const directReason = analysis.redFlag
     ? "urgent"
@@ -367,7 +380,10 @@ export async function answerPeppy(
       : productIntentFor(result.analysis.message, result.analysis.history, result.analysis.continuation));
   const science = response.layout ? response.learnMore : meaningfulScience(response.learnMore, response.summary);
   const learnMore = science?.length ? science : undefined;
-  const finished = onlyCitedResearch({ ...response, learnMore, depth, productIntent });
+  const a = result.analysis;
+  const safetyAsk = !a.redFlag && !a.guards.disease && (a.intent === "safety" || !!a.safetyKind) &&
+    !["pregnancy", "pediatric", "drug-replacement", "disease"].includes(a.safetyKind ?? "");
+  const finished = onlyCitedResearch(withIngredientCautions({ ...response, learnMore, depth, productIntent }, a.mentioned, safetyAsk));
   // Every card carries its verified directions, whichever path built it.
   const withFacts = finished.products.some(c => !c.protocol)
     ? { ...finished, products: finished.products.map(c => (c.protocol ? c : { ...c, protocol: protocolLine(c.product.id), alternatives: c.alternatives ?? productAlternatives(c.product.id) })) }

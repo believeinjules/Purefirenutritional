@@ -59,6 +59,27 @@ const PRODUCT_CLAIMS: readonly ProductClaim[] = [
   { sourceId: "pmid:39153379", productIds: ["revilab-anti-age"], claim: "A research review describes carnosine as a dipeptide with antioxidant and anti-glycation properties studied for muscle function and ageing" },
   { sourceId: "pmid:40527450", productIds: ["revilab-pro-elements"], claim: "A research review describes glycine's role in the body's synthesis of glutathione, collagen and nucleotides" },
   { sourceId: "pmid:27259496", productIds: ["revilab-anti-age-serum-5"], claim: "In human skin fibroblasts aged in culture, the AEDG peptide reduced MMP-9, an enzyme that breaks down the skin's supporting matrix" },
+  { sourceId: "pmid:24640697", productIds: ["chitomur"], claim: "In a randomized placebo-controlled study of older men, the bladder peptide bioregulator Chitomur improved urination measures and quality of life" },
+  { sourceId: "pmid:28976156", productIds: ["chitomur"], claim: "In a randomized blind study of older women, Chitomur reduced urinary urgency and improved quality of life" },
+  { sourceId: "pmid:2629662", productIds: ["bonomarlot"], claim: "In an animal model of suppressed blood formation, the related bone marrow peptide preparation haemalin stimulated granulocyte production" },
+  { sourceId: "pmid:28243903", productIds: ["gotratix"], claim: "In animal tissue cultures, a related muscle polypeptide complex stimulated muscle cell renewal" },
+  { sourceId: "pmid:28243903", productIds: ["testoluten"], claim: "In animal tissue cultures, a related testicular polypeptide complex stimulated cell renewal in testicular tissue" },
+  { sourceId: "pmid:28243903", productIds: ["zhenoluten"], claim: "In animal tissue cultures, a related ovarian polypeptide complex stimulated cell renewal in ovarian tissue" },
+  { sourceId: "pmid:28243903", productIds: ["taxorest"], claim: "In animal tissue cultures, a related bronchial polypeptide complex stimulated bronchial cell renewal" },
+  { sourceId: "pmid:1421259", productIds: ["taxorest"], claim: "Oligopeptides isolated from airway tissue sped up relaxation of constricted rat airway strips" },
+  { sourceId: "pmid:25015171", productIds: ["taxorest"], claim: "In human bronchial cell cultures, the synthetic ADEL peptide regulated proteins linked to cell renewal" },
+  { sourceId: "pmid:26390619", productIds: ["cerluten"], claim: "In rat brain cortex cultures, the related brain polypeptide preparation Cortexin stimulated tissue growth" },
+  { sourceId: "pmid:25257443", productIds: ["cerluten"], claim: "In rat brain cortex cultures, Cortexin stimulated expression of serotonin and the cell-renewal marker Ki-67" },
+  { sourceId: "pmid:26390619", productIds: ["libidon"], claim: "In rat prostate tissue cultures, the related prostate polypeptide preparation Prostatilen stimulated tissue growth" },
+  { sourceId: "pmid:26390619", productIds: ["svetinorm"], claim: "In rat liver tissue cultures, the related liver polypeptide preparation Ventvil stimulated tissue growth" },
+  { sourceId: "pmid:32362099", productIds: ["svetinorm"], claim: "A review describes how the liver polypeptide complex Ventvil supported liver function and antioxidant status in animal and laboratory models" },
+  { sourceId: "pmid:25946838", productIds: ["ovagen"], claim: "In ageing kidney cell cultures, the EDL peptide increased cell proliferation and lowered markers of cellular ageing" },
+  { sourceId: "pmid:27909961", productIds: ["ovagen"], claim: "Molecular docking models suggest the EDL peptide could bind a specific DNA sequence" },
+  { sourceId: "pmid:23486591", productIds: ["suprefort"], claim: "In pancreatic cell cultures, the synthetic Pancragen peptide stimulated differentiation factors of pancreatic cells" },
+  { sourceId: "pmid:16206518", productIds: ["stamakort"], claim: "In rats under acute stress, injected gastric cytomedines sped up repair of the stomach lining" },
+  { sourceId: "pmid:32106548", productIds: ["retisil"], claim: "In a 12-week randomized trial, a standardized bilberry extract improved a measure of the eye's focusing muscle after screen work" },
+  { sourceId: "pmid:40976557", productIds: ["retisil"], claim: "A research review describes zinc's high concentration in the retina and its role in retinal structure and function" },
+  { sourceId: "pmid:34386514", productIds: ["digemax"], claim: "A research review describes how low amounts of lactulose act as a prebiotic that encourages beneficial gut bacteria" },
 ];
 
 /** General mechanism statement, used only for peptide products with no product-specific finding. */
@@ -159,7 +180,6 @@ const IDENTITY_OVERRIDES: Record<string, string> = {
   "pinalex-tab": "Pinalex Tab is an eye-focused tablet that combines lutein, astaxanthin, blueberry and taurine with a retinal peptide complex.",
   "alvenorm-forte": "Alvenorm Forte is an herbal liquid with thyme, Iceland moss, licorice root and plantain, traditionally used for the airways.",
   volustom: "Volustom is a dietary fiber formula intended for digestive comfort and regularity.",
-  digemax: "Digemax is a liquid formula with lactulose and herbal extracts intended for comfortable digestion.",
   imusil: "Imusil is a formula with echinacea, vitamin C and probiotic cultures intended to support immune function and skin.",
   "complex-3d": "Complex 3D is an antioxidant blend with vitamins C, E and A, selenium, cysteine and dihydroquercetin.",
   "complex-3r": "Complex 3R is an antioxidant formula that combines dihydroquercetin, resveratrol and coenzyme Q10.",
@@ -253,6 +273,25 @@ export function productIdentity(p: PeppyProduct, lineage?: string): string {
   return sentence(`${p.name}: ${first}`);
 }
 
+const LIMITATIONS: Record<string, string> = {
+  chitomur: "This evidence comes from two Russian studies by the developers' institute that have not been independently replicated.",
+  bonomarlot: "This was early animal research on a related preparation, and Bonomarlot has no published human trials.",
+  gotratix: "This is laboratory research, and there are no published trials of Gotratix itself.",
+  testoluten: "This is laboratory research on a related preparation, and Testoluten itself has no published human trials.",
+  zhenoluten: "This is laboratory research on a related preparation, and Zhenoluten itself has no published human trials.",
+  taxorest: "This is laboratory research on related preparations, and Taxorest itself has no published human trials.",
+  cerluten: "This research used Cortexin, a related preparation, and Cerluten itself has no published human trials.",
+  libidon: "This research used Prostatilen, a related preparation, and Libidon itself has no published human trials.",
+  svetinorm: "This research used Ventvil, a related preparation, and Svetinorm itself has no published human trials.",
+  ovagen: "Most published EDL research concerns kidney cells, and Ovagen itself has no published human trials.",
+  suprefort: "Pancragen is a different, synthetic peptide, and Suprefort itself has no published human trials.",
+  stamakort: "This was an injected preparation studied in rats, and Stamakort itself has no published human trials.",
+  bonothyrk: "This is a general proposed mechanism; no published research has examined a parathyroid peptide complex or Bonothyrk itself.",
+  glandokort: "This is a general proposed mechanism; no published research has examined an adrenal peptide complex on its own or Glandokort itself.",
+  retisil: "That research is on individual ingredients, and the finished Retisil formula has not been tested in published trials.",
+  digemax: "That research is on lactulose alone, and the finished Digemax formula has not been tested in published trials.",
+};
+
 /** One short closing line on what is not established. */
 export function productLimitation(p: PeppyProduct, note?: string): string {
   if (p.id === "pinealon") return "Most of this evidence comes from laboratory research.";
@@ -260,9 +299,8 @@ export function productLimitation(p: PeppyProduct, note?: string): string {
   if (p.id === "endoluten") return "Most of this research used injectable preparations, and Endoluten itself has no published human trials.";
   if (p.id === "vladonix") return "This research used injectable Thymalin and laboratory models rather than Vladonix itself.";
   if (p.id === "visoluten") return "Related human studies used injectable retinal preparations rather than Visoluten itself.";
-  if (p.id === "gotratix") return "There are no published trials of Gotratix itself.";
+  if (LIMITATIONS[p.id]) return LIMITATIONS[p.id];
   if (p.id === "prime-peptide-collagen") return "That research is on collagen in general rather than this finished formula.";
-  if (p.id === "retisil") return "The finished Retisil formula has not been tested in published trials.";
   if (p.id === "revilab-anti-age-serum-5") return "The finished serum has not been tested in published clinical trials.";
   if (p.id === "revilab-pro-elements") return "The finished formula itself has not been tested in published trials.";
   if (!note) {

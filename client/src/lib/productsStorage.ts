@@ -12,6 +12,7 @@ import { adminFetch } from "./adminApi";
 import { products as localProducts } from "@/data/products";
 import { readBundleOverrides } from "@shared/bundle-pricing";
 import { isHiddenProduct } from "@shared/hidden-products";
+import { compositionFor, getProductFacts } from "@shared/product-facts";
 import { resolveFulfillment, type Fulfillment } from "@shared/fulfillment";
 
 export interface ProductVariant {
@@ -63,10 +64,11 @@ function stringList(value: unknown): string[] | undefined {
 }
 
 export function docToProduct(id: string, data: any): Product {
+  const codeCopy = getProductFacts(id)?.catalogCopyFromCode ? localProducts.find((p) => p.id === id) : undefined;
   return {
     id,
     name: data.name,
-    description: data.description,
+    description: codeCopy ? codeCopy.description : data.description,
     category: data.category,
     priceUSD: parseFloat(data.priceUSD ?? data.price_usd) || 0,
     priceEUR: parseFloat(data.priceEUR ?? (data.price_eur ?? 0)) || 0,
@@ -75,8 +77,8 @@ export function docToProduct(id: string, data: any): Product {
     image: data.image ?? undefined,
     imageAlt: data.imageAlt ?? data.image_alt ?? undefined,
     images: stringList(data.images),
-    benefits: data.benefits || [],
-    ingredients: data.ingredients || [],
+    benefits: codeCopy ? codeCopy.benefits ?? [] : data.benefits || [],
+    ingredients: compositionFor(id, data.ingredients || []),
     usage: data.usage || undefined,
     seriesInfo: (data.seriesInfo ?? data.series_info) || undefined,
     in_stock: data.in_stock !== false,

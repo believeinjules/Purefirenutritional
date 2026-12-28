@@ -1272,12 +1272,12 @@ const catalogProducts: Product[] = [
     id: "digemax",
     image: "/products/digimax2.jpg",
     name: "Digemax",
-    description: "Digestive enzyme and support complex for optimal gastrointestinal function. Supports normal digestion and nutrient absorption, and reduces digestive discomfort. Beneficial for those with irregular digestive function.",
+    description: "Digestive liquid formula with lactulose, apple and chokeberry concentrates, and herbal extracts including calendula, licorice, chamomile, marshmallow root, peppermint, yarrow, fennel and St. John's wort. Formulated to support comfortable digestion and everyday digestive regularity.",
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 27,
     priceEUR: 16,
     sizes: 1,
-    benefits: ["Digestive enzyme support", "Nutrient absorption", "Gut comfort", "Gastrointestinal health"]
+    benefits: ["Comfortable digestion", "Gut microbiome support", "Everyday digestive regularity"]
   },
   {
     id: "imusil",
@@ -1551,12 +1551,12 @@ const catalogProducts: Product[] = [
     id: "retisil",
     image: "/products/retisil4.jpg",
     name: "Retisil",
-    description: "Advanced eye health formula with lutein, zeaxanthin, and complementary nutrients for comprehensive visual protection. Supports retinal health, protects against blue light and oxidative damage, maintains macular integrity, and promotes visual acuity. Beneficial for those with high screen exposure, age-related vision changes, or seeking preventive eye care.",
+    description: "Eye-focused liquid formula with bilberry and lingonberry concentrates, rosehip, grape seed, green tea, licorice, nettle and schisandra extracts, and zinc. Formulated to support normal visual function and eye comfort.",
     category: "NUTRITIONAL SUPPLEMENTS",
     priceUSD: 27,
     priceEUR: 16,
     sizes: 1,
-    benefits: ["Retinal protection (lutein/zeaxanthin)", "Blue light defense", "Macular integrity", "Visual acuity support", "Age-related vision protection"]
+    benefits: ["Normal visual function", "Eye comfort during screen work", "Antioxidant support for the eyes"]
   },
   {
     id: "rinolax",

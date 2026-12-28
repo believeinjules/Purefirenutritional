@@ -28,6 +28,8 @@ import {
   type PeppySourceCard,
 } from "./types.js";
 
+const SYMPTOM_FOLLOW_UP = /\b(?:symptoms?|how long|tired\w*|fatigue|been going on|blood tests?|lab tests?|diagnos\w*|restoring function|getting back to normal)\b/i;
+
 export interface ValidationReport {
   droppedSources: string[];
   droppedProducts: string[];
@@ -347,6 +349,9 @@ export function validateLlmAnswer(input: {
       .filter(x => x.body);
 
   const finalSummary = withoutLinks(summaryText) || fromDraft(draft.summary);
+  // A general product question that names no symptom shouldn't be followed up as if it did.
+  const generalGoal = analysis.intent === "product-finding" && !analysis.continuation && !analysis.safetyKind &&
+    !Object.values(analysis.guards).some(Boolean) && !/\b(?:i'm|i am|i've|i have|i feel|my|symptoms?|fatigue|tired\w*|pain\w*|problems?|issues?|trouble|low)\b/i.test(analysis.message);
   const finalScience = science.length
     ? plainSections(science).map(s => ({ ...s, body: fromModel(s.body) }))
     : useDraftScience ? draft.learnMore?.map(s => ({ ...s, body: fromDraft(s.body) })) : undefined;
@@ -365,7 +370,7 @@ export function validateLlmAnswer(input: {
       safety: draft.safety,
       // Verified manufacturer directions stay visible above the answer.
       ...(draft.dosingFacts ? { dosingFacts: draft.dosingFacts } : {}),
-      followUps: followUps.map(withoutLinks).filter(Boolean),
+      followUps: followUps.map(withoutLinks).filter(q => q && !(generalGoal && SYMPTOM_FOLLOW_UP.test(q))),
       suggestions: suggestions.map(withoutLinks).filter(Boolean),
       products,
       productIntent,

@@ -362,6 +362,17 @@ function classifyFamilyAndType(
       manufacturer: "Peptides",
     };
   }
+  if (lowerId === "retisil" || lowerId === "digemax") {
+    return {
+      family: category || "Dietary supplement",
+      shortFamily: "Supplement",
+      formulaType: "Nutritional formulation",
+      shortFormulaType: "Nutritional formula",
+      verifiedPackageLabel: "120 mL bottle",
+      dosageForm: "Liquid",
+      manufacturer: "Peptides",
+    };
+  }
   return {
     family: category || "Dietary supplement",
     shortFamily: "Supplement",
@@ -386,6 +397,9 @@ const PRODUCT_SOURCE_IDS: Record<string, string[]> = {
   sigumir: ["pmid:34834147"],
   cartalax: ["pmid:34834147"],
   visoluten: ["pmid:34834147"],
+  retisil: ["pmid:32106548", "pmid:40976557"],
+  digemax: ["pmid:34386514"],
+  chitomur: ["pmid:24640697", "pmid:28976156"],
 };
 
 function resolveResearchSources(productId: string, systems: string[]): CompareSourceLink[] {
@@ -472,6 +486,31 @@ function buildEvidenceRecord(
     };
   }
 
+  if (id === "retisil" || id === "digemax") {
+    return {
+      relatedResearchStatus: "General nutrient research",
+      directOralEvidenceStatus: "Limited — no finished-product RCTs",
+      exactOralFormulation: "No published human clinical trials evaluate this finished formula.",
+      relatedIngredient: facts?.evidence ?? "",
+      preclinical: "Related research concerns individual ingredients rather than this combination.",
+      humanStudies: "No published human trials of the finished formula.",
+      unestablished: "The effects and long-term safety of this combination in people remain unestablished.",
+      sources,
+    };
+  }
+  if (id === "chitomur") {
+    return {
+      relatedResearchStatus: "Small human & preclinical",
+      directOralEvidenceStatus: "Small manufacturer studies only",
+      exactOralFormulation: "Two Russian studies from the developers' institute examined Chitomur in older adults; they have not been independently replicated.",
+      relatedIngredient: "A related injectable bladder polypeptide drug, Vesusten, has been reviewed separately.",
+      preclinical: "Bladder peptide research also includes laboratory work from the originating research group.",
+      humanStudies: "Two randomized Russian studies in older adults; sample sizes are not given in the abstracts.",
+      unestablished: "Independent confirmation and long-term safety remain unestablished.",
+      sources,
+    };
+  }
+
   return {
     relatedResearchStatus: isBrain ? "Lab & review literature" : "Limited",
     directOralEvidenceStatus: "Limited — no finished-product RCTs",
@@ -543,6 +582,7 @@ export function buildCompareRecord(product: CompareProductInput): CompareProduct
   } else {
     cautions.push("See product label for full warnings, excipients, and allergen information.");
   }
+  if (facts?.ingredientCautions?.length) cautions.push(...facts.ingredientCautions);
   if (!labelDirectionsVerified) {
     cautions.push("Label schedule varies by packaging edition; follow the insert on your bottle.");
   }

@@ -14,6 +14,7 @@ import {
   ASSISTANT_DISCLAIMER,
   detectGuards,
   detectRedFlag,
+  DISEASE_TERMS,
   isCompliantEvidenceNote,
   isCompliantProductCopy,
   productsBlockedBy,
@@ -58,6 +59,7 @@ import {
   medicationsResponse,
   pediatricResponse,
   pregnancyResponse,
+  ingredientCautions,
   sideEffectsResponse,
   urgentResponse,
 } from "./safety.js";
@@ -1084,7 +1086,11 @@ export function composeFallback(
     ...base(analysis),
     summary: live.length
       ? "I don't have a curated, fact-checked summary for that question yet, so I won't guess at an answer. The closest matches on PubMed are under Explore the science — I haven't summarised them, so open the abstracts and check the study type before drawing conclusions."
-      : "I don't have curated research on that specific question yet, so I'd rather not guess. If you tell me a bit more — the symptom or goal, how long it's been going on, and any medicines you take — I can point you to what the research says on related topics, or you can ask your clinician.",
+      : analysis.intent === "product-finding" && !DISEASE_TERMS.test(analysis.message)
+        ? "I don't have curated research on that specific question yet, so I'd rather not guess. If you tell me which wellness goal you have in mind, I can point you to related products and what the research says."
+        : /\b(?:metaboli\w*|cellular energy|energy production|mitochondri\w*)\b/i.test(analysis.message)
+        ? "Metabolism is the set of processes the body uses to turn nutrients into energy and building materials. Cells produce energy in their mitochondria, the thyroid helps set the pace, the pancreas helps the body use glucose, and the liver processes and stores nutrients."
+        : "I don't have curated research on that specific question yet, so I'd rather not guess. If you tell me a bit more — the symptom or goal, how long it's been going on, and any medicines you take — I can point you to what the research says on related topics, or you can ask your clinician.",
     sections: [],
     research: live,
     evidenceNote: live.length
@@ -1092,7 +1098,7 @@ export function composeFallback(
       : undefined,
     followUps: live.length
       ? []
-      : ["What's the main symptom or goal, and how long has it been going on?"],
+      : [analysis.intent === "product-finding" && !DISEASE_TERMS.test(analysis.message) ? "Which wellness goal would you like to support?" : /\b(?:metaboli\w*|cellular energy|energy production|mitochondri\w*)\b/i.test(analysis.message) ? "Which part of metabolism would you like to explore?" : "What's the main symptom or goal, and how long has it been going on?"],
     suggestions: suggestionFor(undefined, used),
   };
 }
@@ -1417,13 +1423,16 @@ function composeProductAnswer(
       : isKhavinsonPeptide(record)
         ? sideEffectsResponse([product]).summary
         : `${product.name} hasn't been through systematic safety studies, so its side effects aren't well documented.`;
-    summary = `${lead} Stop and seek care for signs of an allergic reaction, such as a rash, itching or swelling.`;
+    const cautions = ingredientCautions(product);
+    if (cautions.length) {
+      summary = `${product.name} contains ingredients with known cautions. ${cautions[0]} Check with your pharmacist or doctor before ${combining ? "combining it with anything else" : "using it"}.`;
+    } else summary = `${lead} Stop and seek care for signs of an allergic reaction, such as a rash, itching or swelling.`;
   } else if (ingredientsAsked) {
     summary = ingredientsAsked;
     science = productScience(product, record, research, ev, summary).filter(s => s.heading !== "Composition");
   } else if (analysis.intent === "evidence") {
     const findings = productFindings(record, research, 2);
-    const lead = limitation.includes(product.name) ? limitation : `${product.name} has no published trials as a finished product.`;
+    const lead = product.id === "chitomur" ? "Chitomur has been examined in two Russian studies from the developers' institute, which have not been independently replicated." : limitation.includes(product.name) ? limitation : `${product.name} has no published trials as a finished product.`;
     // Name the outcome the customer asked about, not the product's usual topic.
     const askedOutcome = topicScores(analysis.message.split(product.name).join(" ")).find(t => t.products.length > 0 && !/^(?:course-protocols|khavinson-evidence|bioregulators|epitalon|revilab-)/.test(t.id));
     const outcome = askedOutcome ?? topic;

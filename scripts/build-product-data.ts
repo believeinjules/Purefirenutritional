@@ -131,6 +131,8 @@ function withFacts(out: ProductDataRecord): ProductDataRecord {
   if (!f) return out;
   const fsrc = `shared/product-facts.json (${f.verificationStatus}): ${f.sources.filter(s => s.type !== "course").map(s => s.url).join(" ; ")}`.trim();
   if (f.composition?.length) out.ingredients = ok(f.composition.join("; "), fsrc);
+  else if (f.manufacturerIngredients) out.ingredients = ok(f.manufacturerIngredients.text, f.manufacturerIngredients.source);
+  else if (out.ingredients.status === "verified") out.ingredients = cand(out.ingredients.value, out.ingredients.source ?? "");
   const label = pepitaDirections(out.id);
   out.schedules = out.schedules.filter(s => s.protocolType !== "label");
   if (label) {

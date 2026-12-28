@@ -130,8 +130,32 @@ export const CARD_FINDINGS: readonly CardFinding[] = [
     claim: "In white blood cells from older adults, the Prostamax peptide loosened densely packed chromatin and activated ribosomal genes" },
   { sourceId: "pmid:27909961", sequence: "EDL", studied: "the EDL peptide", subject: GENES,
     claim: "Molecular docking models suggest the EDL peptide could bind a specific DNA sequence" },
+  { sourceId: "pmid:2629662", productIds: ["bonomarlot"], studied: "the related bone marrow peptide preparation haemalin", subject: /\b(?:bone marrow|blood|hematopoie\w*|haematopoie\w*)\b/i,
+    claim: "In an animal model of suppressed blood formation, the related bone marrow peptide preparation haemalin stimulated granulocyte production" },
+  { sourceId: "pmid:28243903", productIds: ["gotratix"], studied: "a related muscle polypeptide complex", subject: /\b(?:muscles?|recovery|exercise)\b/i,
+    claim: "In animal tissue cultures, a related muscle polypeptide complex stimulated muscle cell renewal" },
+  { sourceId: "pmid:28243903", productIds: ["testoluten"], studied: "a related testicular polypeptide complex", subject: /\b(?:testic\w*|testes|male|men'?s)\b/i,
+    claim: "In animal tissue cultures, a related testicular polypeptide complex stimulated cell renewal in testicular tissue" },
+  { sourceId: "pmid:28243903", productIds: ["zhenoluten"], studied: "a related ovarian polypeptide complex", subject: /\b(?:ovar\w*|women'?s?|female)\b/i,
+    claim: "In animal tissue cultures, a related ovarian polypeptide complex stimulated cell renewal in ovarian tissue" },
+  { sourceId: "pmid:28243903", productIds: ["taxorest"], studied: "a related bronchial polypeptide complex", subject: RESPIRATORY,
+    claim: "In animal tissue cultures, a related bronchial polypeptide complex stimulated bronchial cell renewal" },
+  { sourceId: "pmid:26390619", productIds: ["cerluten"], studied: "the related brain polypeptide preparation Cortexin", subject: BRAIN,
+    claim: "In rat brain cortex cultures, the related brain polypeptide preparation Cortexin stimulated tissue growth" },
+  { sourceId: "pmid:26390619", productIds: ["libidon"], studied: "the related prostate polypeptide preparation Prostatilen", subject: /\b(?:prostate|male|men'?s)\b/i,
+    claim: "In rat prostate tissue cultures, the related prostate polypeptide preparation Prostatilen stimulated tissue growth" },
+  { sourceId: "pmid:26390619", productIds: ["svetinorm"], studied: "the related liver polypeptide preparation Ventvil", subject: /\b(?:liver|hepatic)\b/i,
+    claim: "In rat liver tissue cultures, the related liver polypeptide preparation Ventvil stimulated tissue growth" },
+  { sourceId: "pmid:23486591", productIds: ["suprefort"], studied: "the synthetic Pancragen peptide", subject: /\b(?:pancrea\w*|glucose|metaboli\w*)\b/i,
+    claim: "In pancreatic cell cultures, the synthetic Pancragen peptide stimulated differentiation factors of pancreatic cells" },
+  { sourceId: "pmid:16206518", productIds: ["stamakort"], studied: "injected gastric cytomedines", subject: /\b(?:stomach|gastric|digest\w*)\b/i,
+    claim: "In rats under acute stress, injected gastric cytomedines sped up repair of the stomach lining" },
   // Nutrients
-  { sourceId: "pmid:24389208", productIds: ["ensil", "complex-3r"], studied: "coenzyme Q10", subject: /\b(?:energy|fatigue|tired\w*|vitality|mitochondri\w*|antioxidant\w*|heart)\b/i,
+  { sourceId: "pmid:32106548", productIds: ["retisil"], studied: "a standardized bilberry extract", subject: /\b(?:eyes?|vision|visual|retina\w*|screens?)\b/i,
+    claim: "In a 12-week randomized trial, a standardized bilberry extract improved a measure of the eye's focusing muscle after screen work" },
+  { sourceId: "pmid:34386514", productIds: ["digemax"], studied: "lactulose", subject: /\b(?:digest\w*|gut|microbiome|regularity)\b/i,
+    claim: "A research review describes how low amounts of lactulose act as a prebiotic that encourages beneficial gut bacteria" },
+  { sourceId: "pmid:24389208", productIds: ["ensil", "complex-3r"], studied: "coenzyme Q10", subject: /\b(?:energy|fatigue|tired\w*|vitality|mitochondri\w*|antioxidant\w*|heart|metaboli\w*)\b/i,
     claim: "A research review describes coenzyme Q10's role in mitochondrial energy production and its antioxidant activity" },
   { sourceId: "pmid:29624410", ingredient: /panax ginseng/i, studied: "ginseng", subject: ENERGY,
     claim: "A systematic review of 10 studies found modest evidence that ginseng reduces fatigue" },
@@ -183,7 +207,9 @@ function mechanismFor(card: PeppyProductSuggestion, question: string, named: boo
   const findings = available
     // Don't repeat a study the answer already cites.
     .filter(f => !cited.has(f.sourceId) && !shown.has(f.claim) && !answer.includes(f.claim))
-    .filter(f => (named ? f.subject.test(purpose) : f.subject.test(question)));
+    .filter(f => (named ? f.subject.test(purpose) : f.subject.test(question)))
+    // A general metabolism question isn't a question about fatigue.
+    .filter(f => !(f.subject === ENERGY && /\b(?:metaboli\w*|cellular|mitochondri\w*)\b/i.test(question) && !/\b(?:fatigue|tired\w*)\b/i.test(question)));
   // Findings that also match the product's own documented purpose come first.
   const fit = (f: CardFinding) => (f.subject.test(primary) ? 2 : 0) + (f.subject.test(purpose) ? 1 : 0) - (f.secondary ? 4 : 0);
   findings.sort((x, y) => fit(y) - fit(x));

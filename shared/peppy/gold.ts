@@ -437,7 +437,7 @@ export function goldResponse(
   const products = g.products
     .map(gp => {
       const product = catalog.get(gp.id);
-      return product ? enrich({ product, why: gp.relevance, evidenceNote: "The finished product has no published trials." }) : null;
+      return product ? enrich({ product, why: gp.relevance, evidenceNote: gp.id === "chitomur" ? "Two Russian studies from the developers' institute examined Chitomur; they have not been independently replicated." : "The finished product has no published trials." }) : null;
     })
     .filter((x): x is PeppyProductSuggestion => !!x);
   const sold = (id: string | null) => !!(id && catalog.has(id));

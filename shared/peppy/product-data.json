@@ -4858,8 +4858,8 @@
       "schedules": [],
       "ingredients": {
         "status": "verified",
-        "value": "water; apple juice ( Malus silvestris ) concentrate; lactulose; fructose; chokeberry juice ( Aronia melanocarpa ) concentrate; sodium alginate (thickener); calendula flower ( Calendula officinalis ) extract; liquorice root ( Glycyrrhiza glabra ) extract; citric acid (acidity regulator); St. Johns wort plant ( Hypericum perforatum ) extract; chamomile flower extract ( M atricaria Chamomilla ); marsh-mallow ( Althaea officinalis ) root extract; peppermint leaf ( Mentha piperita ) extract; common yarrow plant ( Achillea millefolium ) extract; fennel seed ( Foeniculum vulgare ) extract; preservatives: potassium sorbate, sodium benzoate. Source of lactulose, glycyrrhizinic acid and polyphenols.",
-        "source": "RD 2026-10-13: https://peptideproduct.com/catalog/treatment_and_prophylactic/digemax/"
+        "value": "Water; Apple (Malus sylvestris) juice concentrate; Lactulose; Fructose; Chokeberry (Aronia melanocarpa) juice concentrate; Sodium alginate (thickener); Calendula flower (Calendula officinalis) extract; Licorice root (Glycyrrhiza glabra) extract; Citric acid (acidity regulator); St. John's wort (Hypericum perforatum) extract; Chamomile flower (Matricaria chamomilla) extract; Marshmallow root (Althaea officinalis) extract; Peppermint leaf (Mentha piperita) extract; Yarrow (Achillea millefolium) extract; Fennel seed (Foeniculum vulgare) extract; Potassium sorbate and sodium benzoate (preservatives)",
+        "source": "shared/product-facts.json (unaudited): https://peptideproduct.com/catalog/treatment_and_prophylactic/digemax/"
       },
       "quantities": {
         "status": "unverified",
@@ -6175,8 +6175,8 @@
       "schedules": [],
       "ingredients": {
         "status": "verified",
-        "value": "water; cranberry juice ( Vaccinium vitis-idaea ) concentrate; fructose; blueberry juice ( Vaccinium myrtillus ) concentrate; rosehip ( Rosae fructus ) fruit extract; blueberry ( Vaccinium myrtillus ) fruit extract; grape seed ( Vitis vinifera ) extract; green tea leaf ( Camellia sinensis ) extract; liquorice root ( Glycyrrhiza glabra ) extract; nettle leaf ( Urtica dioica ) extract; zinc lactate; magnolia berry seed ( Schisandra chinensis ) extract; preservatives: potassium sorbate, sodium benzoate. An additional source of zinc, glycyrrhizic acid, polyphenolic compounds.",
-        "source": "RD 2026-10-13: https://peptideproduct.com/catalog/treatment_and_prophylactic/retisil/"
+        "value": "Water; Lingonberry (Vaccinium vitis-idaea) juice concentrate; Fructose; Bilberry (Vaccinium myrtillus) juice concentrate; Rosehip (Rosae fructus) fruit extract; Bilberry (Vaccinium myrtillus) fruit extract; Grape seed (Vitis vinifera) extract; Green tea leaf (Camellia sinensis) extract; Licorice root (Glycyrrhiza glabra) extract; Nettle leaf (Urtica dioica) extract; Zinc lactate; Schisandra (Schisandra chinensis) seed extract; Potassium sorbate and sodium benzoate (preservatives)",
+        "source": "shared/product-facts.json (unaudited): https://peptideproduct.com/catalog/treatment_and_prophylactic/retisil/"
       },
       "quantities": {
         "status": "unverified",
