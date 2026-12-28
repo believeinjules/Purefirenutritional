@@ -395,7 +395,8 @@ function answerDepth(response: PeppyResponse, analysis: Analysis): AnswerDepth {
 
 /** Keeps only studies that directly support a statement in the answer or its science section. */
 function onlyCitedResearch(response: PeppyResponse): PeppyResponse {
-  if (!response.research.length || response.layout || response.mode === "urgent") return response;
+  if (response.layout || response.mode === "urgent") return response;
+  if (!response.research.length) return { ...response, products: cardResearch(response.products, []) };
   const learnMore = response.learnMore ?? [];
   const passages = [response.summary, ...learnMore.map(s => s.body)];
   const hasMarkers = passages.some(p => /\[\d+\]/.test(p));
@@ -419,5 +420,15 @@ function onlyCitedResearch(response: PeppyResponse): PeppyResponse {
     learnMore: response.learnMore ? learnMore.map((s, i) => ({ ...s, body: clamp(cited.passages[i + 1]) })) : undefined,
     sections: response.sections.map(s => (s.body.includes("[") ? { ...s, body: stripCitationMarkers(s.body) } : s)),
     research,
+    products: cardResearch(response.products, research),
   };
+}
+
+/** A card's details list only studies the answer itself cites. */
+function cardResearch(products: PeppyProductSuggestion[], cited: PeppyResponse["research"]): PeppyProductSuggestion[] {
+  return products.map(p => {
+    if (!p.research?.length) return p;
+    const kept = p.research.filter(r => cited.some(c => c.id === r.id));
+    return { ...p, research: kept.length ? kept : undefined };
+  });
 }

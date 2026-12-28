@@ -47,6 +47,8 @@ describe("goal-based discovery", () => {
       expect(ids(response), q).toContain("revilab-anti-age-serum-5");
       expect(ids(response), q).toContain("prime-peptide-collagen");
       expect(response.discoveryLink?.href).toBe("/products/goal/skin-hair-beauty");
+      expect(response.summary, q).not.toMatch(/\bhair\b/i);
+      expect(response.products.every(p => !p.research?.length)).toBe(true);
     }
   });
 
