@@ -9,6 +9,7 @@ import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import type { PeppyMeta } from "../../../shared/peppy/respond.js";
 import type { PeppyResponse } from "../../../shared/peppy/types.js";
 import type { LlmConfig, LlmUsage } from "./llm.js";
+import type { GuardedCall } from "./guarded-llm.js";
 
 /** live_ai: model answer. direct: intentionally curated (safety, policy, curated). fallback: AI was expected but unavailable. */
 export type PeppyOutcome = "live_ai" | "direct" | "fallback";
@@ -30,6 +31,12 @@ export interface PeppyEvent {
   llmError?: string;
   llmFailure?: PeppyMeta["llmFailure"];
   usage?: LlmUsage;
+  tier?: PeppyMeta["tier"];
+  costMicros?: number;
+  cached?: boolean;
+  blocked?: GuardedCall["blocked"];
+  failureKind?: GuardedCall["failure"];
+  conversationId?: string;
   topics: string[];
   sources: number;
   products: number;
@@ -44,16 +51,24 @@ export function peppyEvent(input: {
   meta: PeppyMeta;
   llmConfig: Pick<LlmConfig, "provider" | "model"> | null;
   usage?: LlmUsage;
+  call?: GuardedCall;
+  conversationId?: string;
   ms: number;
 }): PeppyEvent {
-  const { response, meta, llmConfig, usage, ms } = input;
+  const { response, meta, llmConfig, usage, call, conversationId, ms } = input;
   return {
     evt: "peppy",
     outcome: peppyOutcome(meta),
     mode: response.mode,
     llm: meta.llm,
     provider: llmConfig?.provider ?? null,
-    model: llmConfig?.model ?? null,
+    model: call?.model ?? llmConfig?.model ?? null,
+    ...(meta.tier ? { tier: meta.tier } : {}),
+    ...(call?.costMicros ? { costMicros: call.costMicros } : {}),
+    ...(call?.cached ? { cached: true } : {}),
+    ...(call?.blocked ? { blocked: call.blocked } : {}),
+    ...(call?.failure ? { failureKind: call.failure } : {}),
+    ...(conversationId ? { conversationId } : {}),
     ...(meta.directReason ? { directReason: meta.directReason } : {}),
     ...(meta.llmError ? { llmError: meta.llmError } : {}),
     ...(meta.llmFailure ? { llmFailure: meta.llmFailure } : {}),
@@ -77,6 +92,7 @@ export function logPeppyEvent(event: PeppyEvent): void {
 const fieldKey = (s: string) => s.replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 60) || "unknown";
 
 export function failureKey(event: PeppyEvent): string {
+  if (event.blocked) return fieldKey(`blocked_${event.blocked}`);
   const f = event.llmFailure;
   if (f?.status) return fieldKey(`http_${f.status}_${f.code ?? f.type ?? "unknown"}`);
   if (event.llm === "error") return event.llmError === "timeout" ? "timeout" : "error_other";
@@ -92,6 +108,11 @@ export function metricsUpdate(event: PeppyEvent, env: string, now: Date) {
     updatedAt: now,
     total: inc(),
     outcomes: { [event.outcome]: inc() },
+    latencyMs: inc(event.ms),
+    ...(event.tier ? { tiers: { [event.tier]: inc() } } : {}),
+    ...(event.cached ? { cacheHits: inc() } : {}),
+    ...(event.costMicros ? { costMicros: inc(event.costMicros) } : {}),
+    ...(event.failureKind ? { failureKinds: { [event.failureKind]: inc() } } : {}),
     ...(event.directReason ? { directReasons: { [fieldKey(event.directReason)]: inc() } } : {}),
     ...(event.outcome === "fallback"
       ? {
@@ -115,9 +136,25 @@ export function metricsUpdate(event: PeppyEvent, env: string, now: Date) {
           tokens: {
             input: inc(event.usage.inputTokens),
             cachedInput: inc(event.usage.cachedInputTokens),
+            cacheWrite: inc(event.usage.cacheWriteTokens ?? 0),
             output: inc(event.usage.outputTokens),
             reasoning: inc(event.usage.reasoningTokens),
           },
+          llmCalls: inc(),
+          llmLatencyMs: inc(event.usage.ms),
+          ...(event.model
+            ? {
+                models: {
+                  [fieldKey(event.model)]: {
+                    calls: inc(),
+                    input: inc(event.usage.inputTokens),
+                    output: inc(event.usage.outputTokens),
+                    costMicros: inc(event.costMicros ?? 0),
+                    latencyMs: inc(event.usage.ms),
+                  },
+                },
+              }
+            : {}),
         }
       : {}),
   };
@@ -135,7 +172,22 @@ export async function recordPeppyMetrics(
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const id = `${env}_${now.toISOString().slice(0, 10)}`;
-    const write = db.collection("peppy_metrics").doc(id).set(metricsUpdate(event, env, now), { merge: true });
+    const writes: Promise<unknown>[] = [db.collection("peppy_metrics").doc(id).set(metricsUpdate(event, env, now), { merge: true })];
+    if (event.conversationId && event.costMicros) {
+      writes.push(
+        db.collection("peppy_conversations").doc(`${env}_${event.conversationId}`).set(
+          {
+            env,
+            calls: FieldValue.increment(1),
+            costMicros: FieldValue.increment(event.costMicros),
+            updatedAt: now,
+            expiresAt: new Date(now.getTime() + 90 * 864e5),
+          },
+          { merge: true }
+        )
+      );
+    }
+    const write = Promise.all(writes);
     await Promise.race([
       write,
       new Promise((_, reject) => {

@@ -1,7 +1,10 @@
 /**
  * LLM provider adapter (plain fetch, no SDK). Configured entirely by env vars:
  *   PEPPY_LLM_PROVIDER  openai | xai | gemini | none   (default: first provider with a key set)
- *   PEPPY_MODEL         model id override (defaults below)
+ *   PEPPY_MODEL         model id for scientific and general answers (defaults below)
+ *   PEPPY_ROUTINE_MODEL model id for routine questions (default gpt-6-luna on OpenAI)
+ *   PEPPY_ROUTINE_ROUTING on | off (default off until the routine model is validated live)
+ *   PEPPY_PROMPT_CACHE  on | off (default on; off disables OpenAI prompt caching)
  *   OPENAI_API_KEY / XAI_API_KEY / GEMINI_API_KEY
  *   PEPPY_LLM_TIMEOUT_MS (default 15000)
  * No key → null → the endpoint serves the deterministic answer (never an error).
@@ -16,7 +19,13 @@ export interface LlmConfig {
   model: string;
   apiKey: string;
   timeoutMs: number;
+  /** Cheaper model for routine questions; absent while routine routing is off. */
+  routineModel?: string;
+  promptCache?: boolean;
 }
+
+export const DEFAULT_ROUTINE_MODEL = "gpt-6-luna";
+export const MAX_COMPLETION_TOKENS = 3000;
 
 export const DEFAULT_MODELS: Record<LlmProvider, string> = {
   // OpenAI's listed replacement for gpt-5-mini, which was shut down on 2026-12-11.
@@ -52,7 +61,21 @@ export function resolveLlmConfig(
       Number.isFinite(timeout) && timeout >= 2000 && timeout <= 25000
         ? timeout
         : 15000,
+    ...(env.PEPPY_ROUTINE_ROUTING?.trim().toLowerCase() === "on" && (provider === "openai" || env.PEPPY_ROUTINE_MODEL?.trim())
+      ? { routineModel: env.PEPPY_ROUTINE_MODEL?.trim() || DEFAULT_ROUTINE_MODEL }
+      : {}),
+    ...(env.PEPPY_PROMPT_CACHE?.trim().toLowerCase() === "off" ? { promptCache: false } : {}),
   };
+}
+
+/** The config for one question: the routine model only for routine questions when enabled. */
+export function configForTier(cfg: LlmConfig, tier: "routine" | "complex" | undefined): LlmConfig {
+  return tier === "routine" && cfg.routineModel ? { ...cfg, model: cfg.routineModel } : cfg;
+}
+
+/** GPT-5.6 and later bill cache writes, so only the stable instructions are cached. */
+function explicitCaching(cfg: LlmConfig): boolean {
+  return cfg.provider === "openai" && /^gpt-(?:5\.[6-9]|[6-9]|\d{2,})/.test(cfg.model);
 }
 
 type FetchLike = (
@@ -81,7 +104,8 @@ function reasoningParams(cfg: LlmConfig): Record<string, unknown> {
 
 export function buildRequest(
   cfg: LlmConfig,
-  ctx: LlmContext
+  ctx: LlmContext,
+  safetyId?: string
 ): { url: string; headers: Record<string, string>; body: unknown } {
   if (cfg.provider === "gemini") {
     return {
@@ -112,12 +136,28 @@ export function buildRequest(
     },
     body: {
       model: cfg.model,
-      messages: [
-        { role: "system", content: ctx.system },
-        { role: "user", content: ctx.user },
-      ],
+      messages: explicitCaching(cfg)
+        ? [
+            {
+              role: "developer",
+              content: [
+                {
+                  type: "text",
+                  text: ctx.system,
+                  ...(cfg.promptCache === false ? {} : { prompt_cache_breakpoint: { mode: "explicit" } }),
+                },
+              ],
+            },
+            { role: "user", content: ctx.user },
+          ]
+        : [
+            { role: "system", content: ctx.system },
+            { role: "user", content: ctx.user },
+          ],
+      ...(explicitCaching(cfg) ? { prompt_cache_options: { mode: "explicit", ttl: "30m" } } : {}),
+      ...(cfg.provider === "openai" && safetyId ? { safety_identifier: safetyId } : {}),
       response_format: { type: "json_object" },
-      max_completion_tokens: 3000,
+      max_completion_tokens: MAX_COMPLETION_TOKENS,
       ...reasoningParams(cfg),
     },
   };
@@ -143,6 +183,7 @@ export function extractText(cfg: LlmConfig, payload: unknown): string {
 export interface LlmUsage {
   inputTokens: number;
   cachedInputTokens: number;
+  cacheWriteTokens?: number;
   outputTokens: number;
   reasoningTokens: number;
   ms: number;
@@ -156,7 +197,7 @@ export function extractUsage(cfg: LlmConfig, payload: unknown, ms: number): LlmU
     usage?: {
       prompt_tokens?: unknown;
       completion_tokens?: unknown;
-      prompt_tokens_details?: { cached_tokens?: unknown };
+      prompt_tokens_details?: { cached_tokens?: unknown; cache_write_tokens?: unknown };
       completion_tokens_details?: { reasoning_tokens?: unknown };
     };
     usageMetadata?: { promptTokenCount?: unknown; candidatesTokenCount?: unknown; cachedContentTokenCount?: unknown; thoughtsTokenCount?: unknown };
@@ -180,6 +221,7 @@ export function extractUsage(cfg: LlmConfig, payload: unknown, ms: number): LlmU
   return {
     inputTokens: count(u.prompt_tokens),
     cachedInputTokens: count(u.prompt_tokens_details?.cached_tokens),
+    cacheWriteTokens: count(u.prompt_tokens_details?.cache_write_tokens),
     outputTokens: count(u.completion_tokens),
     reasoningTokens: count(u.completion_tokens_details?.reasoning_tokens),
     ms,
@@ -233,10 +275,11 @@ async function readFailure(cfg: LlmConfig, res: Awaited<ReturnType<FetchLike>>):
 export function makeLlmCaller(
   cfg: LlmConfig,
   fetchImpl: FetchLike = globalThis.fetch as unknown as FetchLike,
-  onUsage?: (usage: LlmUsage) => void
+  onUsage?: (usage: LlmUsage) => void,
+  safetyId?: string
 ) {
   return async (ctx: LlmContext): Promise<string> => {
-    const req = buildRequest(cfg, ctx);
+    const req = buildRequest(cfg, ctx, safetyId);
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), cfg.timeoutMs);
     const started = Date.now();

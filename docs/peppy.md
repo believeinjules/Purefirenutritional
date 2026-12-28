@@ -35,6 +35,16 @@ with the code catalog (`client/src/lib/peppyClient.ts`), so the page never shows
 | `GEMINI_API_KEY` | Google AI Studio key (aistudio.google.com/apikey). Default model `gemini-flash-latest`. |
 | `PEPPY_MODEL` | Override the model id for the chosen provider. |
 | `PEPPY_LLM_TIMEOUT_MS` | LLM timeout, 2000–25000 (default 15000). |
+| `PEPPY_ROUTINE_ROUTING` | `on` sends routine questions to `PEPPY_ROUTINE_MODEL`. Default off: every AI answer uses `PEPPY_MODEL`. |
+| `PEPPY_ROUTINE_MODEL` | Routine model (default `gpt-6-luna`). |
+| `PEPPY_MONTHLY_BUDGET_USD` | Production monthly AI limit (default 10). |
+| `PEPPY_DAILY_BUDGET_USD` | Production daily AI limit (default 20% of the monthly limit). |
+| `PEPPY_NONPROD_MONTHLY_BUDGET_USD` | Monthly AI limit for preview and for development, each (default 1). |
+| `PEPPY_CLIENT_DAILY_AI_LIMIT` | Paid AI calls per client per day (default 30). |
+| `PEPPY_ALERT_EMAIL` | Recipient of budget and outage alerts (default: the order notification address). |
+| `PEPPY_MODEL_PRICING` | `input,output[,cachedInput]` USD per 1M tokens for `PEPPY_MODEL` when it isn't in `cost.ts`. |
+| `PEPPY_PROMPT_CACHE` | `off` disables OpenAI prompt caching. |
+| `PEPPY_ANSWER_CACHE` | `off` disables reuse of verified answers. |
 | `NCBI_API_KEY` | NCBI E-utilities key (ncbi.nlm.nih.gov/account → API Key). Raises PubMed's limit from 3 to 10 requests/s. |
 | `NCBI_EMAIL` | Contact email NCBI asks API users to send. |
 
@@ -46,7 +56,7 @@ already used by the admin API) merged over `client/src/data/products.ts`.
 
 Every answer logs one JSON line (`"evt":"peppy"`) with `outcome`: `live_ai`, `direct`
 (intentionally curated, with `directReason`: urgent, safety, shipping, curated, off-topic,
-greeting) or `fallback` (AI was expected but failed, was invalid or isn't configured).
+greeting, lookup:*) or `fallback` (AI was expected but failed, was invalid or isn't configured).
 Failures are logged at error level with the provider's status, code and message in `llmFailure`.
 On Vercel the same outcomes and token usage are added to Firestore
 `peppy_metrics/{VERCEL_ENV}_{YYYY-MM-DD}` (UTC date; server-only). No question text, history,
@@ -54,6 +64,32 @@ profile, IP or keys are recorded.
 
 Fallback answers carry `aiUnavailable: true`, and the answer shows a short notice that it is a
 curated answer rather than a live AI response.
+
+The log line and daily counters also include the routing tier, model, token usage, estimated
+cost (`costMicros`), latency, cache hits, budget blocks and failure kinds (credits, spend limit,
+model unavailable, auth, rate limited, timeout). Cost per conversation is kept in
+`peppy_conversations/{env}_{random id}`. Once a day the configured OpenAI models are checked for
+availability and an announced shutdown date. Admins can read all of this at
+`GET /api/admin/peppy-usage`.
+
+## Routing, caching and spending
+
+- `shared/peppy/routing.ts`: plain price, dosing, ingredient, FDA and AA-code lookups are answered
+  from catalog and manufacturer data. Short impersonal product or definition questions are
+  `routine`; everything else is `complex`. A scientific mechanism question that only matches a
+  broad curated keyword goes to the AI, with the curated answer as its fallback.
+- The fixed instructions are sent first with an explicit OpenAI prompt-cache breakpoint, so only
+  that stable prefix is cached.
+- `api/_lib/peppy/answer-cache.ts` reuses answers for 24 hours, only for impersonal standalone
+  questions whose answer passed validation untouched. The key covers the deployment, model,
+  instructions and the full retrieved context.
+- `api/_lib/peppy/budget.ts` reserves each call's worst-case cost in a Firestore transaction
+  (`peppy_budget/{env}_{YYYY-MM}`) and settles the actual cost afterwards. Production and preview
+  make no AI calls without Firestore. Over a limit, or after a credits, spend-limit, model or key
+  failure (10-minute pause), Pepita serves the curated fallback.
+- Alerts at 50%, 75% and 90% of the monthly budget, and once a day for outages, are logged and,
+  in production, emailed.
+- Benchmark models with `npx tsx scripts/pepita-model-benchmark.ts out.json`.
 
 ## Editing the knowledge
 

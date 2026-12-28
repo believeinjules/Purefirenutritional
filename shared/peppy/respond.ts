@@ -26,6 +26,7 @@ import {
 } from "./types.js";
 import { productAlternatives, productFamily, productResearch, productWhyFromCatalog, protocolLine } from "./engine.js";
 import { sanitizeCompareIds } from "../compare.js";
+import { aiTier, curatedNeedsAi, isCacheableQuestion, lookupReason, type AiTier } from "./routing.js";
 import { composeCompareAnswer, mentionsAllComparedProducts } from "./compare-answer.js";
 import { questionDepth, type AnswerDepth } from "./disclosure.js";
 import { cardRelevance, meaningfulScience, productIntentFor, readerLevel } from "./communication.js";
@@ -47,7 +48,13 @@ export interface PeppyDeps {
   /** Live PubMed search; must resolve (never throw) within its own timeout. */
   searchPubmed?: (query: string) => Promise<ResearchSource[]>;
   /** LLM call returning raw JSON text; may throw (timeout, HTTP error) → fallback. */
-  callLlm?: (ctx: LlmContext) => Promise<string>;
+  callLlm?: (ctx: LlmContext, route?: LlmRoute) => Promise<string>;
+}
+
+export interface LlmRoute {
+  tier: AiTier;
+  /** The question is impersonal and standalone, so its answer may be reused. */
+  cacheable: boolean;
 }
 
 /** Details an LLM adapter may attach to the error it throws. */
@@ -67,6 +74,8 @@ export interface PeppyMeta {
   llmFailure?: LlmFailure;
   /** Why the LLM was intentionally not consulted (safety, store policy, curated answer, ...). */
   directReason?: string;
+  /** AI tier chosen for this question. */
+  tier?: AiTier;
   pubmedLive: number;
   report?: ValidationReport;
 }
@@ -90,6 +99,7 @@ export function keywordQuery(message: string): string | null {
 
 export function wantsLivePubmed(analysis: Analysis): string | null {
   if (analysis.redFlag || analysis.offTopic || analysis.greeting) return null;
+  if (analysis.shippingQuestion && !analysis.safetyKind) return null;
   // Product-suggestion answers always get a live lookup.
   if (analysis.productsAllowed && analysis.pubmedQueries.length)
     return analysis.pubmedQueries[0];
@@ -227,13 +237,15 @@ async function answerPeppyUnfiltered(
       ? `safety:${analysis.safetyKind}`
       : analysis.shippingQuestion
         ? "shipping"
-        : draft.gold
+        : draft.gold && !curatedNeedsAi(analysis, draft)
           ? "curated"
           : !compareDraft && analysis.offTopic
             ? "off-topic"
             : !compareDraft && analysis.greeting
               ? "greeting"
-              : undefined;
+              : !compareDraft && !draft.gold
+                ? (lookupReason(analysis, draft) ?? undefined)
+                : undefined;
   if (directReason) {
     meta.directReason = directReason;
     return { response: ensureProductNotes(draft), analysis, meta };
@@ -266,7 +278,9 @@ async function answerPeppyUnfiltered(
     catalog: deps.catalog,
   });
   try {
-    const raw = await deps.callLlm(ctx);
+    meta.tier = offered || draft.gold ? "complex" : aiTier(analysis, !!compareDraft);
+    const cacheable = !offered && !draft.gold && !req.usedSuggestions?.length && isCacheableQuestion(analysis);
+    const raw = await deps.callLlm(ctx, { tier: meta.tier, cacheable });
     const validated = validateLlmAnswer({
       raw,
       analysis,

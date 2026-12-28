@@ -124,6 +124,23 @@ describe("POST /api/peppy", () => {
     expect(JSON.stringify(outage.body)).not.toContain("credit_balance_exhausted");
   });
 
+  it("serves the curated fallback when the AI budget is spent", async () => {
+    const events: { blocked?: string }[] = [];
+    const caller = vi.fn();
+    const res = mockRes();
+    await handlePeppy(req({ message: "What is Epitalon?" }), res, {
+      ...deps,
+      env: { OPENAI_API_KEY: "k", PEPPY_NONPROD_MONTHLY_BUDGET_USD: "0" },
+      recordMetrics: async e => void events.push(e),
+      guard: { caller },
+    });
+    expect(caller).not.toHaveBeenCalled();
+    expect(res.statusCode).toBe(200);
+    expect(res.body.aiUnavailable).toBe(true);
+    expect(events[0].blocked).toBe("budget_monthly");
+    expect(JSON.stringify(res.body)).not.toContain("budget");
+  });
+
   it("rate-limits per IP", async () => {
     for (let i = 0; i < RATE_LIMIT.max; i++) {
       const ok = mockRes();

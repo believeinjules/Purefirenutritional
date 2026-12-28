@@ -8,6 +8,7 @@ import {
   parsePageParams,
 } from "../_lib/admin-list.js";
 import { handleEmailTest } from "../_lib/admin-email.js";
+import { handlePeppyUsage } from "../_lib/peppy/admin-usage.js";
 import { MAILING_LIST_COLLECTION, subscribersToCsv } from "../_lib/daily-fire-subscriber.js";
 
 /** Hard cap for one export (Firestore read cost / function memory). */
@@ -68,6 +69,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Owner email test shares this function (Hobby 12-function limit); see api/_lib/admin-email.ts.
   if (name === "email-test") return handleEmailTest(req, res);
   if (name === "subscribers-export") return handleSubscribersCsv(req, res);
+  if (name === "peppy-usage") return handlePeppyUsage(req, res);
   if (!Object.prototype.hasOwnProperty.call(COLLECTIONS, name)) {
     return res.status(404).json({ error: "Not found" });
   }

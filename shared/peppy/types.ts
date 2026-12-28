@@ -222,6 +222,8 @@ export interface PeppyRequestBody {
   goal?: "preventive" | "restorative";
   /** Slots remembered from earlier answers in this chat (fallback memory). */
   profile?: PeppyProfile;
+  /** Random per-chat id used only for AI cost monitoring. */
+  conversationId?: string;
 }
 
 /** Limits shared by client and server. */

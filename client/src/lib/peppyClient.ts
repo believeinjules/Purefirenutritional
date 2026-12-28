@@ -39,7 +39,25 @@ export async function answerLocally(
   return response;
 }
 
-export async function askPeppy(body: PeppyRequestBody): Promise<PeppyResponse> {
+let conversationId: string | undefined;
+const inFlight = new Map<string, Promise<PeppyResponse>>();
+
+/** A chat without history starts a new conversation id for cost monitoring. */
+function conversationFor(body: PeppyRequestBody): string | undefined {
+  if (!body.history?.length || !conversationId) conversationId = globalThis.crypto?.randomUUID?.();
+  return conversationId;
+}
+
+export function askPeppy(body: PeppyRequestBody): Promise<PeppyResponse> {
+  const key = JSON.stringify(body);
+  const running = inFlight.get(key);
+  if (running) return running;
+  const request = requestPeppy({ ...body, conversationId: conversationFor(body) }).finally(() => inFlight.delete(key));
+  inFlight.set(key, request);
+  return request;
+}
+
+async function requestPeppy(body: PeppyRequestBody): Promise<PeppyResponse> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {

@@ -19,7 +19,7 @@ describe("live AI answers keep curated safeguards", () => {
   });
 
   it("keeps verified dosing facts", async () => {
-    const message = "How do I take Pinealon?";
+    const message = "How do I take Pinealon in the morning?";
     const draft = (await answerPeppy({ message }, { catalog })).response;
     expect(draft.dosingFacts).toBeDefined();
     const { response, meta } = await answerPeppy({ message }, { catalog, callLlm: reply("Follow the manufacturer's directions for Pinealon shown here.") });

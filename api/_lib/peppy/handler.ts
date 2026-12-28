@@ -14,7 +14,10 @@ import {
   type PeppyProfile,
 } from "../../../shared/peppy/types.js";
 import { getAdminDb } from "../firebase.js";
-import { makeLlmCaller, resolveLlmConfig, type LlmUsage } from "./llm.js";
+import { createAnswerCache, type AnswerCache } from "./answer-cache.js";
+import { budgetConfig, firestoreBudgetStore, memoryBudgetStore, type BudgetStore } from "./budget.js";
+import { checkModels, guardedLlm, type GuardDeps } from "./guarded-llm.js";
+import { resolveLlmConfig } from "./llm.js";
 import { logPeppyEvent, peppyEvent, recordPeppyMetrics, type PeppyEvent } from "./monitoring.js";
 import { loadPeppyCatalog } from "./products.js";
 import { searchPubmed } from "./pubmed.js";
@@ -26,7 +29,12 @@ export interface ParsedPeppyRequest {
   productId?: string;
   compareProductIds?: string[];
   profile?: PeppyProfile;
+  /** Random per-chat id used only to total AI cost per conversation. */
+  conversationId?: string;
 }
+
+let sharedCache: AnswerCache | null = null;
+let localBudget: BudgetStore | null = null;
 
 export function parsePeppyBody(
   body: unknown
@@ -77,6 +85,8 @@ export function parsePeppyBody(
     productId,
     compareProductIds: compareIds.length >= 2 ? compareIds : undefined,
     profile: sanitizeProfile(rec.profile),
+    conversationId:
+      typeof rec.conversationId === "string" && /^[a-z0-9-]{16,40}$/.test(rec.conversationId) ? rec.conversationId : undefined,
   };
 }
 
@@ -86,6 +96,7 @@ export async function handlePeppy(
   overrides: Partial<PeppyDeps> & {
     env?: Record<string, string | undefined>;
     recordMetrics?: (event: PeppyEvent) => Promise<void>;
+    guard?: Partial<GuardDeps>;
   } = {}
 ) {
   res.setHeader("Cache-Control", "no-store");
@@ -94,12 +105,11 @@ export async function handlePeppy(
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const limit = checkRateLimit(
-    clientKey(
-      req.headers as Record<string, string | string[] | undefined>,
-      req.socket?.remoteAddress
-    )
+  const client = clientKey(
+    req.headers as Record<string, string | string[] | undefined>,
+    req.socket?.remoteAddress
   );
+  const limit = checkRateLimit(client);
   if (!limit.ok) {
     res.setHeader("Retry-After", String(limit.retryAfterSec));
     return res
@@ -114,25 +124,63 @@ export async function handlePeppy(
   const catalog = overrides.catalog ?? (await loadPeppyCatalog()).catalog;
   const env = overrides.env ?? process.env;
   const llmConfig = resolveLlmConfig(env);
-  let usage: LlmUsage | undefined;
+  const db = env.VERCEL_ENV ? adminDb() : null;
+  const budget = budgetConfig(env);
+  const guarded =
+    llmConfig && !overrides.callLlm
+      ? guardedLlm({
+          cfg: llmConfig,
+          budget,
+          // Deployed environments never spend without the shared ledger.
+          store: db ? firestoreBudgetStore(db) : budget.env === "development" ? (localBudget ??= memoryBudgetStore()) : null,
+          cache: env.PEPPY_ANSWER_CACHE?.trim().toLowerCase() === "off" ? null : (sharedCache ??= createAnswerCache(db)),
+          client,
+          deployment: env.VERCEL_GIT_COMMIT_SHA || env.VERCEL_DEPLOYMENT_ID || "local",
+          pricing: env.PEPPY_MODEL_PRICING,
+          ...(db
+            ? {
+                models: (cfg: typeof llmConfig) => checkModels(cfg),
+                recordModels: (statuses: unknown[]) =>
+                  db.collection("peppy_metrics").doc(`${budget.env}_${new Date().toISOString().slice(0, 10)}`).set({ modelStatus: statuses }, { merge: true }),
+              }
+            : {}),
+          ...(budget.env === "production" && db
+            ? { alert: async (subject: string, lines: string[]) => (await import("../email.js")).sendPeppyAlert(subject, lines) }
+            : {}),
+          ...overrides.guard,
+        })
+      : null;
   const deps: PeppyDeps = {
     catalog,
     searchPubmed: overrides.searchPubmed ?? (q => searchPubmed(q)),
-    callLlm:
-      overrides.callLlm ??
-      (llmConfig ? makeLlmCaller(llmConfig, undefined, u => (usage = u)) : undefined),
+    callLlm: overrides.callLlm ?? guarded?.callLlm,
   };
 
-  const { response, meta } = await answerPeppy(parsed, deps);
-  const event = peppyEvent({ response, meta, llmConfig, usage, ms: Date.now() - started });
+  const { conversationId, ...question } = parsed;
+  const { response, meta } = await answerPeppy(question, deps);
+  const event = peppyEvent({
+    response,
+    meta,
+    llmConfig,
+    usage: guarded?.call.usage,
+    call: guarded?.call,
+    conversationId,
+    ms: Date.now() - started,
+  });
   logPeppyEvent(event);
-  if (overrides.recordMetrics) await overrides.recordMetrics(event);
-  else if (env.VERCEL_ENV) {
-    try {
-      await recordPeppyMetrics(getAdminDb(), event, env.VERCEL_ENV);
-    } catch {
-      // Monitoring must never break an answer.
-    }
-  }
+  const metrics = overrides.recordMetrics
+    ? overrides.recordMetrics(event)
+    : env.VERCEL_ENV
+      ? recordPeppyMetrics(db, event, env.VERCEL_ENV)
+      : undefined;
+  await Promise.all([metrics, guarded?.finish(meta)]);
   return res.status(200).json(response);
+}
+
+function adminDb() {
+  try {
+    return getAdminDb();
+  } catch {
+    return null;
+  }
 }

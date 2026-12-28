@@ -401,3 +401,22 @@ export async function sendOwnerOrderNotification(o: OwnerOrderNotification): Pro
     return false;
   }
 }
+
+/** Owner alert about Pepita's AI budget or availability. Returns false when email isn't configured. */
+export async function sendPeppyAlert(subject: string, lines: string[]): Promise<boolean> {
+  const transporter = createTransporter();
+  if (!transporter) return false;
+  try {
+    await transporter.sendMail({
+      from: fromHeader(),
+      to: (process.env.PEPPY_ALERT_EMAIL || "").trim() || orderNotifyAddress(),
+      subject,
+      text: lines.join("\n"),
+      html: lines.map((l) => (l ? `<p>${escapeHtml(l)}</p>` : "")).join(""),
+    });
+    return true;
+  } catch (err) {
+    console.error("[email] sendPeppyAlert failed:", err instanceof Error ? err.name : "unknown");
+    return false;
+  }
+}
