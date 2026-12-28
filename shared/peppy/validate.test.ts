@@ -24,7 +24,7 @@ function setup(message: string) {
 
 const good = (overrides: Record<string, unknown> = {}) => ({
   summary:
-    "Better sleep starts with a fixed wake time and morning light; melatonin has modest evidence for falling asleep a little faster.",
+    "A meta-analysis of 19 placebo-controlled trials found melatonin cut time to fall asleep by about 7 minutes [1].",
   sections: [
     { heading: "What helps", body: "- Fixed wake time\n- Morning light" },
   ],
@@ -62,6 +62,7 @@ describe("validateLlmAnswer", () => {
     const s = setup("Which Pure Fire product for sleep?");
     const out = validateLlmAnswer({
       raw: good({
+        summary: "A meta-analysis of 19 placebo-controlled trials found melatonin cut time to fall asleep by about 7 minutes [2].",
         sourceIds: ["pmid:99999999", "pmid:23691095", "doi:10.1/fake"],
       }),
       catalog,
@@ -74,16 +75,15 @@ describe("validateLlmAnswer", () => {
     ]);
   });
 
-  it("falls back to curated sources when every citation is invented", () => {
+  it("shows no sources when every citation is invented", () => {
     const s = setup("Which Pure Fire product for sleep?");
     const out = validateLlmAnswer({
       raw: good({ sourceIds: ["pmid:1"] }),
       catalog,
       ...s,
     })!;
-    expect(out.response.research.map(r => r.id)).toEqual(
-      s.draft.research.map(r => r.id)
-    );
+    expect(out.response.research).toEqual([]);
+    expect(out.response.summary).not.toMatch(/\[\d+\]/);
   });
 
   it("drops unknown and non-candidate products", () => {

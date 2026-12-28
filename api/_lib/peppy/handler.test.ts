@@ -4,6 +4,8 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { handlePeppy, parsePeppyBody } from "./handler";
 import { codeCatalog } from "./products";
 import { resetRateLimit, RATE_LIMIT } from "./rate-limit";
+import { createAnswerCache } from "./answer-cache";
+import { budgetConfig, memoryBudgetStore } from "./budget";
 
 function mockRes() {
   const res: {
@@ -77,7 +79,7 @@ describe("POST /api/peppy", () => {
     const callLlm = vi.fn(async () =>
       JSON.stringify({
         summary:
-          "Epitalon is a synthetic four-amino-acid peptide studied mostly in animals.",
+          "Adding Epitalon to human fetal fibroblasts in culture switched on telomerase and lengthened telomeres [1].",
         sections: [],
         sourceIds: ["pmid:12937682", "pmid:00000001"],
         products: [],
@@ -139,6 +141,45 @@ describe("POST /api/peppy", () => {
     expect(res.body.aiUnavailable).toBe(true);
     expect(events[0].blocked).toBe("budget_monthly");
     expect(JSON.stringify(res.body)).not.toContain("budget");
+  });
+
+  it("keeps product facts, discovery and cached answers available when the AI budget is spent", async () => {
+    const store = memoryBudgetStore();
+    const cache = createAnswerCache(null);
+    const caller = vi.fn((_c: unknown, onUsage: (u: { inputTokens: number; cachedInputTokens: number; outputTokens: number; reasoningTokens: number; ms: number }) => void) => async () => {
+      onUsage({ inputTokens: 1000, cachedInputTokens: 0, outputTokens: 100, reasoningTokens: 0, ms: 10 });
+      return JSON.stringify({ summary: "Pinealon is a short synthetic peptide associated with the brain.", sourceIds: [], products: [] });
+    });
+    const open = budgetConfig({ VERCEL_ENV: "production" });
+    const spent = { ...open, monthlyMicros: 0, dailyMicros: 0 };
+    const send = async (message: string, budget: typeof open) => {
+      const res = mockRes();
+      await handlePeppy(req({ message }), res, {
+        ...deps,
+        env: { OPENAI_API_KEY: "k" },
+        recordMetrics: async () => undefined,
+        guard: { caller, store, cache, budget },
+      });
+      expect(res.statusCode).toBe(200);
+      return res.body;
+    };
+    expect((await send("What is Pinealon?", open)).mode).toBe("llm");
+    const cached = await send("What is Pinealon?", spent);
+    expect(cached.mode).toBe("llm");
+    expect(cached.aiUnavailable).toBeUndefined();
+    const price = await send("How much is Pinealon?", spent);
+    expect(price.summary).toMatch(/^Pinealon starts at \$/);
+    expect(price.aiUnavailable).toBeUndefined();
+    const dose = await send("How do I take Pinealon?", spent);
+    expect(dose.dosingFacts?.product).toBe("Pinealon");
+    const discovery = await send("What is good for skin?", spent);
+    expect(discovery.products.length).toBeGreaterThan(0);
+    expect(discovery.aiUnavailable).toBeUndefined();
+    const fresh = await send("How does Vesugen affect blood vessels?", spent);
+    expect(fresh.mode).toBe("fallback");
+    expect(fresh.aiUnavailable).toBe(true);
+    expect(fresh.products.map((p: { product: { id: string } }) => p.product.id)).toContain("vesugen");
+    expect(caller).toHaveBeenCalledTimes(1);
   });
 
   it("rate-limits per IP", async () => {

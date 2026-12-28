@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import type { PeppyResponse } from "@shared/peppy/types";
 import { CONSULT_LINE, HEALTH_FOOTER, SYMPTOM_FOOTER, withoutGenericDoctorLines } from "@shared/peppy/product-notes";
 import { AlertTriangle, CalendarDays, FileText, Leaf, Pill, Sparkles, Stethoscope, Sun } from "lucide-react";
@@ -139,6 +140,22 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
         {answerBody}
       </div>
 
+      {!urgent && answer.goalChoices && answer.goalChoices.length > 0 && (
+        <div className="flex flex-wrap gap-2" data-testid="pepita-goal-choices" role="group" aria-label="Wellness goals">
+          {answer.goalChoices.map(g => (
+            <button
+              key={g.label}
+              type="button"
+              disabled={disabled}
+              onClick={() => onAsk(g.question)}
+              className="min-h-[44px] rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-left text-xs text-gray-800 transition-colors hover:border-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 disabled:opacity-50"
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {protocols.map(pr => <PepitaProtocol key={pr.id} protocol={pr} />)}
 
       {cards.length > 0 && layout === "symptom" && (
@@ -169,6 +186,14 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
             ))}
           </ul>
         </div>
+      )}
+
+      {!urgent && answer.discoveryLink && answer.discoveryLink.href.startsWith("/") && !answer.discoveryLink.href.startsWith("//") && (
+        <p className="text-sm" data-testid="pepita-discovery-link">
+          <Link href={answer.discoveryLink.href} className="font-medium text-[#7B1E2B] underline underline-offset-2 hover:no-underline">
+            {answer.discoveryLink.label}
+          </Link>
+        </p>
       )}
 
       {answer.supportive && answer.supportive.length > 0 && (

@@ -1407,7 +1407,7 @@ export const TOPICS: Topic[] = [
     id: "stress",
     label: "Stress and mood",
     patterns: [
-      /\b(stress\w*|anxious|worr\w*|overwhelm\w*|burn ?out|burnt out|low mood|mood|irritab\w*|calm)\b/i,
+      /(?<!oxidative |cellular |oxidant )\b(stress\w*|anxious|worr\w*|overwhelm\w*|burn ?out|burnt out|low mood|mood|irritab\w*|calm)\b/i,
     ],
     summary:
       "Glandokort is a natural adrenal gland peptide complex, intended to support the body's everyday stress response, while Felicita is a mood-support formula for a balanced, positive mood and stress resilience. Low mood lasting over two weeks deserves support from a clinician.",

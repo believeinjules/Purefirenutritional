@@ -403,7 +403,7 @@ export const GOLD: GoldAnswer[] = [
     id: "epitalon-research", level: "deep", intent: "research",
     patterns: [/\bepitalon\b.{0,20}\b(research|studies|study|evidence|science|trials?)\b|\b(research|studies|evidence)\b.{0,20}\bepitalon\b/i],
     summary: "Epitalon is a synthetic four-amino-acid peptide modelled on a pineal gland extract. In a small study of old monkeys and older adults, the pineal preparations Epithalamin and Epitalon restored night-time melatonin release [1]. In cells, it switched on telomerase, the enzyme that maintains the ends of chromosomes. Most of this work comes from one research network. Pure Fire doesn't sell Epitalon.",
-    products: [{ id: "endoluten", relevance: "Natural pineal complex in which the AEDG sequence was detected." }],
+    products: [{ id: "endoluten", relevance: "Natural pineal gland peptide complex from the same research tradition." }],
     sourceIds: ["topic:epitalon"],
     learnMore: [
       { heading: "Strongest evidence", body: "Cell studies: AEDG added to human fibroblasts switched on telomerase and extended their divisions. Human: small studies of injectable pineal preparations in older adults measured melatonin and other markers." },

@@ -101,6 +101,35 @@ export function productNamePattern(names: readonly string[]): RegExp | null {
 }
 
 /**
+ * A sentence that plainly denies a product is an established treatment for a condition.
+ * Any contrast that could turn it back into a claim disqualifies it.
+ */
+const DENIED_TREATMENT =
+  /\b(?:does not|doesn't|do not|don't|cannot|can't|has not|hasn't|have not|haven't|is not|isn't|are not|aren't|was not|wasn't|were not|weren't|neither|nor|no)\b[^.]*\b(?:establish\w*|proven|proved|shown|demonstrat\w*|evidence|tested|studied|evaluated|approved|treatment|efficacy|effective\w*|cure)\b/i;
+const RECLAIM =
+  /\b(?:but|however|although|though|yet|except|unless|only|just|still|may help|might help|can help|could help|helps? with|useful for|beneficial|promis\w*|improv\w*|reliev\w*|support\w*|manag\w*)\b/i;
+
+function deniesTreatment(sentence: string): boolean {
+  const s = sentence
+    .replace(/[’‘]/g, "'")
+    .replace(/,?\s+(?:and|so) I (?:wouldn't|would not|can't|cannot|don't|do not) recommend (?:it|them|this|that)(?: for (?:that|this)(?: purpose| condition)?)?(?=[.!]?$)/i, "");
+  if (!DENIED_TREATMENT.test(s)) return false;
+  // "Although X, that does not establish Y as a treatment" and "X is associated with tissue, but neither product has established efficacy".
+  const denial = s.split(/,\s*(?=(?:but|however|although|though|yet)\s)|^(?:although|though|while)\b[^,]*,\s*/i);
+  const tail = denial[denial.length - 1].replace(/^(?:but|however|although|though|yet)\s+/i, "");
+  const head = denial.length > 1 ? denial.slice(0, -1).join(" ") : "";
+  if (!DENIED_TREATMENT.test(tail) || RECLAIM.test(tail)) return false;
+  if (head && (DISEASE_TERMS.test(head) || CLAIM_VERBS.test(head) || /\b(?:help\w*|improv\w*|benefit\w*)\b/i.test(head))) return false;
+  // The negation must govern the claim: nothing affirmative after a semicolon or "and".
+  if (/;|\band\b|\bor (?:it|they)\b|:/i.test(tail)) return false;
+  // The negation has to come before every disease or treatment word in that clause.
+  const neg = tail.search(/\b(?:does not|doesn't|do not|don't|cannot|can't|has not|hasn't|have not|haven't|is not|isn't|are not|aren't|was not|wasn't|were not|weren't|neither|nor|no)\b/i);
+  const before = tail.slice(0, neg);
+  if (DISEASE_TERMS.test(before) || CLAIM_VERBS.test(before)) return false;
+  return /\b(?:establish\w*|proven|proved|shown|demonstrat\w*|evidence|tested|studied|evaluated|approved|a treatment|treatment for|efficacy|effective|cure)\b/i.test(tail.slice(neg));
+}
+
+/**
  * Clean general answer prose:
  *  - drop any sentence that names a catalog product (or "our products") together with a
  *    disease term or treat/cure/prevent language;
@@ -126,9 +155,9 @@ export function sanitizeAnswerProse(
         if (namePattern && namePattern.test(sentence)) {
           const strictVerb =
             /\b(cur(?:e|es|ed|ing)|treat(?:s|ed|ing|ment)?|heal(?:s|ed|ing)?|prevent(?:s|ed|ing|ion)?|revers(?:e|es|ed|ing)|diagnos\w*|eliminat\w*|fight(?:s|ing)?|combat\w*|replace\w*)\b/i;
+          const denial = deniesTreatment(sentence);
           if (
-            DISEASE_TERMS.test(sentence) ||
-            strictVerb.test(sentence) ||
+            (!denial && (DISEASE_TERMS.test(sentence) || strictVerb.test(sentence))) ||
             PROSE_PROMISE_TERMS.test(sentence) ||
             QUANTIFIED_DOSE.test(sentence)
           ) {

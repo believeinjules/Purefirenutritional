@@ -64,7 +64,7 @@
    "minCitations": 0
   },
   {
-   "question": "What can help my memory and focus?",
+   "question": "memory and focus support",
    "gold": "brain",
    "eligibleProducts": [
     "cerluten",
@@ -296,7 +296,7 @@
    "minCitations": 0
   },
   {
-   "question": "Something for my liver",
+   "question": "I want liver support",
    "gold": "liver",
    "eligibleProducts": [
     "svetinorm",

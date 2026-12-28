@@ -69,6 +69,10 @@ export function lookupReason(a: Analysis, draft: PeppyResponse): string | null {
 const MECHANISM_ASK =
   /\b(?:how (?:do|does|did|would|can|is|are)\b|why\b|what role|mechanism|process(?:es|ing)?\b|metaboli\w*|regulat\w*|turnover|formation|signal\w*|pathway|gene|genetic|epigenetic|molecular|cellular|cells?\b|receptor|enzyme|hormone\w*|physiology|biolog\w*|explain)\b/i;
 
+const ORGAN_BIOLOGY = /^(?:what (?:does|do) (?:the |our |your )?[a-z ]{3,30} do|what (?:is|are) (?:the )?(?:function|purpose|role)s? of|what happens (?:to|in|when))\b/;
+const EMBEDDED_SCIENCE =
+  /\b(?:oxidative|neurons?|telomer\w*|melatonin|dna|epigenetic\w*|mitochondri\w*|absorb\w*|absorption|bioavailab\w*|metaboli\w*|enzymes?|receptors?|peptides? (?:affect|influence|interact|act)|(?:affect|influence|interact with|act on)\w* (?:the )?(?:brain|liver|cells?|genes?|dna|memory|joints?|cartilage))\b/;
+
 /**
  * Broad curated answers match a single keyword ("liver", "brain"). A scientific question that
  * merely mentions that keyword goes to the AI, with the curated answer kept as its fallback.
@@ -77,10 +81,14 @@ export function curatedNeedsAi(a: Analysis, draft: PeppyResponse): boolean {
   if (!draft.gold || draft.layout || draft.protocols?.length || draft.dosingFacts || draft.safety) return false;
   if (hasGuard(a) || a.intent === "safety" || a.intent === "dosage") return false;
   const gold = GOLD.find(g => g.id === draft.gold);
-  if (!gold || !["symptom", "efficacy", "research", "product-info"].includes(gold.intent)) return false;
-  const m = normalize(a.message);
+  if (!gold || !["symptom", "efficacy", "research", "product-info", "comparison"].includes(gold.intent)) return false;
+  const m = normalize(a.message).replace(/^(?:can you |could you )?tell me about\b/, "what is").replace(/^(?:can you |could you )?(?:tell me|explain to me)\b/, "explain");
   if (asksForRecommendation(m) || /\b(?:i|my|me|i'm|im|mine|myself)\b/.test(m)) return false;
+  if (gold.intent === "comparison") return MECHANISM_ASK.test(m) && !/^how (?:do|does|are|is)\b.*\b(?:differ|different|compare)\b/.test(m) && m.split(" ").length >= 6;
   if (readerLevel(m) === "advanced") return true;
+  if (gold.intent === "symptom" && (ORGAN_BIOLOGY.test(m) || EMBEDDED_SCIENCE.test(m))) return true;
+  if (gold.intent === "product-info" && EMBEDDED_SCIENCE.test(m)) return true;
+  if (gold.intent === "product-info" && /\b(?:mechanism|how|why|work\w*)\b/.test(m)) return true;
   return MECHANISM_ASK.test(m) && m.split(" ").length >= 5;
 }
 

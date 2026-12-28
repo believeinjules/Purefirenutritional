@@ -38,9 +38,11 @@ describe("Pepita communication style", () => {
 
   it("recommends products when explicitly asked", async () => {
     const r = await ask("What products do you recommend for brain health?");
-    expect(r.productIntent).toBe("recommendation");
-    expect(r.summary).toMatch(/Cerluten/);
+    expect(r.productIntent).toBe("discovery");
     expect(r.products.map(p => p.product.id)).toContain("cerluten");
+    const s = await ask("I want liver support");
+    expect(s.productIntent).toBe("recommendation");
+    expect(s.summary).toMatch(/Svetinorm/);
   });
 
   it("keeps topic discovery answers educational with cited evidence", async () => {
@@ -55,7 +57,8 @@ describe("Pepita communication style", () => {
     const r = await ask("What is the thyroid?");
     expect(r.productIntent).toBe("discovery");
     expect(r.summary).toMatch(/^The thyroid is a gland/);
-    expect(r.products.map(p => p.product.id)).toContain("thyreogen");
+    expect(r.products).toEqual([]);
+    expect(r.discoveryLink?.href).toBe("/products/system/hormonal-reproductive-health");
   });
 
   it("answers yes to an offered science follow-up", async () => {

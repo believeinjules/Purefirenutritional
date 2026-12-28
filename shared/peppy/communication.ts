@@ -107,7 +107,7 @@ export function withoutPurchaseNudge(text: string, productNames: readonly string
 const CARD_OVERRIDES: [RegExp, string][] = [
   [/^A synthesized brain peptide complex.*neuroprotection and oxidative stress/, "Synthetic short peptide associated with the brain and nervous system."],
   [/^The synthesized cartilage tripeptide Ala-Glu-Asp/, "Synthetic short peptide associated with cartilage and connective tissue."],
-  [/^Pineal gland peptides, researched for supporting the gland's own night-time melatonin rhythm/, "Pineal gland peptides studied for the body's own melatonin rhythm."],
+  [/^Pineal gland peptides, researched for supporting the gland's own night-time melatonin rhythm/, "Natural pineal gland peptide complex associated with the body's daily rhythm."],
   [/^A natural peptide complex from cartilage and bone tissue/, "Natural cartilage and bone peptide complex for joint support."],
   [/^Pairs the IPH AEN and IPH ESM/, "Peptide complexes with glucosamine, MSM and PEA for daily joint support."],
   [/^Built around the IPH AGAP tetrapeptide/, "Peptide formula with magnesium, choline, GABA and zinc for focus and memory."],
@@ -179,4 +179,46 @@ export function isPinealThyroidQuestion(message: string): boolean {
     /\bthyroid\b/i.test(message) &&
     (RELATION_ASK.test(message) || /\b(?:affect\w*|influenc\w*|impact\w*|interact\w*|and|vs)\b/i.test(message))
   );
+}
+
+const SOURCE_NOUN = "(?:sources?|references?|citations?|context|materials?|notes|information)";
+const INTERNAL_ADJ = "(?:supplied|provided|given|retrieved|listed|cited|referenced|curated|attached|included)";
+const HERE = "(?:available|listed|provided|supplied|given|shown|included|cited) (?:here|to me|in (?:the |this )?(?:context|prompt))";
+
+const SOURCE_PHRASE = new RegExp(
+  "\\b(?:(?:in|from|among|within|across|by|according to) )?(?:" +
+    "(?:the |these |those |our )?" + INTERNAL_ADJ + " " + SOURCE_NOUN +
+    "|(?:the |these |those )?(?:available|current) (?:sources|references)" +
+    "|(?:the |these |those )?(?:sources?|references?|studies|research|information|evidence|data) " + HERE +
+    "|(?:the|these|those) sources" +
+    ")\\b",
+  "gi"
+);
+
+const PLURAL_VERBS: Record<string, string> = {
+  do: "does", are: "is", have: "has", were: "was", "don't": "doesn't", "aren't": "isn't", "haven't": "hasn't", "weren't": "wasn't",
+};
+
+/** Rewrites internal retrieval language ("the supplied sources") into plain customer wording. */
+export function customerWording(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/\b(t)he (?:research|evidence|studies|sources) here\b/gi, (_m, t: string) => t + "he research I'm aware of")
+    .replace(SOURCE_PHRASE, m => {
+      const prep = m.match(/^(?:in|from|among|within|across|by|according to) /i)?.[0] ?? "";
+      const lead = prep ? (/^(?:among|within|across|from) /i.test(prep) ? (prep[0] === prep[0].toUpperCase() ? "In " : "in ") : prep) : "";
+      const noun = !prep && /^[A-Z]/.test(m) ? "The research I'm aware of" : "the research I'm aware of";
+      return lead + noun;
+    })
+    .replace(/\b(research I'm aware of) (do|are|have|were|don't|aren't|haven't|weren't)\b/gi, (_m, a: string, v: string) => a + " " + PLURAL_VERBS[v.toLowerCase()])
+    .replace(
+/\b(research I'm aware of) ((?:directly |also |only |mainly |mostly )?)(study|report|establish|show|include|address|examine|mention|indicate|suggest|support|cover|provide|describe|identify|contain|discuss|specify|list|offer|demonstrate|test|evaluate|assess|confirm|document|focus|concern|relate)\b/gi,
+      (_m, a: string, adv: string, v: string) => a + " " + adv + (/[^aeiou]y$/.test(v) ? v.slice(0, -1) + "ies" : /(?:s|sh|ch|x)$/.test(v) ? v + "es" : v + "s")
+    )
+    .replace(/\b(no|not)\b([^.;]{0,120}?)\b(is|are|was|were) (?:provided|supplied|listed|given|included)\b/gi, (_m, neg: string, mid: string, be: string) =>
+      /stud|trial|research|evidence|data|information|detail|mechanism|interaction/i.test(mid) ? neg + mid + be + " known to me" : _m
+    )
+    .replace(/\b(is|are|was|were)(?:n't| not) (?:provided|supplied|listed|given)\b(?=[.;,]|$| for| in)/gi, (m: string) => m.replace(/(?:provided|supplied|listed|given)$/i, "known to me"))
+    .replace(/\s+(?:listed|provided|supplied|available|given|shown|included|cited) here\b/gi, "")
+    .replace(/\bCONTEXT(?:\.\w+)*\b|\bcandidateProducts\b|\bsourceIds\b|\bcuratedNotes\b|\bmentionedProducts\b/g, "the product information");
 }

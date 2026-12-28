@@ -16,8 +16,9 @@ import {
 } from "./claims.js";
 import type { Analysis } from "./engine.js";
 import { clampText, normalizeForMatch, sentenceChunks, withoutLinks } from "./text.js";
-import { normalizeCitationText, stripCitationMarkers } from "./citations.js";
-import { cardRelevance, meaningfulScience, productIntentFor, withoutPersonalPreference, withoutPurchaseNudge } from "./communication.js";
+import { citedSourcesOnly, normalizeCitationText, stripCitationMarkers } from "./citations.js";
+import { cardRelevance, customerWording, meaningfulScience, productIntentFor, withoutPersonalPreference, withoutPurchaseNudge } from "./communication.js";
+import { isSoundCardCopy, withoutMisattribution } from "./attribution.js";
 import {
   PEPPY_LIMITS,
   type AnswerSection,
@@ -112,7 +113,7 @@ export function validateLlmAnswer(input: {
 
   // Summary (required).
   const summaryClean = sanitizeAnswerProse(
-    clampSentences(str(data.summary), 3200),
+    clampSentences(customerWording(str(data.summary)), 3200),
     names
   );
   report.removedSentences += summaryClean.removed;
@@ -120,10 +121,14 @@ export function validateLlmAnswer(input: {
   report.removedInterventions! += summaryScoped.removed;
   const productIntent = draft.productIntent ?? productIntentFor(analysis.message, analysis.history, analysis.continuation);
   const knownIds = new Set(sources.flatMap(s => [s.pmid, s.doi?.toLowerCase()].filter((x): x is string => !!x)));
+  const modelIds = arr(data.sourceIds).map(str);
+  const modelSources = modelIds.map(id => sources.find(s => s.id === id));
   const neutral = (text: string) => {
     const grounded = withoutUnknownReferences(text, knownIds);
     report.removedSentences += grounded.removed;
-    const unbiased = withoutPersonalPreference(grounded.text);
+    const attributed = withoutMisattribution(grounded.text, Array.from(catalog.values()), modelSources);
+    report.removedSentences += attributed.removed;
+    const unbiased = withoutPersonalPreference(attributed.text);
     report.removedSentences += unbiased.removed;
     if (productIntent !== "discovery" || analysis.intent === "dosage" || analysis.mentioned.length) return unbiased.text;
     const educational = withoutPurchaseNudge(unbiased.text, candidates.map(c => c.product.name));
@@ -145,7 +150,7 @@ export function validateLlmAnswer(input: {
   for (const item of arr(data.sections).slice(0, 5)) {
     if (!item || typeof item !== "object") continue;
     const rec = item as Record<string, unknown>;
-    const body = sanitizeAnswerProse(clampText(str(rec.body), 1400), names);
+    const body = sanitizeAnswerProse(clampText(customerWording(str(rec.body)), 1400), names);
     report.removedSentences += body.removed;
     const scoped = withoutInterventionAdvice(body.text);
     report.removedInterventions! += scoped.removed;
@@ -163,7 +168,7 @@ export function validateLlmAnswer(input: {
   for (const item of arr(data.learnMore).slice(0, 4)) {
     if (!item || typeof item !== "object") continue;
     const rec = item as Record<string, unknown>;
-    const body = sanitizeAnswerProse(clampText(str(rec.body), 1400), names);
+    const body = sanitizeAnswerProse(clampText(customerWording(str(rec.body)), 1400), names);
     report.removedSentences += body.removed;
     const scoped = withoutInterventionAdvice(body.text);
     report.removedInterventions! += scoped.removed;
@@ -199,11 +204,18 @@ export function validateLlmAnswer(input: {
     }
     if (!research.includes(src)) research.push(src);
   }
-  // If the model cited nothing valid but we have curated evidence, show the curated set.
-  const finalResearch = (research.length ? research : draft.research).slice(
-    0,
-    PEPPY_LIMITS.maxSources
-  );
+  // Only studies the model attached to a statement; never the retrieved set by default.
+  const modelResearch = summaryFromDraft ? draft.research : research.slice(0, PEPPY_LIMITS.maxSources);
+  // Built-in science fills in only when the model gave none and the question is a fresh one.
+  const useDraftScience =
+    !analysis.continuation &&
+    !analysis.history.length &&
+    !(analysis.topics[0]?.id === "digestion" && /\b(?:peptides?)\b/i.test(analysis.message) && /\b(?:oral\w*|by mouth|survive|absorb\w*)\b/i.test(analysis.message));
+  const draftScienceIds = useDraftScience
+    ? (draft.learnMore ?? []).flatMap(s => Array.from(s.body.matchAll(/\[(\d+)\]/g), m => draft.research[Number(m[1]) - 1]))
+    : [];
+  const finalResearch = [...modelResearch];
+  for (const s of draftScienceIds) if (s && !finalResearch.some(f => f.id === s.id)) finalResearch.push(s);
 
   // Inline [n] markers refer to positions in the model's sourceIds; renumber them to
   // the validated list and drop any that point at a rejected or missing source.
@@ -212,10 +224,10 @@ export function validateLlmAnswer(input: {
     normalizeCitationText(
       remapCitationMarkers(text, n => {
         const src = byId.get(rawIds[n - 1] ?? "");
-        const at = src && research.length ? finalResearch.indexOf(src) : -1;
+        const at = src && research.length && !summaryFromDraft ? modelResearch.indexOf(src) : -1;
         return at >= 0 ? at + 1 : null;
       }),
-      finalResearch
+      modelResearch
     );
   // Draft markers index the draft's own research list.
   const fromDraft = (text: string) =>
@@ -246,14 +258,14 @@ export function validateLlmAnswer(input: {
         if (id) report.droppedProducts.push(id);
         continue;
       }
-      let why = withoutLinks(clampText(str(rec.why), 240));
-      if (!why || !isCompliantProductCopy(why)) {
+      let why = withoutLinks(clampText(customerWording(str(rec.why)), 240));
+      if (!why || !isCompliantProductCopy(why) || !isSoundCardCopy(why, product)) {
         report.rewrittenProductCopy++;
         why = candidate.why;
       } else {
         why = cardRelevance(why);
       }
-      let evidenceNote = withoutLinks(clampText(str(rec.evidenceNote), 240));
+      let evidenceNote = withoutLinks(clampText(customerWording(str(rec.evidenceNote)), 240));
       if (!evidenceNote || !isCompliantEvidenceNote(evidenceNote)) {
         report.rewrittenProductCopy++;
         evidenceNote = candidate.evidenceNote;
@@ -301,7 +313,7 @@ export function validateLlmAnswer(input: {
     }
   }
 
-  const evidenceNoteRaw = clampText(str(data.evidenceNote), 260);
+  const evidenceNoteRaw = clampText(customerWording(str(data.evidenceNote)), 260);
   const evidenceNote =
     evidenceNoteRaw &&
     isCompliantEvidenceNote(evidenceNoteRaw) &&
@@ -309,7 +321,7 @@ export function validateLlmAnswer(input: {
       ? evidenceNoteRaw
       : draft.evidenceNote;
 
-  const followUps = cleanList(data.followUps, PEPPY_LIMITS.maxFollowUps, 200);
+  const followUps = cleanList(data.followUps, 1, 200).map(q => customerWording(q).replace(/\s+Why or why not\?$/i, ""));
   let suggestions = cleanList(
     data.suggestions,
     PEPPY_LIMITS.maxSuggestions,
@@ -333,15 +345,19 @@ export function validateLlmAnswer(input: {
       })
       .filter(x => x.body);
 
+  const finalSummary = withoutLinks(summaryText) || fromDraft(draft.summary);
+  const finalScience = science.length
+    ? plainSections(science).map(s => ({ ...s, body: fromModel(s.body) }))
+    : useDraftScience ? draft.learnMore?.map(s => ({ ...s, body: fromDraft(s.body) })) : undefined;
+  const cited = citedSourcesOnly([finalSummary, ...(finalScience ?? []).map(s => s.body)], finalResearch);
+
   return {
     response: {
       mode: "llm",
-      summary: withoutLinks(summaryText) || fromDraft(draft.summary),
+      summary: cited.passages[0],
       sections: plainSections(sections).map(s => ({ ...s, body: stripCitationMarkers(s.body) })),
-      learnMore: science.length
-        ? plainSections(science).map(s => ({ ...s, body: fromModel(s.body) }))
-        : draft.learnMore?.map(s => ({ ...s, body: fromDraft(s.body) })),
-      research: finalResearch,
+      learnMore: finalScience?.map((s, i) => ({ ...s, body: cited.passages[i + 1] })),
+      research: cited.sources,
       evidenceNote: evidenceNote ? withoutLinks(evidenceNote) : evidenceNote,
       safety: draft.safety,
       // Verified manufacturer directions stay visible above the answer.

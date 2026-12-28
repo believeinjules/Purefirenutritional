@@ -127,8 +127,10 @@ describe("universal dosing note", () => {
 describe("live PubMed lookup on every product-suggestion answer", () => {
   it.each(PRODUCT_QUESTIONS)("%s", async message => {
     const searchPubmed = vi.fn(async () => []);
-    const { response } = await answerPeppy({ message }, { catalog, searchPubmed });
-    if (response.products.length) expect(searchPubmed).toHaveBeenCalledTimes(1);
+    const { response, meta } = await answerPeppy({ message }, { catalog, searchPubmed });
+    // Catalog discovery answers make no research claims, so they skip the lookup.
+    if (meta.directReason === "discovery") expect(response.research).toEqual([]);
+    else if (response.products.length) expect(searchPubmed).toHaveBeenCalledTimes(1);
   });
 
   it("product questions without a topic query fall back to the generic query", () => {

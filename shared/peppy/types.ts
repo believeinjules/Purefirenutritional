@@ -164,6 +164,18 @@ export interface DosingFacts {
   source: string;
 }
 
+/** An understated link to a Pure Fire category page. */
+export interface DiscoveryLink {
+  label: string;
+  href: string;
+}
+
+/** A clickable wellness goal that continues the conversation. */
+export interface GoalChoice {
+  label: string;
+  question: string;
+}
+
 export interface PeppyResponse {
   mode: PeppyMode;
   /** True when live AI was expected but unavailable, so this is a curated fallback answer. */
@@ -205,6 +217,10 @@ export interface PeppyResponse {
   showDisclaimer: boolean;
   /** Topic ids used (for analytics/tests; no user text). */
   topics: string[];
+  /** Understated category link under the answer. */
+  discoveryLink?: DiscoveryLink;
+  /** Clickable wellness goals for open-ended shopping questions. */
+  goalChoices?: GoalChoice[];
 }
 
 export interface PeppyHistoryTurn {

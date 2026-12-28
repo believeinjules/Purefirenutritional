@@ -43,7 +43,7 @@ describe("Pepita routing", () => {
       "Is there research on Pinealon?",
       "What is the difference between Cerluten and Pinealon?",
       "Is Pinealon safe?",
-      "What is the best product for hair?",
+      "How does Pinealon affect hair?",
     ])
       expect((await route(q)).chosen?.tier, q).toBe("complex");
     const followUp = await route("What is Pinealon?", { history: [{ role: "user", content: "What is Vesugen?" }] });

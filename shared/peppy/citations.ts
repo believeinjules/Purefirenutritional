@@ -314,6 +314,9 @@ export function selectCitation<T extends CitationSource>(
     } else {
       const floor = isPreferred || preferred.length === 0 ? EXPLICIT_MIN : AUTO_MIN;
       if (match.score < floor) continue;
+      // Sharing only a broad organ or system is not direct support.
+      const broadOnly = !match.titleQuoted && match.entities.length === 0 && match.topics.every(t => BROAD_TOPICS.has(t));
+      if (broadOnly && (match.overlap ?? 0) < 3) continue;
     }
     const rank = match.score + (isPreferred ? 1.5 : 0);
     if (!best || rank > best.rank) best = { source, match, rank };
@@ -460,7 +463,7 @@ export interface ResolveOptions {
 }
 
 /** A trailing caveat after a finding. */
-const LIMITATION_CLAUSE = /,\s+(?=(?:though|although|but|while|yet)\s)/i;
+const LIMITATION_CLAUSE = /(?:,|—|–)\s*(?=(?:though|although|but|while|yet)\s)/i;
 
 /** "A study found X, though details are limited [1]": moves the marker onto the finding. */
 function splitLimitation<T extends CitationSource>(st: Statement, list: readonly T[]): Statement[] {
@@ -468,7 +471,7 @@ function splitLimitation<T extends CitationSource>(st: Statement, list: readonly
   const at = st.text.search(LIMITATION_CLAUSE);
   if (at < 30) return [st];
   const finding = cleanClaim(st.text.slice(0, at));
-  if (!STUDY_CUE.test(finding)) return [st];
+  if (!STUDY_CUE.test(finding) && !/\bresearch (?:proposes|suggests|indicates)\b/i.test(finding)) return [st];
   const preferred = st.candidates.map(n => list[n - 1]).filter((s): s is T => !!s);
   if (!preferred.length || !selectCitation(finding, list, preferred, "explicit")) return [st];
   const rest = st.text.slice(at + 1);
@@ -509,7 +512,7 @@ function cleanClaim(text: string): string {
 
 /** Places the marker right after the statement's closing punctuation. */
 function splitForMarker(text: string): [string, string] {
-  const m = text.match(/^(.*?)([,;])$/);
+  const m = text.match(/^(.*?)([,;—–])$/);
   if (m) return [m[1], m[2]];
   return [text, ""];
 }
@@ -707,4 +710,41 @@ export function citationRelevance(claim: string, source: CitationSource): { rele
     limits.push("It did not evaluate the finished commercial formulation.");
   }
   return { relevance, limitations: limits.join(" ") };
+}
+
+/**
+ * Resolves the citations of several passages of one answer and keeps only the studies that
+ * directly support a statement. Passages without markers may be auto-cited when `autoCite` is set.
+ * Returned markers index the returned `sources`.
+ */
+export function citedSourcesOnly<T extends CitationSource>(
+  passages: readonly string[],
+  sources: readonly T[],
+  autoCite = false
+): { passages: string[]; sources: T[] } {
+  const kept: T[] = [];
+  const out = passages.map(passage => {
+    if (!passage) return passage;
+    const marked = hasCitationMarkers(passage);
+    if (!marked && !autoCite) return passage;
+    const segments = resolveCitations(passage, sources, { autoCite: !marked && autoCite });
+    let result = "";
+    for (const seg of segments) {
+      if (seg.type === "text") {
+        result += seg.text;
+        continue;
+      }
+      let index = kept.findIndex(s => s.id === seg.source.id);
+      if (index < 0) {
+        kept.push(seg.source);
+        index = kept.length - 1;
+      }
+      const marker = "[" + (index + 1) + "]";
+      const punct = result.match(/([.!?]+["”’')]*)\s$/);
+      if (punct) result = result.slice(0, punct.index) + " " + marker + punct[1];
+      else result = result + marker;
+    }
+    return result;
+  });
+  return { passages: out, sources: kept };
 }

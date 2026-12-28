@@ -99,7 +99,7 @@ describe("answerPeppy pipeline", () => {
   });
   it("falls back to the curated answer when the LLM throws", async () => {
     const { response, meta } = await answerPeppy(
-      { message: "Which Pure Fire product for sleep?" },
+      { message: "How does Endoluten relate to sleep?" },
       { catalog, callLlm: async () => Promise.reject(new Error("timeout")) }
     );
     expect(meta.llm).toBe("error");

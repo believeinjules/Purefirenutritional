@@ -29,7 +29,9 @@ describe("Compare with Pepita — server/engine & prompt safeguards", () => {
       "pinealon",
       "revilab-ml-03",
     ]);
-    expect(response.research.length).toBeGreaterThan(0);
+    // Only studies attached to a statement are shown.
+    const cited = [response.summary, ...(response.learnMore ?? []).map(s => s.body)].join(" ");
+    response.research.forEach((_r, i) => expect(cited).toContain("[" + (i + 1) + "]"));
     expect(response.research.every(r => r.url.startsWith("https://pubmed.ncbi.nlm.nih.gov/"))).toBe(
       true
     );
@@ -98,7 +100,7 @@ describe("Compare with Pepita — server/engine & prompt safeguards", () => {
   });
 
   it("includes Julia's conversational rules and preferred scientific wording without unverified 'ongoing' claims", () => {
-    expect(PEPPY_SYSTEM_PROMPT).toContain("about 40–80 words");
+    expect(PEPPY_SYSTEM_PROMPT).toContain("about 30–70 words");
     expect(PEPPY_SYSTEM_PROMPT).toContain("Ask at most ONE clarifying question at a time");
     expect(PEPPY_SYSTEM_PROMPT).not.toContain("Research into this formulation is ongoing.");
     expect(PEPPY_SYSTEM_PROMPT).toContain("Do not claim that research is ongoing unless that is verified.");

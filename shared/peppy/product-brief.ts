@@ -26,7 +26,7 @@ const PRODUCT_CLAIMS: readonly ProductClaim[] = [
   { sourceId: "pmid:39518916", productIds: ["pinealon"], claim: "Researchers have studied Pinealon's potential role in protecting brain cells from age-related changes" },
   { sourceId: "pmid:21978084", productIds: ["pinealon"], claim: "In cell cultures, Pinealon limited oxidative stress and cell death" },
   { sourceId: "pmid:17969590", productIds: ["endoluten"], claim: "In a study of old monkeys and older adults, the related pineal preparations Epithalamin and Epitalon restored night-time melatonin release" },
-  { sourceId: "pmid:29124531", productIds: ["endoluten"], claim: "Mass spectrometry has detected the AEDG sequence inside the pineal peptide complex" },
+  { sourceId: "pmid:29124531", productIds: ["endoluten"], claim: "Mass spectrometry has detected the AEDG sequence inside a pineal polypeptide complex studied in the laboratory" },
   { sourceId: "pmid:33237528", productIds: ["vladonix"], claim: "In laboratory research, the related thymus preparation Thymalin moved human blood stem cells toward mature T-cell markers" },
   { sourceId: "pmid:35408963", productIds: ["crystagen", "vladonix"], claim: "In a human immune cell line, several Khavinson peptides changed cell proliferation and inflammatory signalling" },
   { sourceId: "pmid:32399807", productIds: ["cartalax"], claim: "In laboratory research, AED changed the expression of ageing-related genes in human bone-marrow stem cells" },
@@ -90,6 +90,11 @@ export function productFindings(record: CompareProductRecord, sources: readonly 
   for (const c of PRODUCT_CLAIMS) if (c.sequences?.some(s => sequences.has(s))) add(c);
   if (!out.length && isKhavinsonPeptide(record)) add(GENERAL_CLAIM);
   return out;
+}
+
+/** The tissue a Khavinson bioregulator is associated with. */
+export function khavinsonTissue(id: string): string | undefined {
+  return KHAVINSON_TISSUE[id]?.tissue;
 }
 
 /** Tissue and intended purpose for each Khavinson bioregulator, from the catalog. */

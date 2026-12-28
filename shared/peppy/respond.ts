@@ -3,7 +3,7 @@
  * (LLM + validation) → response. The server passes PubMed/LLM adapters; the browser
  * fallback calls it with none and gets the curated deterministic answer.
  */
-import { ensureProductNotes } from "./product-notes.js";
+import { ensureProductNotes, PRODUCT_NOTES_HEADING } from "./product-notes.js";
 import { withoutHiddenProducts } from "../hidden-products.js";
 import {
   acceptedScienceOffer,
@@ -30,6 +30,10 @@ import { aiTier, curatedNeedsAi, isCacheableQuestion, lookupReason, type AiTier 
 import { composeCompareAnswer, mentionsAllComparedProducts } from "./compare-answer.js";
 import { questionDepth, type AnswerDepth } from "./disclosure.js";
 import { cardRelevance, meaningfulScience, productIntentFor, readerLevel } from "./communication.js";
+import { discoveryAnswer } from "./discovery.js";
+import { conditionTopic, isMedicalContext, medicalContextProducts, medicalDiscoveryAllowed, presentProducts, scienceKind } from "./presentation.js";
+import { citedSourcesOnly, scoreCitation, stripCitationMarkers } from "./citations.js";
+import { PRODUCT_EVIDENCE, TOPICS_BY_ID } from "./topics.js";
 
 /** Only short plain strings in known slots (the profile comes from the browser). */
 export function sanitizeProfile(p: unknown): PeppyProfile | undefined {
@@ -124,7 +128,9 @@ export function llmCandidates(
   catalog: Map<string, PeppyProduct>,
   draft: PeppyResponse
 ): PeppyProductSuggestion[] {
-  if (!analysis.productsAllowed || analysis.guards.disease) return [];
+  if (!analysis.productsAllowed) return [];
+  if (isMedicalContext(analysis)) return medicalDiscoveryAllowed(analysis) ? medicalContextProducts(analysis, catalog) : [];
+  if (!analysis.continuation && scienceKind(analysis)) return [];
   const out: PeppyProductSuggestion[] = [...draft.products];
   const add = (s: PeppyProductSuggestion) => {
     if (out.length >= LLM_CANDIDATE_POOL || out.some(o => o.product.id === s.product.id)) return;
@@ -143,7 +149,10 @@ export function llmCandidates(
     });
   };
   const topic = analysis.topics[0];
-  if (topic && topic.productPolicy !== "never") {
+  // "Oxidative stress" is a cellular process, not everyday stress.
+  const oxidative = topic?.id === "stress" && /\boxidative stress\b/i.test(analysis.message) && analysis.mentioned.length > 0;
+  if (oxidative) out.splice(0, out.length, ...out.filter(s => analysis.mentioned.some(p => p.id === s.product.id)));
+  if (topic && topic.productPolicy !== "never" && !oxidative) {
     for (const tp of fairOrder(topic.products)) {
       const product = catalog.get(tp.id);
       if (product) add({ product, why: cardRelevance(tp.why), evidenceNote: tp.evidenceNote, tissue: tp.tissue, family: tp.family });
@@ -202,6 +211,14 @@ async function answerPeppyUnfiltered(
     pubmedLive: 0,
   };
 
+  const compareIds = sanitizeCompareIds(req.compareProductIds);
+  // Broad shopping questions are answered by matching the catalog directly.
+  const discovery = compareIds.length >= 2 || req.productId ? null : discoveryAnswer(analysis, deps.catalog);
+  if (discovery) {
+    meta.directReason = "discovery";
+    return { response: ensureProductNotes(discovery), analysis, meta };
+  }
+
   let live: ResearchSource[] = [];
   const query = wantsLivePubmed(analysis);
   if (query && deps.searchPubmed) {
@@ -218,7 +235,6 @@ async function answerPeppyUnfiltered(
     ...(req.usedSuggestions ?? []),
     ...history.filter(h => h.role === "user").map(h => h.content),
   ];
-  const compareIds = sanitizeCompareIds(req.compareProductIds);
   const compareDraft =
     compareIds.length >= 2 && !analysis.redFlag && analysis.safetyKind !== "disease"
       ? composeCompareAnswer(req.message, compareIds, deps.catalog)
@@ -258,11 +274,21 @@ async function answerPeppyUnfiltered(
   }
 
   // Wider source pool for the model: draft citations + remaining topic sources + live results.
+  const condition = conditionTopic(analysis.message);
   const ids = [
     ...draft.research.map(s => s.id),
+    ...analysis.mentioned.flatMap(p => PRODUCT_EVIDENCE[p.id]?.sourceIds ?? []),
+    ...(condition ? TOPICS_BY_ID.get(condition)?.sourceIds ?? [] : []),
+    ...(condition === "thyroid" && analysis.mentioned.some(p => p.id === "endoluten") ? ["pmid:19024016"] : []),
     ...analysis.topics.slice(0, 2).flatMap(t => t.sourceIds),
   ];
-  const sources = pickSources(Array.from(new Set(ids)), live, 8);
+  const pool = pickSources(Array.from(new Set(ids)), live, 16);
+  // Offer the studies closest to the question first.
+  const sources = pool
+    .map((s, i) => ({ s, i, score: scoreCitation(analysis.message, s).score }))
+    .sort((x, y) => y.score - x.score || x.i - y.i)
+    .slice(0, 8)
+    .map(x => x.s);
   const candidates = compareDraft ? draft.products : llmCandidates(analysis, deps.catalog, draft);
   const offered = compareDraft ? null : acceptedScienceOffer(analysis);
   const ctx = buildLlmContext({
@@ -278,7 +304,7 @@ async function answerPeppyUnfiltered(
     catalog: deps.catalog,
   });
   try {
-    meta.tier = offered || draft.gold ? "complex" : aiTier(analysis, !!compareDraft);
+    meta.tier = offered || draft.gold || isMedicalContext(analysis) ? "complex" : aiTier(analysis, !!compareDraft);
     const cacheable = !offered && !draft.gold && !req.usedSuggestions?.length && isCacheableQuestion(analysis);
     const raw = await deps.callLlm(ctx, { tier: meta.tier, cacheable });
     const validated = validateLlmAnswer({
@@ -322,7 +348,13 @@ export async function answerPeppy(
 ): Promise<Awaited<ReturnType<typeof answerPeppyUnfiltered>>> {
   const result = await answerPeppyUnfiltered(...args);
   // Multi-turn related-question note (after the LLM rewrite, so every mode keeps it).
-  const response = ensureProductNotes(applyRelatedTopics(result.response, result.analysis, args[1].catalog));
+  const related = applyRelatedTopics(result.response, result.analysis, args[1].catalog);
+  const presented = result.meta.directReason === "discovery" ? related : presentProducts(related, result.analysis, args[1].catalog);
+  const cleaned =
+    related.products.length && !presented.products.length
+      ? { ...presented, sections: presented.sections.filter(s => s.heading !== PRODUCT_NOTES_HEADING) }
+      : presented;
+  const response = ensureProductNotes(cleaned);
   const depth = answerDepth(response, result.analysis);
   const productIntent =
     response.productIntent ??
@@ -331,7 +363,7 @@ export async function answerPeppy(
       : productIntentFor(result.analysis.message, result.analysis.history, result.analysis.continuation));
   const science = response.layout ? response.learnMore : meaningfulScience(response.learnMore, response.summary);
   const learnMore = science?.length ? science : undefined;
-  return { ...result, response: withoutHiddenProducts({ ...response, learnMore, depth, productIntent }) };
+  return { ...result, response: withoutHiddenProducts(onlyCitedResearch({ ...response, learnMore, depth, productIntent })) };
 }
 
 /** Safety, dosing, urgent and store-policy answers are shown in full; others follow the question's depth. */
@@ -359,4 +391,33 @@ function answerDepth(response: PeppyResponse, analysis: Analysis): AnswerDepth {
   });
   // A reader who shows scientific familiarity gets room for a fuller explanation.
   return depth === "simple" && readerLevel(analysis.message, analysis.history) === "advanced" ? "standard" : depth;
+}
+
+/** Keeps only studies that directly support a statement in the answer or its science section. */
+function onlyCitedResearch(response: PeppyResponse): PeppyResponse {
+  if (!response.research.length || response.layout || response.mode === "urgent") return response;
+  const learnMore = response.learnMore ?? [];
+  const passages = [response.summary, ...learnMore.map(s => s.body)];
+  const hasMarkers = passages.some(p => /\[\d+\]/.test(p));
+  // Built-in answers written without markers get citations only where a study directly supports a statement.
+  const auto = response.mode === "fallback" && !hasMarkers;
+  let cited = citedSourcesOnly(passages, response.research, auto);
+  if (response.mode === "fallback" && hasMarkers && learnMore.some(s => !/\[\d+\]/.test(s.body))) {
+    // Uncited built-in science sections may still carry directly supported statements.
+    const merged = passages.map((p, i) => {
+      if (i === 0 || /\[\d+\]/.test(p)) return p;
+      const one = citedSourcesOnly([p], response.research, true);
+      return one.passages[0].replace(/\[(\d+)\]/g, (_m, n: string) => "[" + (response.research.findIndex(s => s.id === one.sources[Number(n) - 1].id) + 1) + "]");
+    });
+    cited = citedSourcesOnly(merged, response.research);
+  }
+  const research = cited.sources.slice(0, PEPPY_LIMITS.maxSources);
+  const clamp = (t: string) => t.replace(/\s?\[(\d+)\]/g, (m, n: string) => (Number(n) <= research.length ? m : ""));
+  return {
+    ...response,
+    summary: clamp(cited.passages[0]),
+    learnMore: response.learnMore ? learnMore.map((s, i) => ({ ...s, body: clamp(cited.passages[i + 1]) })) : undefined,
+    sections: response.sections.map(s => (s.body.includes("[") ? { ...s, body: stripCitationMarkers(s.body) } : s)),
+    research,
+  };
 }
