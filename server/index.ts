@@ -1,5 +1,6 @@
 import express from "express";
 import { createServer } from "http";
+import helmet from "helmet";
 import path from "path";
 import { fileURLToPath } from "url";
 import { logAIInteraction, logError, logAPICall } from "./logger.js";
@@ -14,6 +15,8 @@ const __dirname = path.dirname(__filename);
 async function startServer() {
   const app = express();
   const server = createServer(app);
+
+  app.use(helmet());
 
   // Webhook route needs raw body for signature verification
   app.use("/api/stripe/webhook", express.raw({ type: 'application/json' }), webhookRoutes);
