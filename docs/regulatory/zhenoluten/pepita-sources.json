@@ -1,0 +1,157 @@
+{
+  "productId": "zhenoluten",
+  "productName": "Zhenoluten",
+  "prepared": "2026-12-31",
+  "status": "proposed — not loaded into Pepita; awaiting Julia's review of the inconsistencies",
+  "formatNote": "Pepita's research registry (shared/peppy/research-registry.ts, ResearchSource in shared/peppy/types.ts) stores study sources with ids like pmid:<PMID> and kind pubmed or authority, and numbered citations are limited to verified study hosts. These regulatory and patent documents are not studies, so they use a separate id prefix doc: and are not proposed as numbered study citations.",
+  "evidenceClasses": [
+    "regulatory registration",
+    "manufacturer's registered usage instructions",
+    "patent documentation",
+    "preclinical research",
+    "human clinical evidence"
+  ],
+  "sources": [
+    {
+      "id": "doc:zhenoluten-sgr-RU.77.99.88.003.R.002508.09.25",
+      "evidenceClass": "regulatory registration",
+      "title": "Свидетельство о государственной регистрации продукции № RU.77.99.88.003.R.002508.09.25",
+      "titleEn": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002508.09.25",
+      "issuer": "Federal Service for Surveillance on Consumer Rights Protection and Human Wellbeing (Rospotrebnadzor), Russian Federation, for the Eurasian Economic Union",
+      "date": "2025-09-16",
+      "productOnDocument": "БАД \"ЖЕНОЛУТЕН\" (tablets 0.215 g and 0.08 g; capsules 0.215 g)",
+      "applicant": "ООО \"ГАРМОНИЯ\", OGRN 1037828073909",
+      "manufacturers": [
+        "ООО \"ФАРМАКОР ПРОДАКШН\", 197375, Saint Petersburg, Repishcheva St., 14",
+        "ООО \"ХБО \"ВИТА\"\", 192148, Saint Petersburg, Staroputilovsky Val, 7, bldg. 2, letter A (annex)"
+      ],
+      "replaces": "RU.77.99.88.003.R.002695.08.22 dated 12.08.2022",
+      "validity": "not limited",
+      "originalImage": "originals/01-eaeu-sgr-certificate-RU.77.99.88.003.R.002508.09.25.png",
+      "translationFile": "01-eaeu-sgr-certificate.md",
+      "registryCheck": {
+        "url": "https://fp.crc.ru/evrazes/?oper=s&type=max&text_prodnm=%C6%C5%CD%CE%CB%D3%D2%C5%CD",
+        "result": "confirmed: number, date 16.09.2025, product, applicant, and replaced certificate"
+      },
+      "statements": [
+        "The Eurasian Economic Union certificate of state registration No. RU.77.99.88.003.R.002508.09.25, dated 16 September 2025, registers the biologically active food supplement \"Zhenoluten\" (tablets weighing 0.215 g and 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement for women — a source of peptides.",
+        "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+        "This registration is an EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+      ],
+      "doesNotEstablish": [
+        "clinical efficacy",
+        "FDA approval",
+        "authorization in the United States or any jurisdiction outside the EAEU"
+      ]
+    },
+    {
+      "id": "doc:zhenoluten-sgr-annex-RU.77.99.88.003.R.002508.09.25",
+      "evidenceClass": "manufacturer's registered usage instructions",
+      "title": "Приложение к свидетельству о государственной регистрации продукции № RU.77.99.88.003.R.002508.09.25",
+      "titleEn": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002508.09.25",
+      "issuer": "Rospotrebnadzor, Russian Federation, for the Eurasian Economic Union",
+      "date": "2025-09-16",
+      "originalImage": "originals/02-eaeu-sgr-annex.png",
+      "translationFile": "02-eaeu-sgr-annex.md",
+      "registryCheck": {
+        "url": "https://fp.crc.ru/evrazes/?oper=s&type=max&text_prodnm=%C6%C5%CD%CE%CB%D3%D2%C5%CD",
+        "result": "confirmed: annex usage text matches the registry record"
+      },
+      "registeredUsage": {
+        "directionsRu": "женщинам по 1-2 таблетки (капсулы) 1-2 раза в день во время еды",
+        "directionsEn": "For women: 1–2 tablets (capsules) 1–2 times a day with meals.",
+        "courseRu": "Продолжительность приема - 1 месяц.",
+        "courseEn": "Duration of intake — 1 month.",
+        "repeatRu": "При необходимости прием БАД можно повторить через 3-6 месяцев.",
+        "repeatEn": "If necessary, intake may be repeated after 3–6 months.",
+        "contraindicationsRu": "индивидуальная непереносимость компонентов, беременность, кормление грудью, склонность к расстройствам функции кишечника* (*для БАД в форме таблеток)",
+        "contraindicationsEn": "Individual intolerance to the components, pregnancy, breastfeeding, tendency to bowel function disorders* (*for the supplement in tablet form).",
+        "adviceEn": "Before use, consultation with a doctor is recommended.",
+        "shelfLifeEn": "3 years",
+        "storageRu": "Хранить в сухом, защищенном от попадания прямых солнечных лучей, недоступном для детей месте при температуре от 2°С до 25°С.",
+        "storageEn": "Store in a dry place, protected from direct sunlight, out of reach of children, at 2°C to 25°C."
+      },
+      "statements": [
+        "The annex to certificate No. RU.77.99.88.003.R.002508.09.25 records these registered recommendations: for women, 1–2 tablets (capsules) 1–2 times a day with meals; course 1 month; if necessary, intake may be repeated after 3–6 months.",
+        "The same annex lists these contraindications: individual intolerance to the components, pregnancy, breastfeeding, and tendency to bowel function disorders (the last marked as applying to the tablet form). It says consultation with a doctor is recommended before use.",
+        "The annex states a shelf life of 3 years and storage in a dry place, protected from direct sunlight, out of reach of children, at 2°C to 25°C.",
+        "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+      ],
+      "doesNotEstablish": [
+        "that the stated regimen produces a health effect",
+        "FDA-approved labeling",
+        "that the US package carries the same text"
+      ]
+    },
+    {
+      "id": "doc:patent-RU2290936",
+      "evidenceClass": "patent documentation",
+      "title": "Патент на изобретение № 2290936. Способ получения средства для поддерживающей терапии, обладающего тканеспецифической активностью",
+      "titleEn": "Russian Federation patent for invention No. 2290936. Method of obtaining an agent for maintenance therapy possessing tissue-specific activity",
+      "issuer": "Federal Service for Intellectual Property, Patents and Trademarks (Rospatent), Russian Federation",
+      "application": "2006102713",
+      "priorityDate": "2006-01-31",
+      "registered": "2007-01-10",
+      "statedExpiry": "2026-01-31",
+      "originalHolder": "ООО \"СИА Пептайдс\"",
+      "inventors": [
+        "Хавинсон Владимир Хацкелевич",
+        "Малинин Владимир Викторович",
+        "Рыжак Галина Анатольевна"
+      ],
+      "originalImage": "originals/03-patent-RU2290936.png",
+      "translationFile": "03-patent-RU2290936.md",
+      "registryCheck": {
+        "googlePatents": "https://patents.google.com/patent/RU2290936C1/en",
+        "googlePatentsResult": "confirmed number, title, inventors, original holder, priority 2006-01-31, publication 2007-01-10",
+        "fips": "https://www.fips.ru/registers-doc-view/fips_servlet?DB=RUPAT&DocNumber=2290936&TypeFile=html",
+        "fipsResult": "could not check: HTTP 403",
+        "espacenet": "https://worldwide.espacenet.com/patent/search?q=RU2290936",
+        "espacenetResult": "could not check: HTTP 403"
+      },
+      "relationshipToZhenoluten": "unproven",
+      "statements": [
+        "Russian patent No. 2290936 is titled \"Method of obtaining an agent for maintenance therapy possessing tissue-specific activity.\" It names inventors Khavinson V.Kh., Malinin V.V. and Ryzhak G.A., and the original holder OOO \"SIA Pepptides\". Priority is 31 January 2006; it was registered on 10 January 2007; the patent face states that the term expires on 31 January 2026.",
+        "The published claims describe a method of extracting a peptide complex from animal organs, and resulting complexes from liver, pancreas, thyroid, vessels, cartilage, brain and thymus. The patent text does not name Zhenoluten or ovarian tissue.",
+        "These documents do not establish that patent No. 2290936 covers Zhenoluten.",
+        "A patent is not evidence of clinical efficacy, not a product registration, and not FDA approval.",
+        "The patent face states expiry on 31 January 2026. The official FIPS register could not be reached, so current legal status is not confirmed."
+      ],
+      "doesNotEstablish": [
+        "that the patent covers Zhenoluten",
+        "clinical efficacy",
+        "product registration",
+        "FDA approval",
+        "confirmed lapse or confirmed continued validity after 31 January 2026"
+      ]
+    },
+    {
+      "id": "doc:patent-RU2290936-annex-RD0030961",
+      "evidenceClass": "patent documentation",
+      "title": "Приложение к патенту на изобретение № 2290936. Договор об уступке № РД0030961",
+      "titleEn": "Annex to patent No. 2290936 recording assignment agreement No. RD0030961",
+      "issuer": "Federal Service for Intellectual Property, Patents and Trademarks, Russian Federation",
+      "assignmentAgreement": "РД0030961",
+      "assignmentDate": "2007-12-26",
+      "newHolder": "ООО «Гармония» (RU)",
+      "originalImage": "originals/04-patent-annex-assignment-RD0030961.jpg",
+      "translationFile": "04-patent-annex-assignment.md",
+      "registryCheck": {
+        "googlePatents": "https://patents.google.com/patent/RU2290936C1/en",
+        "result": "PC4A assignment event with effective date 2007-12-26 confirmed; agreement number and new owner name not shown in that event text; FIPS could not be checked"
+      },
+      "statements": [
+        "The annex to patent No. 2290936 records that assignment agreement No. RD0030961 dated 26 December 2007 was registered, and names the new patent holder as Limited Liability Company \"Garmoniya\" (RU). The entry date given is 26 December 2007.",
+        "The annex does not name Zhenoluten and does not give an OGRN for the new holder.",
+        "The registration certificate for Zhenoluten names the applicant OOO \"GARMONIYA\", OGRN 1037828073909. The shared company name is not, by itself, proof that the patent covers Zhenoluten.",
+        "Patent ownership is not evidence of clinical efficacy or regulatory approval."
+      ],
+      "doesNotEstablish": [
+        "that the patent covers Zhenoluten",
+        "that the new holder is the same legal entity as the certificate applicant, beyond the shared name",
+        "clinical efficacy",
+        "FDA approval"
+      ]
+    }
+  ]
+}
