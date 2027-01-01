@@ -207,6 +207,9 @@ export interface PeppyResponse {
   /** One-line overall evidence-strength note. */
   evidenceNote?: string;
   safety?: SafetyNotice;
+  /** Visible safety information for the bioregulator products in the registration update. */
+  bioregulatorSafety?: { contraindications: string[]; consultation: string };
+  regulatoryDocumentNotes?: { heading: string; body: string }[];
   /** Deeper science for the expandable "Learn more" section (physiology, mechanisms, how products differ). */
   learnMore?: AnswerSection[];
   /** Clarifying questions — only when the answer would materially change (0–3). */

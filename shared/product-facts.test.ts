@@ -57,7 +57,7 @@ describe("one product-data source: storefront and Pepita cannot drift", () => {
       const f = getProductFacts(id)!;
       expect(f.verificationStatus, id).toBe("blocked");
       expect(f.hold, id).toBeTruthy();
-      if (id === "endoluten") expect(pepitaDirections(id)).toMatch(/^Adults: 1 capsule every 3 days, in the morning or at midday\. Course: 20 days to 2 months\.$/);
+      if (id === "endoluten") expect(pepitaDirections(id)).toMatch(/^Adults: 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner\. Course: 20 days to 2 months\.$/);
       else expect(pepitaDirections(id), id).toBeNull();
     }
     expect(getProductFacts("endoluten")!.manufacturerDirections.options).toHaveLength(2);
@@ -73,7 +73,7 @@ describe("one product-data source: storefront and Pepita cannot drift", () => {
     const page = allProducts.find(p => p.id === "endoluten")!.usage ?? "";
     expect(page).not.toMatch(/every 3 days/);
     const catalog = buildCatalog(products as never);
-    expect(catalog.get("endoluten")!.usage).toMatch(/1 capsule every 3 days/);
+    expect(catalog.get("endoluten")!.usage).toMatch(/1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner/);
   });
 
   it("alternative protocols are never the label and come from course documents", () => {

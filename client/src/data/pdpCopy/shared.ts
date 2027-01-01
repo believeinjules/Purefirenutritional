@@ -10,6 +10,8 @@
  * package   = the directions printed on the package, shown as "As listed on the package:" (Revilab ML);
  * confirmed = directions Julia confirmed for this product (Endoluten, 2026-10-14), stated plainly.
  */
+import { BIOREGULATOR_CONSULT_LINE, usesBioregulatorConsult } from "@shared/bioregulator-safety";
+
 export type DirectionsKind = "manufacturer" | "brochure" | "package" | "confirmed";
 
 export interface DirectionsSource {
@@ -166,6 +168,28 @@ export function streamline(
       ...(labeledDirectionsFor(src) ? { labeledDirections: labeledDirectionsFor(src) } : {}),
       safety: [lead, ...(own ? [own] : []), STOP_USE_LINE],
       omitDoctorQuestions: [...OMIT_DOCTOR_QUESTIONS],
+    },
+  };
+}
+
+/** One consultation line for the bioregulator pages covered by the registration update. */
+export function bioregulatorCopy(id: string, copy: FormulaPdpContent): FormulaPdpContent {
+  if (!usesBioregulatorConsult(id) || !copy.streamlined) return copy;
+  const oldClause = ", and consult a qualified healthcare professional before use, especially if you take medications or have a medical condition.";
+  const strip = (text: string) => text.replace(oldClause, ".");
+  const own = copy.streamlined.safety.map(strip);
+  // Put the line beside the contraindications (second safety paragraph), or in the lead if there is none.
+  if (!own.some(p => p.includes(BIOREGULATOR_CONSULT_LINE))) own[0] = own[0] + " " + BIOREGULATOR_CONSULT_LINE;
+  const labeled = copy.streamlined.labeledDirections;
+  return {
+    ...copy,
+    importantInformation: strip(copy.importantInformation),
+    streamlined: {
+      ...copy.streamlined,
+      safety: own,
+      ...(labeled?.note === CONFER_DOCTOR_LINE
+        ? { labeledDirections: { heading: labeled.heading, ...(labeled.attribution ? { attribution: labeled.attribution } : {}), text: labeled.text } }
+        : {}),
     },
   };
 }

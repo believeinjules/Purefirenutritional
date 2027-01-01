@@ -5,7 +5,7 @@
  * every other page gets the same streamlined layout through streamline() with its own copy.
  */
 import { PRODUCT_FACTS } from "@shared/product-facts";
-import { brochure, confirmed, MANUFACTURER_DIRECTIONS_LINE as LINE, streamline, type FormulaPdpContent } from "./shared";
+import { bioregulatorCopy, brochure, confirmed, MANUFACTURER_DIRECTIONS_LINE as LINE, streamline, type FormulaPdpContent } from "./shared";
 
 const SUBLINE = "Khavinson Cytomax® | Focused Formula";
 const REVIEW = "Review the complete product label and consult a qualified healthcare professional before use.";
@@ -37,7 +37,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
     research:
       "Khavinson peptide research has explored tissue-derived peptides and their possible role in cellular regulatory processes. Bonomarlot's research association centers on bone marrow and blood cell formation. Laboratory and animal findings on related peptides do not establish benefits for the finished product, and human evidence on Bonomarlot itself is limited.",
     importantInformation:
-      "Bonomarlot is not a medicine. Review the complete product label, including other ingredients and any warnings, and consult a qualified healthcare professional before use, especially if you take medications or have a medical condition.",
+      "Bonomarlot is not a medicine. Review the complete product label, including other ingredients and any warnings.",
     dosageCourse: true,
     streamlined: {
       ingredientsNote: "Full ingredient list and amounts available on the product label.",
@@ -50,8 +50,8 @@ const DRAFT: Record<string, FormulaPdpContent> = {
       safety: [
         // Important Information (round 2) merged with the product-facts safety paragraph and the
         // generic stop-use line; "consult … before use" appears once.
-        "Bonomarlot is not a medicine. Review the complete product label, including other ingredients and any warnings, and consult a qualified healthcare professional before use, especially if you take medications or have a medical condition.",
-        "Not recommended during pregnancy or breastfeeding unless your doctor advises it. Do not use if you are allergic or sensitive to any component. Keep out of reach of children.",
+        "Bonomarlot is not a medicine. Review the complete product label, including other ingredients and any warnings.",
+        "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
         "If you have an allergic reaction, an adverse effect, or a concern, discontinue use and seek medical care.",
       ],
       omitDoctorQuestions: [
@@ -187,7 +187,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
       "Endoluten contains A-8, a naturally derived peptide complex obtained from the pineal gland tissue of young animals. It belongs to the Khavinson Cytomax collection of tissue-derived complexes. Despite the similar name, it is not the same product as Pinealon, which is a Khavinson Cytogen formula with a synthetic brain peptide complex. Endoluten centers on its single pineal complex and does not contain melatonin.",
     manufacturerDirections: {
       // Julia-confirmed (2026-10-14), word for word from main's "How should I take it?" FAQ. No brochure quote (Julia, 2026-11-09).
-      source: confirmed("Adults: 1 capsule every 3 days, in the morning or at midday. Course: 20 days to 2 months."),
+      source: confirmed("Adults: 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner. Course: 20 days to 2 months."),
       line: LINE,
     },
     compareIntro:
@@ -571,6 +571,6 @@ const DRAFT: Record<string, FormulaPdpContent> = {
 export const CYTOMAX_COPY: Record<string, FormulaPdpContent> = Object.fromEntries(
   Object.entries(DRAFT).map(([id, c]) => [
     id,
-    c.streamlined ? c : streamline(PRODUCT_FACTS[id]?.name ?? id, c, PRODUCT_FACTS[id]?.pdp?.safety),
+    bioregulatorCopy(id, c.streamlined ? c : streamline(PRODUCT_FACTS[id]?.name ?? id, c, PRODUCT_FACTS[id]?.pdp?.safety)),
   ]),
 );

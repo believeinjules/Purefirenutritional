@@ -84,8 +84,8 @@
       },
       "contraindications": {
         "status": "verified",
-        "value": "Manufacturer (RU): \"Индивидуальная непереносимость компонентов состава. Аллергические реакции на вспомогательные компоненты. При беременности и грудном вскармливании применять после консультации с врачом. Препарат не имеет побочных эффектов и не вызывает зависимости. Применяется в качестве дополнительного источника пеп\"",
-        "source": "RD 2026-10-13: https://peptideproduct.com/catalog/peptide_products/cytomaxes/bonomarlot/"
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:bonomarlot-sgr-annex-RU.77.99.88.003.R.002579.09.25"
       },
       "warnings": {
         "status": "unverified",
@@ -109,7 +109,7 @@
           "units": 20,
           "directions": {
             "status": "verified",
-            "value": "Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. A repeat course is advisable after 4–6 months.",
+            "value": "Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. Repeat every 3–6 months.",
             "source": "shared/product-facts.json (verified): Manufacturer directions (RU)"
           }
         },
@@ -118,7 +118,7 @@
           "units": 60,
           "directions": {
             "status": "verified",
-            "value": "Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. A repeat course is advisable after 4–6 months.",
+            "value": "Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. Repeat every 3–6 months.",
             "source": "shared/product-facts.json (verified): Manufacturer directions (RU)"
           }
         }
@@ -137,7 +137,7 @@
             2
           ],
           "everyNDays": 1,
-          "text": "Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. A repeat course is advisable after 4–6 months.",
+          "text": "Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. Repeat every 3–6 months.",
           "source": "shared/product-facts.json (verified): Manufacturer directions (RU)"
         }
       ],
@@ -158,7 +158,7 @@
       },
       "labelDirections": {
         "status": "verified",
-        "value": "Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. A repeat course is advisable after 4–6 months.",
+        "value": "Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. Repeat every 3–6 months.",
         "source": "shared/product-facts.json (verified): Manufacturer directions (RU)"
       },
       "food": {
@@ -167,7 +167,7 @@
       },
       "courseDuration": {
         "status": "verified",
-        "value": "10–30 days; repeat course advisable after 4–6 months",
+        "value": "10–30 days; repeat every 3–6 months",
         "source": "RD 2026-10-13: Manufacturer directions (RU) (resolved by Julia Shulman 2026-10-13)"
       },
       "sizes": {
@@ -195,8 +195,8 @@
       },
       "contraindications": {
         "status": "verified",
-        "value": "individual intolerance to the components; consult a doctor first if pregnant, breastfeeding or with an ongoing condition",
-        "source": "RD 2026-10-13: Manufacturer directions (RU) (resolved by Julia Shulman 2026-10-13)"
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:cartalax-sgr-annex-RU.77.99.88.003.R.002082.08.25"
       },
       "warnings": {
         "status": "unverified",
@@ -375,8 +375,8 @@
       },
       "contraindications": {
         "status": "verified",
-        "value": "Manufacturer (RU): \"Индивидуальная непереносимость компонентов. При беременности и лактации рекомендуется проконсультироваться с врачом.\"",
-        "source": "RD 2026-10-13: https://peptideproduct.com/catalog/peptide_products/cytogens/crystagen/"
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:crystagen-sgr-annex-RU.77.99.88.003.R.002096.08.25"
       },
       "warnings": {
         "status": "unverified",
@@ -400,7 +400,7 @@
           "units": 20,
           "directions": {
             "status": "verified",
-            "value": "Adults: 1 capsule every 3 days, in the morning or at midday. Course: 20 days to 2 months.",
+            "value": "Adults: 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner. Course: 20 days to 2 months.",
             "source": "shared/product-facts.json pepitaOverride (Pepita-only exception; storefront unchanged): Manufacturer directions (RU)"
           }
         },
@@ -409,7 +409,7 @@
           "units": 60,
           "directions": {
             "status": "verified",
-            "value": "Adults: 1 capsule every 3 days, in the morning or at midday. Course: 20 days to 2 months.",
+            "value": "Adults: 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner. Course: 20 days to 2 months.",
             "source": "shared/product-facts.json pepitaOverride (Pepita-only exception; storefront unchanged): Manufacturer directions (RU)"
           }
         }
@@ -428,7 +428,7 @@
             1
           ],
           "everyNDays": 3,
-          "text": "Adults: 1 capsule every 3 days, in the morning or at midday. Course: 20 days to 2 months.",
+          "text": "Adults: 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner. Course: 20 days to 2 months.",
           "source": "shared/product-facts.json pepitaOverride (Pepita-only exception; storefront unchanged): Manufacturer directions (RU)"
         }
       ],
@@ -449,7 +449,7 @@
       },
       "labelDirections": {
         "status": "verified",
-        "value": "Adults: 1 capsule every 3 days, in the morning or at midday. Course: 20 days to 2 months.",
+        "value": "Adults: 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner. Course: 20 days to 2 months.",
         "source": "shared/product-facts.json pepitaOverride (Pepita-only exception; storefront unchanged): Manufacturer directions (RU)"
       },
       "food": {
@@ -486,8 +486,8 @@
       },
       "contraindications": {
         "status": "verified",
-        "value": "individual intolerance to the components, pregnancy, breastfeeding",
-        "source": "RD 2026-10-13: Manufacturer directions (RU) (resolved by Julia Shulman 2026-10-13)"
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:endoluten-sgr-annex-RU.77.99.88.003.R.002388.09.25"
       },
       "warnings": {
         "status": "unverified",
@@ -1249,8 +1249,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:revilab-ml-01-sgr-annex-RU.77.99.88.003.R.001343.04.22"
       },
       "warnings": {
         "status": "unverified",
@@ -1347,8 +1348,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:revilab-ml-02-sgr-annex-RU.77.99.88.003.E.001648.04.17"
       },
       "warnings": {
         "status": "unverified",
@@ -1445,8 +1447,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:revilab-ml-03-sgr-annex-RU.77.99.88.003.R.001345.04.22"
       },
       "warnings": {
         "status": "unverified",
@@ -1543,8 +1546,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:revilab-ml-04-sgr-annex-RU.77.99.88.003.R.001346.04.22"
       },
       "warnings": {
         "status": "unverified",
@@ -1641,8 +1645,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Licorice root can raise blood pressure and lower potassium, and it can interact with medicines such as diuretics, blood pressure medicines and digoxin.",
+        "source": "doc:revilab-ml-05-sgr-annex-RU.77.99.88.003.E.000713.02.17"
       },
       "warnings": {
         "status": "unverified",
@@ -1739,8 +1744,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Licorice root can raise blood pressure and lower potassium, and it can interact with medicines such as diuretics, blood pressure medicines and digoxin.",
+        "source": "doc:revilab-ml-06-sgr-annex-RU.77.99.88.003.R.001344.04.22"
       },
       "warnings": {
         "status": "unverified",
@@ -1838,8 +1844,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:revilab-ml-07-sgr-annex-RU.77.99.88.003.E.001649.04.17"
       },
       "warnings": {
         "status": "unverified",
@@ -1937,8 +1944,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:revilab-ml-08-sgr-annex-RU.77.99.88.003.R.001347.04.22"
       },
       "warnings": {
         "status": "unverified",
@@ -2035,8 +2043,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:revilab-ml-09-sgr-annex-RU.77.99.88.003.R.001342.04.22"
       },
       "warnings": {
         "status": "unverified",
@@ -2993,8 +3002,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:bonothyrk-sgr-annex-RU.77.99.88.003.R.002580.09.25"
       },
       "warnings": {
         "status": "unverified",
@@ -3083,8 +3093,8 @@
       },
       "contraindications": {
         "status": "verified",
-        "value": "Manufacturer (RU): \"Аллергические реакции на желатин, входящий в состав оболочки капсулы, или лактозу. Беременность, грудное вскармливание — применять после консультации с врачом.\\nПрепарат не имеет побочных эффектов и не вызывает лекарственной зависимости. Применяется в качестве дополнительного источника пептидов.\"",
-        "source": "RD 2026-10-13: Manufacturer directions (RU)"
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. The manufacturer notes possible allergy to the gelatin capsule shell or to lactose.",
+        "source": "doc:cerluten-sgr-annex-RU.77.99.88.003.R.002282.08.25"
       },
       "warnings": {
         "status": "unverified",
@@ -3239,8 +3249,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:chonluten-sgr-annex-RU.77.99.88.003.R.002097.08.25"
       },
       "warnings": {
         "status": "unverified",
@@ -3437,8 +3448,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:ovagen-sgr-annex-RU.77.99.88.003.R.002087.08.25"
       },
       "warnings": {
         "status": "unverified",
@@ -3503,8 +3515,9 @@
         "value": null
       },
       "contraindications": {
-        "status": "unverified",
-        "value": null
+        "status": "verified",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:pinealon-sgr-annex-RU.77.99.88.003.R.002081.08.25"
       },
       "warnings": {
         "status": "unverified",
@@ -4045,7 +4058,7 @@
       },
       "contraindications": {
         "status": "verified",
-        "value": "Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders (tablet form). Before use, consultation with a doctor is recommended.",
+        "value": "Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders (tablet form). Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
         "source": "RD 2026-10-13: doc:zhenoluten-sgr-annex-RU.77.99.88.003.R.002508.09.25 (resolved by Julia Shulman 2026-12-31)"
       },
       "warnings": {
@@ -4135,8 +4148,8 @@
       },
       "contraindications": {
         "status": "verified",
-        "value": "Manufacturer (RU): \"Индивидуальная непереносимость компонентов продукта.\"",
-        "source": "RD 2026-10-13: https://peptideproduct.com/catalog/peptide_products/cytomaxes/ventfort/"
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:ventfort-sgr-annex-RU.77.99.88.003.R.002285.08.25"
       },
       "warnings": {
         "status": "unverified",
@@ -4226,8 +4239,8 @@
       },
       "contraindications": {
         "status": "verified",
-        "value": "Manufacturer (RU): \"При хронических заболеваниях, беременности и кормлении грудью перед приемом препарата рекомендуется консультация лечащего врача. Везуген противопоказан при индивидуальной непереносимости компонентов.\"",
-        "source": "RD 2026-10-13: https://peptideproduct.com/catalog/peptide_products/cytogens/vesugen/"
+        "value": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
+        "source": "doc:vesugen-sgr-annex-RU.77.99.88.003.R.002043.08.25"
       },
       "warnings": {
         "status": "unverified",

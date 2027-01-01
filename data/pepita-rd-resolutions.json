@@ -1,31 +1,31 @@
 {
   "_note": "Label resolutions decided by Julia (Pure Fire is the expert voice on Khavinson science). Each entry becomes the VERIFIED label for that product and replaces conflicting catalog text. 2026-10-13: Endoluten resolved in favor of the St. Petersburg Institute of Bioregulation and Gerontology (peptid.ru). Cartalax resolved in favor of the institute store (peptid.ru): 10–30 days, repeat after 4–6 months.",
   "endoluten": {
-    "labelDirections": "Adults take 1 capsule once every 3 days, in the morning or at midday, for a course of about 20 days to 2 months.",
+    "labelDirections": "Adults take 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner, for a course of about 20 days to 2 months.",
     "courseDuration": "about 20 days to 2 months",
     "timing": "in the morning or at midday",
     "audience": "adults",
-    "contraindications": "individual intolerance to the components, pregnancy, breastfeeding",
+    "contraindications": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
     "source": "https://peptid.ru/catalog/naturalnye-peptidnye-kompleksy-tsitomaksy/endoluten/",
     "decidedBy": "Julia Shulman",
-    "decidedOn": "2026-10-13"
+    "decidedOn": "2027-01-01"
   },
   "cartalax": {
-    "labelDirections": "Adults: take 1–2 capsules 1–2 times a day with meals. Duration of use: 10–30 days. A repeat course is advisable after 4–6 months.",
-    "courseDuration": "10–30 days; repeat course advisable after 4–6 months",
+    "labelDirections": "Adults: take 1–2 capsules 1–2 times a day with meals. Duration of use: 10–30 days. Repeat every 3–6 months.",
+    "courseDuration": "10–30 days; repeat every 3–6 months",
     "timing": "with meals",
     "audience": "adults",
-    "contraindications": "individual intolerance to the components; consult a doctor first if pregnant, breastfeeding or with an ongoing condition",
+    "contraindications": "Contraindications: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
     "source": "https://peptid.ru/catalog/citogeny/kartalaks/",
     "decidedBy": "Julia Shulman",
-    "decidedOn": "2026-10-13"
+    "decidedOn": "2027-01-01"
   },
   "zhenoluten": {
     "labelDirections": "For women: 1–2 capsules 1–2 times a day with meals, for a 1-month course. If needed, the course may be repeated after 3–6 months.",
     "courseDuration": "1 month; if needed, the course may be repeated after 3–6 months",
     "timing": "with meals",
     "audience": "women",
-    "contraindications": "Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders (tablet form). Before use, consultation with a doctor is recommended.",
+    "contraindications": "Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders (tablet form). Consult your doctor or healthcare practitioner before use and for dosage recommendations.",
     "source": "doc:zhenoluten-sgr-annex-RU.77.99.88.003.R.002508.09.25",
     "decidedBy": "Julia Shulman",
     "decidedOn": "2026-12-31"

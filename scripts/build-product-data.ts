@@ -9,6 +9,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { products } from "../client/src/data/products";
+import { BIOREGULATOR_BATCH_IDS } from "../shared/bioregulator-safety";
 import { isHiddenProduct } from "../shared/hidden-products";
 import { getProductFacts, pepitaDirections } from "../shared/product-facts";
 import {
@@ -152,7 +153,17 @@ function withFacts(out: ProductDataRecord): ProductDataRecord {
 }
 
 const visible = products.filter(p => !isHiddenProduct(p));
-const records = visible.map(p => withFacts(mergeRecord(p, rdBy.get(p.id))));
+const records = visible.map(p => {
+  const out = withFacts(mergeRecord(p, rdBy.get(p.id)));
+  if (BIOREGULATOR_BATCH_IDS.includes(p.id)) {
+    const f = getProductFacts(p.id);
+    if (f?.pdp?.safety && f.regulatoryRegistration?.sources[1]) {
+      const safety = f.pdp.safety.replace(" Keep out of reach of children.", "");
+      out.contraindications = ok(safety, f.regulatoryRegistration.sources[1]);
+    }
+  }
+  return out;
+});
 const file: ProductDataFile = {
   schemaVersion: 2,
   note: "Built by scripts/build-product-data.ts. Do not hand-edit: update data/pepita-product-dataset.json (Research Director) and re-run.",

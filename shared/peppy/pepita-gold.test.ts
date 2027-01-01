@@ -138,10 +138,10 @@ describe("Pepita gold set", () => {
 
   it("Endoluten: Pepita states the definitive directions; storefront page text unchanged (known exception)", async () => {
     const { response: r } = await answerPeppy({ message: "How do I take Endoluten?" }, { catalog });
-    expect(r.dosingFacts).toMatchObject({ dose: "1 capsule every 3 days", timing: "In the morning or at midday", course: "20 days to 2 months" });
+    expect(r.dosingFacts).toMatchObject({ dose: "1 capsule once every three days, or as directed by your doctor or healthcare practitioner", timing: "In the morning or at midday", course: "20 days to 2 months" });
     expect(r.summary).not.toMatch(/daily dose|sources differ|check (the|your) package/i);
     expect(r.products.map(p => p.product.id)).toEqual(["endoluten"]);
-    expect(pepitaDirections("endoluten")).toBe("Adults: 1 capsule every 3 days, in the morning or at midday. Course: 20 days to 2 months.");
+    expect(pepitaDirections("endoluten")).toBe("Adults: 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner. Course: 20 days to 2 months.");
     expect(products.find(p => p.id === "endoluten")!.usage).toBe(getProductFacts("endoluten")!.storefrontUsage.text);
   });
 

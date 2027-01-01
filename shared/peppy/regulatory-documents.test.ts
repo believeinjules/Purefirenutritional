@@ -13,9 +13,9 @@ const catalog = buildCatalog(products as never);
 
 describe("Zhenoluten regulatory documents", () => {
   it("stores four document sources with one evidence class each and existing original images", () => {
-    expect(REGULATORY_DOCUMENTS).toHaveLength(4);
-    expect(new Set(REGULATORY_DOCUMENTS.map(d => d.id)).size).toBe(4);
-    expect(REGULATORY_DOCUMENTS.map(d => d.evidenceClass)).toEqual([
+    expect(regulatoryDocumentsFor("zhenoluten")).toHaveLength(4);
+    expect(new Set(regulatoryDocumentsFor("zhenoluten").map(d => d.id)).size).toBe(4);
+    expect(regulatoryDocumentsFor("zhenoluten").map(d => d.evidenceClass)).toEqual([
       "regulatory registration",
       "manufacturer's registered usage instructions",
       "patent documentation",
@@ -27,6 +27,7 @@ describe("Zhenoluten regulatory documents", () => {
       expect(existsSync(path.resolve(__dirname, "../../client/public", d.originalImage.slice(1)))).toBe(true);
     }
   });
+
 
   it("uses the registered directions and contraindications on the page and in Pepita", () => {
     const f = getProductFacts("zhenoluten")!;

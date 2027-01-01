@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { getProductFacts } from "@shared/product-facts";
+import { BIOREGULATOR_CONSULT_LINE, usesBioregulatorConsult } from "@shared/bioregulator-safety";
 import { isPrimePeptide } from "@/data/formulaType";
 import {
   DOSAGE_COURSE_HEADING,
@@ -163,7 +164,7 @@ export function StreamlinedPdpBody({
       {content.dosageCourse && !isPrimePeptide(productId) && (
         <section data-testid="pdp-dosage-course" aria-labelledby="pdp-dosage-course-h">
           <h2 id="pdp-dosage-course-h" className={h2}>{DOSAGE_COURSE_HEADING}</h2>
-          <p className={body}>{DOSAGE_COURSE_SHORT}</p>
+          <p className={body}>{usesBioregulatorConsult(productId) ? DOSAGE_COURSE_SHORT.replace(" and consult a qualified healthcare professional before considering a different serving amount or duration.", ". " + BIOREGULATOR_CONSULT_LINE) : DOSAGE_COURSE_SHORT}</p>
           {st.labeledDirections && (
             <div className="mt-3 border-t border-gray-200" data-testid="pdp-labeled-directions">
               <PdpAccordion title={st.labeledDirections.heading} nested>
@@ -203,7 +204,9 @@ export function StreamlinedPdpBody({
         </PdpAccordion>
         <PdpAccordion title="Safety & FAQs" testId="pdp-safety-faqs">
           <div className="text-sm text-gray-700 space-y-2" data-testid="pdp-safety">
-            {st.safety.map((p) => (
+            {(usesBioregulatorConsult(productId) && content.dosageCourse && !isPrimePeptide(productId)
+              ? st.safety.map(p => p.replace(BIOREGULATOR_CONSULT_LINE, "").replace(/  +/g, " ").trim()).filter(Boolean)
+              : st.safety).map((p) => (
               <p key={p}>{p}</p>
             ))}
           </div>

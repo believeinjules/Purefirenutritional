@@ -13,6 +13,7 @@
  *    extrapolated between products, or adjusted by age/sex/goal.
  */
 import DATA from "./product-data.json" with { type: "json" };
+import { BIOREGULATOR_CONSULT_LINE, usesBioregulatorConsult } from "../bioregulator-safety.js";
 import { compositionText, getProductFacts } from "../product-facts.js";
 import STOREFRONT from "./storefront-directions.json" with { type: "json" };
 import { regulatoryDocumentContext, regulatoryDocumentsFor, documentCitation } from "./regulatory-documents.js";
@@ -95,7 +96,7 @@ export function parseSchedule(text: string): Pick<Schedule, "unit" | "unitsPerDo
   if (!u) return null;
   const unitsPerDose: Range = [Number(u[1]), Number(u[2] ?? u[1])];
   const unit = u[3].replace(/s$/, "");
-  const every = t.match(/every\s+(\d+|other|second|third|fourth|fifth)(?:st|nd|rd|th)?\s+days?/);
+  const every = t.match(/every\s+(\d+|three|other|second|third|fourth|fifth)(?:st|nd|rd|th)?\s+days?/);
   const everyNDays = every ? num(every[1]) : 1;
   const per: number[] = [];
   for (const m of Array.from(t.matchAll(/\b(once|twice|\d+|two|three|four)(?:\s*(?:or|-|to)\s*(\d+|two|three|four))?\s*(?:times?\s*)?(?:a|per)\s+day\b|\b(once|twice)\s+daily\b|\b(\d+)(?:\s*(?:-|to)\s*(\d+))?\s+times\s+daily\b/g))) {
@@ -188,6 +189,7 @@ export function verifiedFacts(id: string): Record<string, unknown> {
     const v = verified(id, f);
     if (v) out[f] = v;
   }
+  if (usesBioregulatorConsult(id)) out.consultation = BIOREGULATOR_CONSULT_LINE;
   const documents = regulatoryDocumentContext(id);
   if (documents.length) out.regulatoryDocuments = documents;
   const registration = getProductFacts(id)?.regulatoryRegistration;
@@ -254,7 +256,8 @@ export function dosingAnswer(
     };
   }
   const parts = [`The manufacturer's directions for ${name}: ${end(plainAudience(label))}`];
-  const registered = regulatoryDocumentsFor(id).find(d => d.evidenceClass === "manufacturer's registered usage instructions");
+  // Only Zhenoluten displays the directions from its registered annex.
+  const registered = id === "zhenoluten" ? regulatoryDocumentsFor(id).find(d => d.evidenceClass === "manufacturer's registered usage instructions") : undefined;
   if (registered) parts[0] = "The registered directions for " + name + ": " + end(plainAudience(label));
   // Endoluten (Pepita-only override): the course length, not pack arithmetic, is the guide.
   const all = sched && id !== "endoluten" ? packDurations(id, sched) : [];

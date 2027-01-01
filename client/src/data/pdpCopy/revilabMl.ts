@@ -5,7 +5,7 @@
  * plain text, never linked and with no outside source named (Julia, 2026-11-09).
  */
 import { PRODUCT_FACTS } from "@shared/product-facts";
-import { MANUFACTURER_DIRECTIONS_LINE as LINE, onPackage, streamline, type FormulaPdpContent } from "./shared";
+import { bioregulatorCopy, MANUFACTURER_DIRECTIONS_LINE as LINE, onPackage, streamline, type FormulaPdpContent } from "./shared";
 
 const SUBLINE = "Revilab ML | Combination Formula";
 const NO_SOURCE = "Directions shown as \"As listed on the package:\" (Julia, 2026-11-09).";
@@ -255,6 +255,6 @@ export const REVILAB_ML_COPY: Record<string, FormulaPdpContent> = Object.fromEnt
     const usage = PRODUCT_FACTS[id]?.storefrontUsage.text;
     if (!usage) throw new Error(`no package directions for ${id}`);
     const withDirections: FormulaPdpContent = { ...c, seoTitle: REVILAB_ML_SEO_TITLES[id], manufacturerDirections: { ...c.manufacturerDirections, source: onPackage(usage) } };
-    return [id, streamline(name, metaDescription ? { ...withDirections, metaDescription } : withDirections, PRODUCT_FACTS[id]?.pdp?.safety)];
+    return [id, bioregulatorCopy(id, streamline(name, metaDescription ? { ...withDirections, metaDescription } : withDirections, PRODUCT_FACTS[id]?.pdp?.safety))];
   }),
 );

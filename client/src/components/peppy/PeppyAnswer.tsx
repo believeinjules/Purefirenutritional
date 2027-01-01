@@ -115,7 +115,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
           Pepita's live AI is temporarily unavailable. This is a general answer from our curated product and research library, not a personalized AI response.
         </p>
       )}
-      {medicalCaution && (
+      {medicalCaution && !answer.bioregulatorSafety && (
         <p className="font-medium text-gray-900" data-testid="pepita-consult-line">{CONSULT_LINE}</p>
       )}
       {answer.safety && medicalFirst && layout !== "symptom" && <SafetyCallout notice={answer.safety} />}
@@ -139,6 +139,20 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
       <div className="space-y-2 text-gray-900" data-testid="pepita-answer-text">
         {answerBody}
       </div>
+
+      {!urgent && answer.bioregulatorSafety && (
+        <div className="space-y-1 rounded-2xl bg-stone-50 px-4 py-3 text-sm text-gray-800 ring-1 ring-stone-200" data-testid="pepita-bioregulator-safety">
+          {answer.bioregulatorSafety.contraindications.map(line => <p key={line}>{line}</p>)}
+          <p>{answer.bioregulatorSafety.consultation}</p>
+        </div>
+      )}
+
+      {!urgent && answer.regulatoryDocumentNotes?.map((doc, i) => (
+        <section key={i} className="space-y-1 text-sm text-gray-800" data-testid="pepita-regulatory-document">
+          <h3 className="font-semibold text-gray-900">{doc.heading}</h3>
+          {doc.body.split("\n\n").map((p, j) => <p key={j}>{p}</p>)}
+        </section>
+      ))}
 
       {!urgent && answer.goalChoices && answer.goalChoices.length > 0 && (
         <div className="flex flex-wrap gap-2" data-testid="pepita-goal-choices" role="group" aria-label="Wellness goals">
@@ -315,7 +329,7 @@ export default function PeppyAnswer({ answer, question, onAsk, disabled, heading
           data-testid="pepita-health-footer"
         >
           <AlertTriangle className="mt-px h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
-          <span>{HEALTH_FOOTER}</span>
+          <span>{answer.bioregulatorSafety ? "Educational, not medical advice." : HEALTH_FOOTER}</span>
         </aside>
       ))}
     </article>

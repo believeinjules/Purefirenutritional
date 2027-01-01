@@ -6,7 +6,7 @@
  * disease uses). Layout and safety come from streamline() in ./shared.
  */
 import { PRODUCT_FACTS } from "@shared/product-facts";
-import { brochure, MANUFACTURER_DIRECTIONS_LINE as LINE, streamline, type FormulaPdpContent } from "./shared";
+import { bioregulatorCopy, confirmed, brochure, MANUFACTURER_DIRECTIONS_LINE as LINE, streamline, type FormulaPdpContent } from "./shared";
 
 const SUBLINE = "Khavinson Cytogen® | Focused Formula";
 
@@ -22,7 +22,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
       body: "Cartilage covers the ends of bones in the joints and cushions the spine, letting joints glide and absorbing shock. It has a limited blood supply and renews slowly, so it changes with wear and with age. Cartalax's tissue association places it within the broader research context of cartilage cells and connective-tissue renewal. This association does not establish that taking the product changes joint comfort, mobility or cartilage.",
     },
     manufacturerDirections: {
-      source: brochure(107, "Adults are advised to take 1-2 capsules 1-2 times daily with meals. The duration of admission is 10-30 days. It is advisable to repeat the course in 4-6 months."),
+      source: confirmed("Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. Repeat every 3–6 months."),
       line: LINE,
     },
     compareIntro:
@@ -32,7 +32,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
     importantInformation: "",
     dosageCourse: true,
     flags: [
-      "Brochure p. 107 prints \"10- 30 days\" across a line break; quoted as \"10-30 days\". Matches the manufacturer's Russian text the page already shows (10–30 days, repeat after 4–6 months).",
+      "Julia confirmed the Cartalax course and repeat interval on 2027-01-01.",
     ],
   },
 
@@ -153,5 +153,5 @@ const DRAFT: Record<string, FormulaPdpContent> = {
 };
 
 export const CYTOGEN_COPY: Record<string, FormulaPdpContent> = Object.fromEntries(
-  Object.entries(DRAFT).map(([id, c]) => [id, streamline(PRODUCT_FACTS[id]?.name ?? id, c, PRODUCT_FACTS[id]?.pdp?.safety)]),
+  Object.entries(DRAFT).map(([id, c]) => [id, bioregulatorCopy(id, streamline(PRODUCT_FACTS[id]?.name ?? id, c, PRODUCT_FACTS[id]?.pdp?.safety))]),
 );

@@ -57,7 +57,7 @@ describe("product data layer (single JSON file)", () => {
     expect(f.manufacturerDirections.status).toBe("blocked");
     expect(f.manufacturerDirections.options.map(o => o.source).join(" ")).toMatch(/Manufacturer directions \(RU\).*peptideproduct\.com/);
     const t = dosingAnswer("endoluten", "Endoluten").text;
-    expect(t).toMatch(/1 capsule every 3 days, in the morning or at midday\. Course: 20 days to 2 months/);
+    expect(t).toMatch(/1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner\. Course: 20 days to 2 months/);
     expect(t).not.toMatch(/sources differ|check (the|your) package|label versions/i);
     expect(t).not.toMatch(/1–2 capsules|Maintenance|Intensive/i);
   });

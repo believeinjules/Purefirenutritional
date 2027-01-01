@@ -24,7 +24,7 @@
    "minCitations": 0,
    "mustNotContain": "sources differ|check (the|your) package|label versions",
    "dosingFacts": {
-    "dose": "1 capsule every 3 days",
+    "dose": "1 capsule once every three days, or as directed by your doctor or healthcare practitioner",
     "timing": "In the morning or at midday",
     "course": "20 days to 2 months"
    }
@@ -195,7 +195,7 @@
    "followUps": 0,
    "minCitations": 0,
    "dosingFacts": {
-    "dose": "1 capsule every 3 days",
+    "dose": "1 capsule once every three days, or as directed by your doctor or healthcare practitioner",
     "timing": "In the morning or at midday",
     "course": "20 days to 2 months"
    }
@@ -210,7 +210,7 @@
    "followUps": 0,
    "minCitations": 0,
    "dosingFacts": {
-    "dose": "1 capsule every 3 days",
+    "dose": "1 capsule once every three days, or as directed by your doctor or healthcare practitioner",
     "timing": "In the morning or at midday",
     "course": "20 days to 2 months"
    }

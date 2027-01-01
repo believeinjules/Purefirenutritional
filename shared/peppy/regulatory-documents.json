@@ -86,5 +86,885 @@
       "clinical efficacy",
       "FDA approval"
     ]
+  },
+  {
+    "id": "doc:revilab-ml-01-sgr-RU.77.99.88.003.R.001343.04.22",
+    "productId": "revilab-ml-01",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.001343.04.22",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.001343.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.001343.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-01/RU.77.99.88.003.R.001343.04.22.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-01",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.001343.04.22, dated 26 April 2022, registers biologically active food supplement \"Revilab peptide 01\" (capsules of 390 mg ±10%) for sale to the public as a biologically active food supplement — a source of resveratrol, an additional source of vitamins (A, E, C).",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-01-sgr-annex-RU.77.99.88.003.R.001343.04.22",
+    "productId": "revilab-ml-01",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.001343.04.22",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.001343.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.001343.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-01/RU.77.99.88.003.R.001343.04.22-annex.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-01",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.001343.04.22 records these registered recommendations: adults, 1 capsule a day with meals. Duration: 4–6 weeks. If necessary, intake may be repeated.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, breastfeeding.",
+      "Pure Fire's current contraindications for Revilab ML 01: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in the original factory packaging, in a dry place, out of reach of children, at a temperature not above 25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-02-sgr-RU.77.99.88.003.E.001648.04.17",
+    "productId": "revilab-ml-02",
+    "evidenceClass": "regulatory registration",
+    "title": "Customs Union Certificate of State Registration No. RU.77.99.88.003.E.001648.04.17",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.E.001648.04.17",
+    "attribution": "Rospotrebnadzor, Russian Federation — Customs Union certificate of state registration No. RU.77.99.88.003.E.001648.04.17, 5 April 2017",
+    "originalImage": "/documentation/revilab-ml-02/RU.77.99.88.003.E.001648.04.17.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-02",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.E.001648.04.17, dated 5 April 2017, registers biologically active food supplement \"Revilab peptide 02\" (uncoated tablets weighing 350 mg, tablets in a water-soluble or enteric coating weighing 370 mg, capsules of 300 mg) for sale to the public as a biologically active food supplement — an additional source of vitamins E and B6 and folic acid.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is established for the period of manufacture of the product or its supplies (imports) into the territory of the Customs Union.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-02-sgr-annex-RU.77.99.88.003.E.001648.04.17",
+    "productId": "revilab-ml-02",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to Customs Union Certificate of State Registration No. RU.77.99.88.003.E.001648.04.17",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.E.001648.04.17",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to Customs Union certificate of state registration No. RU.77.99.88.003.E.001648.04.17, 5 April 2017",
+    "originalImage": "/documentation/revilab-ml-02/RU.77.99.88.003.E.001648.04.17-annex.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-02",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.E.001648.04.17 records these registered recommendations: adults, 1 capsule/1 tablet a day with meals. Duration: 4–6 weeks. If necessary, intake may be repeated. Repeated courses within a year are possible.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, breastfeeding.",
+      "Pure Fire's current contraindications for Revilab ML 02: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in the original factory packaging, in a dry place, out of reach of children, at a temperature not above 25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-03-sgr-RU.77.99.88.003.R.001345.04.22",
+    "productId": "revilab-ml-03",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.001345.04.22",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.001345.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.001345.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-03/RU.77.99.88.003.R.001345.04.22.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-03",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.001345.04.22, dated 26 April 2022, registers biologically active food supplement \"Revilab peptide 03\" (capsules of 360 mg ±10%) for sale to the public as a biologically active food supplement — a source of astaxanthin, an additional source of vitamins (B1, B2, B6), containing choline.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-03-sgr-annex-RU.77.99.88.003.R.001345.04.22",
+    "productId": "revilab-ml-03",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.001345.04.22",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.001345.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.001345.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-03/RU.77.99.88.003.R.001345.04.22-annex.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-03",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.001345.04.22 records these registered recommendations: adults, 1 capsule a day with meals. Duration: 4–6 weeks. If necessary, intake may be repeated.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, breastfeeding.",
+      "Pure Fire's current contraindications for Revilab ML 03: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in the original factory packaging, in a dry place, out of reach of children, at a temperature not above 25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-04-sgr-RU.77.99.88.003.R.001346.04.22",
+    "productId": "revilab-ml-04",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.001346.04.22",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.001346.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.001346.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-04/RU.77.99.88.003.R.001346.04.22.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-04",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.001346.04.22, dated 26 April 2022, registers biologically active food supplement \"Revilab peptide 04\" (capsules of 350 mg ±10%) for sale to the public as a biologically active food supplement — a source of resveratrol and rutin, an additional source of vitamin PP.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-04-sgr-annex-RU.77.99.88.003.R.001346.04.22",
+    "productId": "revilab-ml-04",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.001346.04.22",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.001346.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.001346.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-04/RU.77.99.88.003.R.001346.04.22-annex.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-04",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.001346.04.22 records these registered recommendations: adults, 1 capsule a day with meals. Duration: 4–6 weeks. If necessary, intake may be repeated.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, breastfeeding.",
+      "Pure Fire's current contraindications for Revilab ML 04: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in the original factory packaging, in a dry place, out of reach of children, at a temperature not above 25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-05-sgr-RU.77.99.88.003.E.000713.02.17",
+    "productId": "revilab-ml-05",
+    "evidenceClass": "regulatory registration",
+    "title": "Customs Union Certificate of State Registration No. RU.77.99.88.003.E.000713.02.17",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.E.000713.02.17",
+    "attribution": "Rospotrebnadzor, Russian Federation — Customs Union certificate of state registration No. RU.77.99.88.003.E.000713.02.17, 14 February 2017",
+    "originalImage": "/documentation/revilab-ml-05/RU.77.99.88.003.E.000713.02.17.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-05",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.E.000713.02.17, dated 14 February 2017, registers biologically active food supplement \"Revilab peptide 05\" (uncoated tablets weighing 350 mg, tablets in a water-soluble or enteric coating weighing 370 mg, capsules of 300 mg) for sale to the public as a biologically active food supplement — a source of glycyrrhizic acid, an additional source of vitamins A and E.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is established for the period of manufacture of the product or its supplies (imports) into the territory of the Customs Union.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-05-sgr-annex-RU.77.99.88.003.E.000713.02.17",
+    "productId": "revilab-ml-05",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to Customs Union Certificate of State Registration No. RU.77.99.88.003.E.000713.02.17",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.E.000713.02.17",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to Customs Union certificate of state registration No. RU.77.99.88.003.E.000713.02.17, 14 February 2017",
+    "originalImage": "/documentation/revilab-ml-05/RU.77.99.88.003.E.000713.02.17-annex.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-05",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.E.000713.02.17 records these registered recommendations: adults, 1 capsule/1 tablet a day with meals. Duration: 4–6 weeks. If necessary, intake may be repeated. Repeated courses within a year are possible.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, breastfeeding.",
+      "Pure Fire's current contraindications for Revilab ML 05: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in the original factory packaging, in a dry place, out of reach of children, at a temperature not above 25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-06-sgr-RU.77.99.88.003.R.001344.04.22",
+    "productId": "revilab-ml-06",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.001344.04.22",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.001344.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.001344.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-06/RU.77.99.88.003.R.001344.04.22.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-06",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.001344.04.22, dated 26 April 2022, registers biologically active food supplement \"Revilab peptide 06\" (capsules of 350 mg ±10%) for sale to the public as a biologically active food supplement — a source of glycyrrhizic acid.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-06-sgr-annex-RU.77.99.88.003.R.001344.04.22",
+    "productId": "revilab-ml-06",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.001344.04.22",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.001344.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.001344.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-06/RU.77.99.88.003.R.001344.04.22-annex.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-06",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.001344.04.22 records these registered recommendations: adults, 1 capsule a day with meals. Duration: 4–6 weeks. If necessary, intake may be repeated.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, breastfeeding.",
+      "Pure Fire's current contraindications for Revilab ML 06: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in the original factory packaging, in a dry place, out of reach of children, at a temperature not above 25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-07-sgr-RU.77.99.88.003.E.001649.04.17",
+    "productId": "revilab-ml-07",
+    "evidenceClass": "regulatory registration",
+    "title": "Customs Union Certificate of State Registration No. RU.77.99.88.003.E.001649.04.17",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.E.001649.04.17",
+    "attribution": "Rospotrebnadzor, Russian Federation — Customs Union certificate of state registration No. RU.77.99.88.003.E.001649.04.17, 5 April 2017",
+    "originalImage": "/documentation/revilab-ml-07/RU.77.99.88.003.E.001649.04.17.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-07",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.E.001649.04.17, dated 5 April 2017, registers biologically active food supplement \"Revilab peptide 07\" (uncoated tablets weighing 600 mg, tablets in a water-soluble or enteric coating weighing 620 mg, capsules of 450 mg) for sale to the public as a biologically active food supplement — a source of L-carnitine, an additional source of zinc.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is established for the period of manufacture of the product or its supplies (imports) into the territory of the Customs Union.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-07-sgr-annex-RU.77.99.88.003.E.001649.04.17",
+    "productId": "revilab-ml-07",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to Customs Union Certificate of State Registration No. RU.77.99.88.003.E.001649.04.17",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.E.001649.04.17",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to Customs Union certificate of state registration No. RU.77.99.88.003.E.001649.04.17, 5 April 2017",
+    "originalImage": "/documentation/revilab-ml-07/RU.77.99.88.003.E.001649.04.17-annex.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-07",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.E.001649.04.17 records these registered recommendations: adults, 1 capsule/1 tablet a day with meals. Duration: 4–6 weeks. If necessary, intake may be repeated. Repeated courses within a year are possible.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, breastfeeding.",
+      "Pure Fire's current contraindications for Revilab ML 07: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in the original factory packaging, in a dry place, out of reach of children, at a temperature not above 25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-08-sgr-RU.77.99.88.003.R.001347.04.22",
+    "productId": "revilab-ml-08",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.001347.04.22",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.001347.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.001347.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-08/RU.77.99.88.003.R.001347.04.22.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-08",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.001347.04.22, dated 26 April 2022, registers biologically active food supplement \"Revilab peptide 08\" (capsules of 350 mg ±10%) for sale to the public as a biologically active food supplement — a source of resveratrol.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-08-sgr-annex-RU.77.99.88.003.R.001347.04.22",
+    "productId": "revilab-ml-08",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.001347.04.22",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.001347.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.001347.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-08/RU.77.99.88.003.R.001347.04.22-annex.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-08",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.001347.04.22 records these registered recommendations: adults, 1 capsule a day with meals. Duration: 4–6 weeks. If necessary, intake may be repeated.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, breastfeeding.",
+      "Pure Fire's current contraindications for Revilab ML 08: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in the original factory packaging, in a dry place, out of reach of children, at a temperature not above 25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-09-sgr-RU.77.99.88.003.R.001342.04.22",
+    "productId": "revilab-ml-09",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.001342.04.22",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.001342.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.001342.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-09/RU.77.99.88.003.R.001342.04.22.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-09",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.001342.04.22, dated 26 April 2022, registers biologically active food supplement \"Revilab peptide 09\" (capsules of 390 mg ±10%) for sale to the public as a biologically active food supplement — a source of chondroitin sulfate.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:revilab-ml-09-sgr-annex-RU.77.99.88.003.R.001342.04.22",
+    "productId": "revilab-ml-09",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.001342.04.22",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.001342.04.22",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.001342.04.22, 26 April 2022",
+    "originalImage": "/documentation/revilab-ml-09/RU.77.99.88.003.R.001342.04.22-annex.jpg",
+    "authenticityPath": "/authenticity#revilab-ml-09",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.001342.04.22 records these registered recommendations: adults, 1 capsule a day with meals. Duration: 4–6 weeks. If necessary, intake may be repeated.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, breastfeeding.",
+      "Pure Fire's current contraindications for Revilab ML 09: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in the original factory packaging, in a dry place, out of reach of children, at a temperature not above 25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:cerluten-sgr-RU.77.99.88.003.R.002282.08.25",
+    "productId": "cerluten",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002282.08.25",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.002282.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.002282.08.25, 29 August 2025",
+    "originalImage": "/documentation/cerluten/RU.77.99.88.003.R.002282.08.25.jpg",
+    "authenticityPath": "/authenticity#cerluten",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.002282.08.25, dated 29 August 2025, registers biologically active food supplement \"CERLUTEN®\" (tablets weighing 0.215 g or 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement — a source of peptides.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:cerluten-sgr-annex-RU.77.99.88.003.R.002282.08.25",
+    "productId": "cerluten",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002282.08.25",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.002282.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002282.08.25, 29 August 2025",
+    "originalImage": "/documentation/cerluten/RU.77.99.88.003.R.002282.08.25-annex.jpg",
+    "authenticityPath": "/authenticity#cerluten",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.002282.08.25 records these registered recommendations: adults, 1–2 tablets (capsules) 1–2 times a day with meals. Duration: 1 month. If necessary, intake of the supplement may be repeated after 3–6 months.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, and breastfeeding. It also lists a tendency to bowel function disorders, marked as applying only to the tablet form. Pure Fire does not use that tablet-only item in its current safety information for the capsules.",
+      "Pure Fire's current contraindications for Cerluten: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in a dry place, out of direct sunlight and out of reach of children, at 2–25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:endoluten-sgr-RU.77.99.88.003.R.002388.09.25",
+    "productId": "endoluten",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002388.09.25",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.002388.09.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.002388.09.25, 4 September 2025",
+    "originalImage": "/documentation/endoluten/RU.77.99.88.003.R.002388.09.25.jpg",
+    "authenticityPath": "/authenticity#endoluten",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.002388.09.25, dated 4 September 2025, registers biologically active food supplement \"ENDOLUTEN®\" (tablets weighing 0.215 g and 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement — a source of peptides.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:endoluten-sgr-annex-RU.77.99.88.003.R.002388.09.25",
+    "productId": "endoluten",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002388.09.25",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.002388.09.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002388.09.25, 4 September 2025",
+    "originalImage": "/documentation/endoluten/RU.77.99.88.003.R.002388.09.25-annex.jpg",
+    "authenticityPath": "/authenticity#endoluten",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.002388.09.25 records these registered recommendations: adults, 1–2 tablets (capsules) 1–2 times a day with meals. Duration: 1 month. If necessary, intake of the supplement may be repeated after 3–6 months.",
+      "Julia decided to keep Pure Fire's Endoluten directions: Adults: 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner. Course: 20 days to 2 months. Do not replace these with the daily regimen in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, and breastfeeding. It also lists a tendency to bowel function disorders, marked as applying only to the tablet form. Pure Fire does not use that tablet-only item in its current safety information for the capsules.",
+      "Pure Fire's current contraindications for Endoluten: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in a dry place, out of direct sunlight and out of reach of children, at 2–25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:bonomarlot-sgr-RU.77.99.88.003.R.002579.09.25",
+    "productId": "bonomarlot",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002579.09.25",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.002579.09.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.002579.09.25, 18 September 2025",
+    "originalImage": "/documentation/bonomarlot/RU.77.99.88.003.R.002579.09.25.jpg",
+    "authenticityPath": "/authenticity#bonomarlot",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.002579.09.25, dated 18 September 2025, registers biologically active food supplement \"BONOMARLOT®\" (tablets weighing 0.215 g or 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement — an additional source of peptides.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:bonomarlot-sgr-annex-RU.77.99.88.003.R.002579.09.25",
+    "productId": "bonomarlot",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002579.09.25",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.002579.09.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002579.09.25, 18 September 2025",
+    "originalImage": "/documentation/bonomarlot/RU.77.99.88.003.R.002579.09.25-annex.jpg",
+    "authenticityPath": "/authenticity#bonomarlot",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.002579.09.25 records these registered recommendations: adults, 1–2 tablets (capsules) 1–2 times a day with meals. Duration: 1 month. If necessary, intake of the supplement may be repeated after 3–6 months.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, and breastfeeding. It also lists a tendency to bowel function disorders, marked as applying only to the tablet form. Pure Fire does not use that tablet-only item in its current safety information for the capsules.",
+      "Pure Fire's current contraindications for Bonomarlot: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in a dry place, out of direct sunlight and out of reach of children, at 2–25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:bonothyrk-sgr-RU.77.99.88.003.R.002580.09.25",
+    "productId": "bonothyrk",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002580.09.25",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.002580.09.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.002580.09.25, 18 September 2025",
+    "originalImage": "/documentation/bonothyrk/RU.77.99.88.003.R.002580.09.25.jpg",
+    "authenticityPath": "/authenticity#bonothyrk",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.002580.09.25, dated 18 September 2025, registers biologically active food supplement \"BONOTHYRK®\" (tablets weighing 0.215 g or 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement — a source of peptides.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:bonothyrk-sgr-annex-RU.77.99.88.003.R.002580.09.25",
+    "productId": "bonothyrk",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002580.09.25",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.002580.09.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002580.09.25, 18 September 2025",
+    "originalImage": "/documentation/bonothyrk/RU.77.99.88.003.R.002580.09.25-annex.jpg",
+    "authenticityPath": "/authenticity#bonothyrk",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.002580.09.25 records these registered recommendations: adults, 1–2 tablets (capsules) 1–2 times a day with meals. Duration: 1 month. If necessary, intake of the supplement may be repeated after 3–6 months.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, and breastfeeding. It also lists a tendency to bowel function disorders, marked as applying only to the tablet form. Pure Fire does not use that tablet-only item in its current safety information for the capsules.",
+      "Pure Fire's current contraindications for Bonothyrk: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in a dry place, out of direct sunlight and out of reach of children, at 2–25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:ventfort-sgr-RU.77.99.88.003.R.002285.08.25",
+    "productId": "ventfort",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002285.08.25",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.002285.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.002285.08.25, 29 August 2025",
+    "originalImage": "/documentation/ventfort/RU.77.99.88.003.R.002285.08.25.jpg",
+    "authenticityPath": "/authenticity#ventfort",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.002285.08.25, dated 29 August 2025, registers biologically active food supplement \"VENTFORT®\" (tablets weighing 0.215 g and 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement — a source of peptides.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:ventfort-sgr-annex-RU.77.99.88.003.R.002285.08.25",
+    "productId": "ventfort",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002285.08.25",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.002285.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002285.08.25, 29 August 2025",
+    "originalImage": "/documentation/ventfort/RU.77.99.88.003.R.002285.08.25-annex.jpg",
+    "authenticityPath": "/authenticity#ventfort",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.002285.08.25 records these registered recommendations: adults, 1–2 tablets (capsules) 1–2 times a day with meals. Duration: 1 month. If necessary, intake of the supplement may be repeated after 3–6 months.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, and breastfeeding. It also lists a tendency to bowel function disorders, marked as applying only to the tablet form. Pure Fire does not use that tablet-only item in its current safety information for the capsules.",
+      "Pure Fire's current contraindications for Ventfort: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in a dry place, out of direct sunlight and out of reach of children, at 2–25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:vesugen-sgr-RU.77.99.88.003.R.002043.08.25",
+    "productId": "vesugen",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002043.08.25",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.002043.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.002043.08.25, 7 August 2025",
+    "originalImage": "/documentation/vesugen/RU.77.99.88.003.R.002043.08.25.jpg",
+    "authenticityPath": "/authenticity#vesugen",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.002043.08.25, dated 7 August 2025, registers biologically active food supplement \"VESUGEN®\" (tablets weighing 0.215 g and 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement — a source of peptides.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:vesugen-sgr-annex-RU.77.99.88.003.R.002043.08.25",
+    "productId": "vesugen",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002043.08.25",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.002043.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002043.08.25, 7 August 2025",
+    "originalImage": "/documentation/vesugen/RU.77.99.88.003.R.002043.08.25-annex.jpg",
+    "authenticityPath": "/authenticity#vesugen",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.002043.08.25 records these registered recommendations: adults, 1–2 tablets (capsules) 1–2 times a day with meals. Duration: 1 month. If necessary, intake of the supplement may be repeated after 3–6 months.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, and breastfeeding. It also lists a tendency to bowel function disorders, marked as applying only to the tablet form. Pure Fire does not use that tablet-only item in its current safety information for the capsules.",
+      "Pure Fire's current contraindications for Vesugen: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in a dry place, out of direct sunlight and out of reach of children, at 2–25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:cartalax-sgr-RU.77.99.88.003.R.002082.08.25",
+    "productId": "cartalax",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002082.08.25",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.002082.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.002082.08.25, 12 August 2025",
+    "originalImage": "/documentation/cartalax/RU.77.99.88.003.R.002082.08.25.jpg",
+    "authenticityPath": "/authenticity#cartalax",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.002082.08.25, dated 12 August 2025, registers biologically active food supplement \"CARTALAX®\" (tablets weighing 0.215 g or 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement — a source of peptides.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:cartalax-sgr-annex-RU.77.99.88.003.R.002082.08.25",
+    "productId": "cartalax",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002082.08.25",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.002082.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002082.08.25, 12 August 2025",
+    "originalImage": "/documentation/cartalax/RU.77.99.88.003.R.002082.08.25-annex.jpg",
+    "authenticityPath": "/authenticity#cartalax",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.002082.08.25 records these registered recommendations: adults, 1–2 tablets (capsules) 1–2 times a day with meals. Duration: 1 month. If necessary, intake of the supplement may be repeated after 3–6 months.",
+      "Julia decided that Pure Fire's Cartalax directions are: Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. Repeat every 3–6 months. Do not replace these with the 1-month course in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, and breastfeeding. It also lists a tendency to bowel function disorders, marked as applying only to the tablet form. Pure Fire does not use that tablet-only item in its current safety information for the capsules.",
+      "Pure Fire's current contraindications for Cartalax: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in a dry place, out of direct sunlight and out of reach of children, at 2–25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:crystagen-sgr-RU.77.99.88.003.R.002096.08.25",
+    "productId": "crystagen",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002096.08.25",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.002096.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.002096.08.25, 12 August 2025",
+    "originalImage": "/documentation/crystagen/RU.77.99.88.003.R.002096.08.25.jpg",
+    "authenticityPath": "/authenticity#crystagen",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.002096.08.25, dated 12 August 2025, registers biologically active food supplement \"CRYSTAGEN®\" (tablets weighing 0.215 g and 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement — a source of peptides.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:crystagen-sgr-annex-RU.77.99.88.003.R.002096.08.25",
+    "productId": "crystagen",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002096.08.25",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.002096.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002096.08.25, 12 August 2025",
+    "originalImage": "/documentation/crystagen/RU.77.99.88.003.R.002096.08.25-annex.jpg",
+    "authenticityPath": "/authenticity#crystagen",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.002096.08.25 records these registered recommendations: adults, 1–2 tablets (capsules) 1–2 times a day with meals. Duration: 1 month. If necessary, intake of the supplement may be repeated after 3–6 months.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, and breastfeeding. It also lists a tendency to bowel function disorders, marked as applying only to the tablet form. Pure Fire does not use that tablet-only item in its current safety information for the capsules.",
+      "Pure Fire's current contraindications for Crystagen: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in a dry place, out of direct sunlight and out of reach of children, at 2–25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:ovagen-sgr-RU.77.99.88.003.R.002087.08.25",
+    "productId": "ovagen",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002087.08.25",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.002087.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.002087.08.25, 12 August 2025",
+    "originalImage": "/documentation/ovagen/RU.77.99.88.003.R.002087.08.25.jpg",
+    "authenticityPath": "/authenticity#ovagen",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.002087.08.25, dated 12 August 2025, registers biologically active food supplement \"OVAGEN®\" (tablets weighing 0.215 g or 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement — a source of peptides.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:ovagen-sgr-annex-RU.77.99.88.003.R.002087.08.25",
+    "productId": "ovagen",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002087.08.25",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.002087.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002087.08.25, 12 August 2025",
+    "originalImage": "/documentation/ovagen/RU.77.99.88.003.R.002087.08.25-annex.jpg",
+    "authenticityPath": "/authenticity#ovagen",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.002087.08.25 records these registered recommendations: adults, 1–2 tablets (capsules) 1–2 times a day with meals. Duration: 1 month. If necessary, intake of the supplement may be repeated after 3–6 months.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, and breastfeeding. It also lists a tendency to bowel function disorders, marked as applying only to the tablet form. Pure Fire does not use that tablet-only item in its current safety information for the capsules.",
+      "Pure Fire's current contraindications for Ovagen: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in a dry place, out of direct sunlight and out of reach of children, at 2–25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:pinealon-sgr-RU.77.99.88.003.R.002081.08.25",
+    "productId": "pinealon",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002081.08.25",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.002081.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.002081.08.25, 12 August 2025",
+    "originalImage": "/documentation/pinealon/RU.77.99.88.003.R.002081.08.25.jpg",
+    "authenticityPath": "/authenticity#pinealon",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.002081.08.25, dated 12 August 2025, registers biologically active food supplement \"PINEALON®\" (tablets weighing 0.215 g or 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement — a source of peptides.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:pinealon-sgr-annex-RU.77.99.88.003.R.002081.08.25",
+    "productId": "pinealon",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002081.08.25",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.002081.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002081.08.25, 12 August 2025",
+    "originalImage": "/documentation/pinealon/RU.77.99.88.003.R.002081.08.25-annex.jpg",
+    "authenticityPath": "/authenticity#pinealon",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.002081.08.25 records these registered recommendations: adults, 1–2 tablets (capsules) 1–2 times a day with meals. Duration: 1 month. If necessary, intake of the supplement may be repeated after 3–6 months.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, and breastfeeding. It also lists a tendency to bowel function disorders, marked as applying only to the tablet form. Pure Fire does not use that tablet-only item in its current safety information for the capsules.",
+      "Pure Fire's current contraindications for Pinealon: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in a dry place, out of direct sunlight and out of reach of children, at 2–25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
+  },
+  {
+    "id": "doc:chonluten-sgr-RU.77.99.88.003.R.002097.08.25",
+    "productId": "chonluten",
+    "evidenceClass": "regulatory registration",
+    "title": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002097.08.25",
+    "titleOriginal": "Свидетельство о государственной регистрации № RU.77.99.88.003.R.002097.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — EAEU certificate of state registration No. RU.77.99.88.003.R.002097.08.25, 12 August 2025",
+    "originalImage": "/documentation/chonluten/RU.77.99.88.003.R.002097.08.25.jpg",
+    "authenticityPath": "/authenticity#chonluten",
+    "statements": [
+      "The certificate of state registration No. RU.77.99.88.003.R.002097.08.25, dated 12 August 2025, registers biologically active food supplement \"CHONLUTEN®\" (tablets weighing 0.215 g or 0.08 g; capsules of 0.215 g) for sale to the public as a biologically active food supplement — a source of peptides.",
+      "The certificate states that the product complies with Customs Union technical regulations TR CU 021/2011 and TR CU 022/2011, and that its validity is not limited.",
+      "This registration is a Russian/EAEU food-supplement registration. It is not FDA approval, not evidence that the product is effective, and not authorization to sell the product outside the EAEU."
+    ],
+    "doesNotEstablish": [
+      "clinical efficacy",
+      "FDA approval",
+      "authorization in the United States or any jurisdiction outside the EAEU"
+    ]
+  },
+  {
+    "id": "doc:chonluten-sgr-annex-RU.77.99.88.003.R.002097.08.25",
+    "productId": "chonluten",
+    "evidenceClass": "manufacturer's registered usage instructions",
+    "title": "Annex to EAEU Certificate of State Registration No. RU.77.99.88.003.R.002097.08.25",
+    "titleOriginal": "Приложение к свидетельству о государственной регистрации № RU.77.99.88.003.R.002097.08.25",
+    "attribution": "Rospotrebnadzor, Russian Federation — annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002097.08.25, 12 August 2025",
+    "originalImage": "/documentation/chonluten/RU.77.99.88.003.R.002097.08.25-annex.jpg",
+    "authenticityPath": "/authenticity#chonluten",
+    "statements": [
+      "The annex to certificate No. RU.77.99.88.003.R.002097.08.25 records these registered recommendations: adults, 1–2 tablets (capsules) 1–2 times a day with meals. Duration: 1 month. If necessary, intake of the supplement may be repeated after 3–6 months.",
+      "Pure Fire's current directions for this product remain those shown on the product page and in Pepita's verified directions. Do not replace them with the registered recommendations in this annex.",
+      "The same annex lists contraindications: individual intolerance to the components, pregnancy, and breastfeeding. It also lists a tendency to bowel function disorders, marked as applying only to the tablet form. Pure Fire does not use that tablet-only item in its current safety information for the capsules.",
+      "Pure Fire's current contraindications for Chonluten: individual intolerance to the components, pregnancy, and breastfeeding. Consult your doctor or healthcare practitioner before use and for dosage recommendations. Keep out of reach of children.",
+      "The annex states a shelf life of 3 years. Store in a dry place, out of direct sunlight and out of reach of children, at 2–25°C.",
+      "These are the manufacturer's registered usage instructions in the EAEU registration. They are not clinical evidence and not FDA-approved directions."
+    ],
+    "doesNotEstablish": [
+      "that the stated regimen produces a health effect",
+      "FDA-approved labeling",
+      "that the US package carries the same text",
+      "that Pure Fire's current directions are the registered directions"
+    ]
   }
 ]

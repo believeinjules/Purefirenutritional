@@ -1,3 +1,4 @@
+import { BIOREGULATOR_CONSULT_LINE, usesBioregulatorConsult } from "@shared/bioregulator-safety";
 import { describe, it, expect } from "vitest";
 import { existsSync, readFileSync } from "fs";
 import { PRODUCT_FACTS } from "@shared/product-facts";
@@ -207,10 +208,11 @@ describe("formula type map", () => {
           expect(c.streamlined?.safety[0], id).toBe(c.importantInformation);
           continue;
         }
-        expect(c.importantInformation, id).toBe(`${name} is not a medicine. Review the complete product label, including other ingredients and any warnings, and consult a qualified healthcare professional before use, especially if you take medications or have a medical condition.`);
+        expect(c.importantInformation, id).toBe(usesBioregulatorConsult(id) ? `${name} is not a medicine. Review the complete product label, including other ingredients and any warnings.` : `${name} is not a medicine. Review the complete product label, including other ingredients and any warnings, and consult a qualified healthcare professional before use, especially if you take medications or have a medical condition.`);
         expect(c.streamlined?.safety[0], id).toBe(c.importantInformation);
       }
-      expect(c.importantInformation, id).toContain("consult a qualified healthcare professional");
+      if (usesBioregulatorConsult(id)) expect(c.streamlined?.safety.join(" "), id).toContain(BIOREGULATOR_CONSULT_LINE);
+      else expect(c.importantInformation, id).toContain("consult a qualified healthcare professional");
       expect(c.title.startsWith(name), id).toBe(true);
       expect(c.manufacturerDirections.line, id).toBe(MANUFACTURER_DIRECTIONS_LINE);
       if (formulaTypeFor(id) === "focused") {
@@ -248,9 +250,9 @@ describe("formula type map", () => {
         expect(src.text, id).toBe(PRODUCT_FACTS[id].storefrontUsage.text);
         expect(src.attribution).toBe("As listed on the package:");
       } else if (src.kind === "confirmed") {
-        // Endoluten only: Julia's confirmed line, word for word from main's FAQ.
-        expect(id).toBe("endoluten");
-        expect(src.text).toBe(PRODUCT_FACTS.endoluten.pdp?.faq.find((f) => f.q === "How should I take it?")?.a);
+        // Endoluten and Cartalax: Julia's confirmed lines, word for word from the FAQ.
+        expect(["endoluten", "cartalax"]).toContain(id);
+        expect(src.text).toBe(PRODUCT_FACTS[id].pdp?.faq.find((f) => f.q === "How should I take it?")?.a);
       } else {
         expect(src.attribution, id).toMatch(/^As printed in the "Recommendations for use" section of the brochure ".+" \(p\. \d+\):$/);
         // Every sentence is in the brochure notes (hyphen line-breaks joined; Gotratix's Cyrillic Х normalised).
@@ -263,7 +265,7 @@ describe("formula type map", () => {
     // Julia 2026-11-09: Endoluten shows only the every-3-days line, never the brochure quote.
     const endo = FORMULA_PDP_CONTENT.endoluten.manufacturerDirections.source;
     expect(endo?.kind).toBe("confirmed");
-    expect(endo?.text).toBe("Adults: 1 capsule every 3 days, in the morning or at midday. Course: 20 days to 2 months.");
+    expect(endo?.text).toBe("Adults: 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner. Course: 20 days to 2 months.");
     expect(JSON.stringify(FORMULA_PDP_CONTENT.endoluten)).not.toMatch(/brochure \(p\.|1-3 times a day/);
   });
 

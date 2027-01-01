@@ -33,6 +33,8 @@ import { cardRelevance, meaningfulScience, productIntentFor, readerLevel } from 
 import { discoveryAnswer, discoveryCandidates, isWellnessShopping, wellnessAnswer } from "./discovery.js";
 import { withIngredientCautions } from "./safety.js";
 import { regulatoryDocumentAnswer } from "./regulatory-documents.js";
+import { withBioregulatorSafety } from "./bioregulator-answer.js";
+import { BIOREGULATOR_BATCH_IDS } from "../bioregulator-safety.js";
 import { cardFindingsFor, withCardScience } from "./card-science.js";
 import { conditionTopic, isMedicalContext, medicalContextProducts, medicalDiscoveryAllowed, presentProducts, scienceKind } from "./presentation.js";
 import { citedSourcesOnly, scoreCitation, stripCitationMarkers } from "./citations.js";
@@ -396,10 +398,19 @@ export async function answerPeppy(
           ...a.mentioned.map(p => p.id),
           ...(!a.mentioned.length && args[0].productId ? [args[0].productId] : []),
         ])));
+  const batchDocumentIds = Array.from(new Set([
+    ...a.mentioned.map(p => p.id),
+    ...(!a.mentioned.length && args[0].productId ? [args[0].productId] : []),
+  ])).filter(id => BIOREGULATOR_BATCH_IDS.includes(id));
   const withDocuments = documentSections.length
-    ? { ...withFacts, depth: "complete" as const, sections: [...withFacts.sections, ...documentSections] }
+    ? {
+        ...withFacts,
+        depth: "complete" as const,
+        sections: [...withFacts.sections, ...documentSections],
+        ...(batchDocumentIds.length ? { regulatoryDocumentNotes: regulatoryDocumentAnswer(a.message, batchDocumentIds) } : {}),
+      }
     : withFacts;
-  return { ...result, response: withoutHiddenProducts(withCardScience(withDocuments, result.analysis)) };
+  return { ...result, response: withBioregulatorSafety(withoutHiddenProducts(withCardScience(withDocuments, result.analysis)), a, args[0]) };
 }
 
 /** Safety, dosing, urgent and store-policy answers are shown in full; others follow the question's depth. */

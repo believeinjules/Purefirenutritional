@@ -14,9 +14,8 @@
     "page": 11
   },
   "cartalax": {
-    "kind": "brochure",
-    "text": "Adults are advised to take 1-2 capsules 1-2 times daily with meals. The duration of admission is 10-30 days. It is advisable to repeat the course in 4-6 months.",
-    "page": 107
+    "kind": "confirmed",
+    "text": "Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. Repeat every 3–6 months."
   },
   "cerluten": {
     "kind": "brochure",
@@ -49,7 +48,7 @@
   },
   "endoluten": {
     "kind": "confirmed",
-    "text": "Adults: 1 capsule every 3 days, in the morning or at midday. Course: 20 days to 2 months."
+    "text": "Adults: 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner. Course: 20 days to 2 months."
   },
   "ensil": {
     "kind": "manufacturer",

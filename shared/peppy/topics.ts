@@ -156,7 +156,7 @@ export const TOPICS: Topic[] = [
       },
       {
         heading: "Course directions: manufacturer vs research",
-        body: "Endoluten's directions: adults take 1 capsule every 3 days, in the morning or at midday, for a course of 20 days to 2 months; the 20- and 60-capsule packs are the same complex in different quantities. The research studies used injectable pineal preparations, so their schedules don't carry over to the capsules.",
+        body: "Endoluten's directions: adults take 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner, for a course of 20 days to 2 months; the 20- and 60-capsule packs are the same complex in different quantities. The research studies used injectable pineal preparations, so their schedules don't carry over to the capsules.",
       },
     ],
     sourceIds: ["pmid:17969590", "pmid:11524632", "pmid:21978084", "pmid:28849889", "pmid:23691095"],
@@ -424,7 +424,7 @@ export const TOPICS: Topic[] = [
         id: "cartalax",
         family: "khavinson",
         tissue: "Cartilage bioregulator (AED tripeptide)",
-        why: "A Cytogen whose directions show the standard course shape: 10–30 days, then a repeat course after 4–6 months.",
+        why: "A Cytogen whose directions show the standard course shape: 10–30 days, then repeat every 3–6 months.",
         evidenceNote:
           "The AED peptide has been studied in human stem cells and in ageing rats; Cartalax as a finished product has no published human trials.",
       },

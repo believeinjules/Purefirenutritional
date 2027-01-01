@@ -1,3 +1,4 @@
+import { BIOREGULATOR_BATCH_IDS, BIOREGULATOR_CONSULT_LINE } from "./bioregulator-safety";
 import { describe, expect, it } from "vitest";
 import { PRODUCT_FACTS } from "./product-facts";
 import { HIDDEN_PRODUCT_IDS } from "./hidden-products";
@@ -29,7 +30,11 @@ describe("full PDP copy (shared/product-facts.json → pdp)", () => {
       if (f.id === "zhenoluten") {
         expect(p.safety).toMatch(/individual intolerance to the components/i);
         expect(p.safety).toMatch(/breastfeeding/i);
-        expect(p.safety).toMatch(/before use, consultation with a doctor is recommended/i);
+        expect(p.safety).toMatch(/Consult your doctor or healthcare practitioner before use and for dosage recommendations/i);
+      } else if (BIOREGULATOR_BATCH_IDS.includes(f.id)) {
+        expect(p.safety).toContain("Contraindications: individual intolerance to the components, pregnancy, and breastfeeding.");
+        expect(p.safety).toContain(BIOREGULATOR_CONSULT_LINE);
+        expect(p.safety).not.toMatch(/bowel|unless your doctor/i);
       } else {
         expect(p.safety).toMatch(/allerg/i);
         expect(p.safety).toMatch(/healthcare professional/i);
@@ -81,7 +86,11 @@ describe("full PDP copy (shared/product-facts.json → pdp)", () => {
       if (f.id === "zhenoluten") {
         expect(p.safety).toMatch(/individual intolerance to the components/i);
         expect(p.safety).toMatch(/breastfeeding/i);
-        expect(p.safety).toMatch(/before use, consultation with a doctor is recommended/i);
+        expect(p.safety).toMatch(/Consult your doctor or healthcare practitioner before use and for dosage recommendations/i);
+      } else if (BIOREGULATOR_BATCH_IDS.includes(f.id)) {
+        expect(p.safety).toContain("Contraindications: individual intolerance to the components, pregnancy, and breastfeeding.");
+        expect(p.safety).toContain(BIOREGULATOR_CONSULT_LINE);
+        expect(p.safety).not.toMatch(/bowel|unless your doctor/i);
       } else {
         expect(p.safety).toMatch(/allerg/i);
         expect(p.safety).toMatch(/healthcare professional/i);

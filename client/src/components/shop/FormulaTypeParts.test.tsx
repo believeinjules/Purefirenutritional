@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { BIOREGULATOR_CONSULT_LINE, usesBioregulatorConsult } from "@shared/bioregulator-safety";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -121,7 +122,7 @@ describe("gating and shared parts", () => {
       <StreamlinedPdpBody productId="bonomarlot" productName="Bonomarlot" content={c} labelLines={["Bone marrow peptide complex (A-20)", "Other ingredients: x"]} faqs={faqs} />,
     );
     const text = container.textContent ?? "";
-    const order = ["Ingredients", "Full ingredients listed below or on label.", "Biological Focus", "Dosage & Course Information", DOSAGE_COURSE_SHORT, "Manufacturer's Labeled Directions", "Compare Related Formulas", "Research & Evidence", "Safety & FAQs", FDA_DISCLAIMER, "Label Information", "Other ingredients: x"];
+    const order = ["Ingredients", "Full ingredients listed below or on label.", "Biological Focus", "Dosage & Course Information", DOSAGE_COURSE_SHORT.replace(" and consult a qualified healthcare professional before considering a different serving amount or duration.", ". " + BIOREGULATOR_CONSULT_LINE), "Manufacturer's Labeled Directions", "Compare Related Formulas", "Research & Evidence", "Safety & FAQs", FDA_DISCLAIMER, "Label Information", "Other ingredients: x"];
     const at = order.map((h) => text.indexOf(h));
     expect(at.every((i) => i >= 0), JSON.stringify(at)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -176,8 +177,14 @@ describe("round 3 on every rolled-out capsule page", () => {
         expect(src.kind).toBe("confirmed");
         expect(ld.heading).toBe("Directions");
         expect(ld.attribution).toBeUndefined();
-        expect(ld.text).toBe("Adults: 1 capsule every 3 days, in the morning or at midday. Course: 20 days to 2 months.");
-        expect(ld.note).toBe("Please confer with your doctor before use.");
+        expect(ld.text).toBe("Adults: 1 capsule once every three days, in the morning or at midday, or as directed by your doctor or healthcare practitioner. Course: 20 days to 2 months.");
+        expect(ld.note).toBeUndefined();
+        continue;
+      }
+      if (id === "cartalax") {
+        expect(src.kind).toBe("confirmed");
+        expect(ld.heading).toBe("Directions");
+        expect(ld.text).toBe("Adults: 1–2 capsules 1–2 times a day with meals for 10–30 days. Repeat every 3–6 months.");
         continue;
       }
       if (PHASE2.has(id)) {
@@ -216,7 +223,7 @@ describe("round 3 on every rolled-out capsule page", () => {
         "Ingredients",
         hasLabel ? "Full ingredients listed below or on label." : INGREDIENTS_NOTE,
         "Biological Focus",
-        ...(c.dosageCourse ? ["Dosage & Course Information", DOSAGE_COURSE_SHORT] : []),
+        ...(c.dosageCourse ? ["Dosage & Course Information", usesBioregulatorConsult(id) ? DOSAGE_COURSE_SHORT.replace(" and consult a qualified healthcare professional before considering a different serving amount or duration.", ". " + BIOREGULATOR_CONSULT_LINE) : DOSAGE_COURSE_SHORT] : []),
         "Research & Evidence",
         "Safety & FAQs",
         FDA_DISCLAIMER,
@@ -231,7 +238,7 @@ describe("round 3 on every rolled-out capsule page", () => {
       expect(text.split(FDA_DISCLAIMER), id).toHaveLength(2);
       expect(text, id).not.toMatch(/preventively|How long should one cycle|About This Product/);
       const ldh = c.streamlined!.labeledDirections;
-      expect(text.includes("Manufacturer's Labeled Directions"), id).toBe(Boolean(ldh) && id !== "endoluten");
+      expect(text.includes("Manufacturer's Labeled Directions"), id).toBe(Boolean(ldh) && id !== "endoluten" && id !== "cartalax");
       if (ldh) expect(text, id).toContain(ldh.text);
       if (id === "endoluten") expect(text).not.toMatch(/brochure/i);
       for (const p4 of DOSAGE_COURSE_PARAGRAPHS) expect(text, id).not.toContain(p4);

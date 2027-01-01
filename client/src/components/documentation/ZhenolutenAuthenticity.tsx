@@ -2,7 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { zhenolutenDocuments } from "@/data/zhenolutenDocuments";
 
-type Doc = (typeof zhenolutenDocuments)[number];
+type Doc = {
+  id: string;
+  title: string;
+  label: string;
+  image: string;
+  translation: string;
+};
 
 function Line({ text }: { text: string }) {
   return (
@@ -16,7 +22,7 @@ function Line({ text }: { text: string }) {
   );
 }
 
-function DocumentPair({ doc, note }: { doc: Doc; note?: string }) {
+export function DocumentPair({ doc, note }: { doc: Doc; note?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-12" data-document-id={doc.id}>

@@ -1,4 +1,5 @@
 import ZhenolutenAuthenticity from "@/components/documentation/ZhenolutenAuthenticity";
+import BioregulatorAuthenticity from "@/components/documentation/BioregulatorAuthenticity";
 import { useMemo, useState } from "react";
 import PageSeo from "@/components/seo/PageSeo";
 import { requirePageHead } from "@/lib/seo/publicHeads";
@@ -107,6 +108,7 @@ export default function Documentation() {
           )}
 
           {(filter === "All Documentation" || filter === "Other") && <ZhenolutenAuthenticity />}
+          <BioregulatorAuthenticity filter={filter} />
 
           <section className="mt-20 max-w-2xl">
             <h2 className="text-[11px] uppercase tracking-[0.22em] text-stone-500">About these documents</h2>
