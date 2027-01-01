@@ -1,0 +1,26 @@
+{
+  "productId": "revilab-ml-03",
+  "prepared": "2026-12-31",
+  "status": "proposed — not loaded into Pepita",
+  "sources": [
+    {
+      "id": "doc:revilab-ml-03-sgr-RU.77.99.88.003.R.001345.04.22",
+      "evidenceClass": "regulatory registration",
+      "titleEn": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.001345.04.22",
+      "date": "26.04.2022",
+      "sourceUrl": "https://peptides1.ru/upload/iblock/a3f/49t1yzr6w3gtmi1aiclv5kzi0kyjbd7w/Revilab-peptayd-03-SGR-novoe.pdf",
+      "sha256SuppliedFile": "62c41d83d369b2fb7849d83b10f55bfa496fd962e60d1b8832124f7758a6c4f0",
+      "registryUrl": "https://fp.crc.ru/evrazes/?oper=s&type=max&text_prodnm=%D0%E5%E2%E8%EB%E0%E1%20%EF%E5%EF%F2%E0%E9%E4%2003",
+      "registryResult": "confirmed",
+      "doesNotEstablish": "Clinical efficacy, FDA approval, or authorization outside the EAEU."
+    },
+    {
+      "id": "doc:revilab-ml-03-sgr-annex-RU.77.99.88.003.R.001345.04.22",
+      "evidenceClass": "manufacturer's registered usage instructions",
+      "titleEn": "Annex to certificate No. RU.77.99.88.003.R.001345.04.22",
+      "date": "26.04.2022",
+      "establishes": "Directions for use: adults, 1 capsule a day with meals. Duration of intake: 4-6 weeks. If necessary, intake may be repeated. Shelf life: 3 years. Store in the original factory packaging, in a dry place, out of reach of children, at a temperature not above 25 C. Contraindications: individual intolerance to the components, pregnancy, breastfeeding. Consultation with a doctor is recommended before use.",
+      "doesNotEstablish": "Clinical efficacy, or that the US pack prints the same directions."
+    }
+  ]
+}

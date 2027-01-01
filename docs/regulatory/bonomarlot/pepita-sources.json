@@ -1,0 +1,26 @@
+{
+  "productId": "bonomarlot",
+  "prepared": "2026-12-31",
+  "status": "proposed — not loaded into Pepita",
+  "sources": [
+    {
+      "id": "doc:bonomarlot-sgr-RU.77.99.88.003.R.002579.09.25",
+      "evidenceClass": "regulatory registration",
+      "titleEn": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002579.09.25",
+      "date": "18.09.2025",
+      "sourceUrl": "https://peptides1.ru/upload/iblock/a28/r9tc9lv40x91g0y8xaz9n1arrjooq8n6/SGR_Bonomarlot_2025.pdf",
+      "sha256SuppliedFile": "c02af000eecff9b720e22189b1a0a622b4fcd36173b3671d9c415b16cd41455e",
+      "registryUrl": "https://fp.crc.ru/evrazes/?oper=s&type=max&text_prodnm=%C1%CE%CD%CE%CC%C0%D0%CB%CE%D2",
+      "registryResult": "confirmed",
+      "doesNotEstablish": "Clinical efficacy, FDA approval, or authorization outside the EAEU."
+    },
+    {
+      "id": "doc:bonomarlot-sgr-annex-RU.77.99.88.003.R.002579.09.25",
+      "evidenceClass": "manufacturer's registered usage instructions",
+      "titleEn": "Annex to certificate No. RU.77.99.88.003.R.002579.09.25",
+      "date": "18.09.2025",
+      "establishes": "Directions for use: adults, 1-2 tablets (capsules) 1-2 times a day with meals. Duration of intake: 1 month. If necessary, intake of the supplement may be repeated after 3-6 months. Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders* (*for the supplement in tablet form). Consultation with a doctor is recommended before use. Shelf life: 3 years. Store in a dry place, protected from direct sunlight, out of reach of children, at a temperature from 2 C to 25 C.",
+      "doesNotEstablish": "Clinical efficacy."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "productId": "endoluten",
+  "prepared": "2026-12-31",
+  "status": "proposed — not loaded into Pepita",
+  "sources": [
+    {
+      "id": "doc:endoluten-sgr-RU.77.99.88.003.R.002388.09.25",
+      "evidenceClass": "regulatory registration",
+      "titleEn": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002388.09.25",
+      "date": "04.09.2025",
+      "sourceUrl": "https://peptides1.ru/upload/iblock/545/74sirkqnl0p3potyjjnk2egh6mq3537m/SGR_Endoluten_2025.pdf",
+      "sha256SuppliedFile": "12a8dd538287421fd93265986231cc028c7142b6890be12d2484fc243915844d",
+      "registryUrl": "https://fp.crc.ru/evrazes/?oper=s&type=max&text_prodnm=%DD%CD%C4%CE%CB%D3%D2%C5%CD",
+      "registryResult": "confirmed",
+      "doesNotEstablish": "Clinical efficacy, FDA approval, or authorization outside the EAEU."
+    },
+    {
+      "id": "doc:endoluten-sgr-annex-RU.77.99.88.003.R.002388.09.25",
+      "evidenceClass": "manufacturer's registered usage instructions",
+      "titleEn": "Annex to certificate No. RU.77.99.88.003.R.002388.09.25",
+      "date": "04.09.2025",
+      "establishes": "Directions for use: adults, 1-2 tablets (capsules) 1-2 times a day with meals. Duration of intake: 1 month. If necessary, intake of the supplement may be repeated after 3-6 months. Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders* (*for the supplement in tablet form). Consultation with a doctor is recommended before use. Shelf life: 3 years. Store in a dry place, protected from direct sunlight, out of reach of children, at a temperature from 2 C to 25 C.",
+      "doesNotEstablish": "Clinical efficacy."
+    }
+  ]
+}

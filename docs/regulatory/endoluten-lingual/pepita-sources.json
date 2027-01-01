@@ -1,0 +1,26 @@
+{
+  "productId": "endoluten-lingual",
+  "prepared": "2026-12-31",
+  "status": "proposed — not loaded into Pepita",
+  "sources": [
+    {
+      "id": "doc:endoluten-lingual-sgr-RU.77.99.11.003.R.003112.10.25",
+      "evidenceClass": "regulatory registration",
+      "titleEn": "EAEU Certificate of State Registration No. RU.77.99.11.003.R.003112.10.25",
+      "date": "29.10.2025",
+      "sourceUrl": "https://peptides1.ru/upload/iblock/7ef/383i0942ccn10g03u5xajbf254kmj9lc/SGR-Endoluten-lingval-2025-NEW.pdf",
+      "sha256SuppliedFile": "3bee98e2fafdafa46b9a111e385703cbf23a4022c2f48b4e8aeedc9e2a9fa9e8",
+      "registryUrl": "https://fp.crc.ru/evrazes/?oper=s&type=max&text_prodnm=%DD%CD%C4%CE%CB%D3%D2%C5%CD",
+      "registryResult": "confirmed",
+      "doesNotEstablish": "Clinical efficacy, FDA approval, or authorization outside the EAEU."
+    },
+    {
+      "id": "doc:endoluten-lingual-sgr-annex-RU.77.99.11.003.R.003112.10.25",
+      "evidenceClass": "manufacturer's registered usage instructions",
+      "titleEn": "Annex to certificate No. RU.77.99.11.003.R.003112.10.25",
+      "date": "29.10.2025",
+      "establishes": "Directions for use: adults, under the tongue, 10-15 minutes before meals, 5-6 drops (0.25-0.35 ml) 3-4 times a day. Duration of intake: 1 month. After 3-6 months, intake may be repeated. Shelf life: 3 years. Store in a dry place, protected from direct sunlight, out of reach of children, at a temperature from +2 C to +25 C. After opening, keep the bottle in the refrigerator for no more than 10 days. Contraindications: individual intolerance to the components, pregnancy, breastfeeding. Consultation with a doctor is recommended before use.",
+      "doesNotEstablish": "Clinical efficacy."
+    }
+  ]
+}

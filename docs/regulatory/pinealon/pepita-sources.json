@@ -1,0 +1,26 @@
+{
+  "productId": "pinealon",
+  "prepared": "2026-12-31",
+  "status": "proposed — not loaded into Pepita",
+  "sources": [
+    {
+      "id": "doc:pinealon-sgr-RU.77.99.88.003.R.002081.08.25",
+      "evidenceClass": "regulatory registration",
+      "titleEn": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002081.08.25",
+      "date": "12.08.2025",
+      "sourceUrl": "https://peptides1.ru/upload/iblock/3ab/9en0okmu12t2in4xzub2qzzqx5j9fp06/SGR_Pinealon_2025.pdf",
+      "sha256SuppliedFile": "3186d912fd4d8d0ff25b4a31a4f5024d176c1370e1dd63062a8e253ddea469d9",
+      "registryUrl": "https://fp.crc.ru/evrazes/?oper=s&type=max&text_prodnm=%CF%C8%CD%C5%C0%CB%CE%CD",
+      "registryResult": "confirmed",
+      "doesNotEstablish": "Clinical efficacy, FDA approval, or authorization outside the EAEU."
+    },
+    {
+      "id": "doc:pinealon-sgr-annex-RU.77.99.88.003.R.002081.08.25",
+      "evidenceClass": "manufacturer's registered usage instructions",
+      "titleEn": "Annex to certificate No. RU.77.99.88.003.R.002081.08.25",
+      "date": "12.08.2025",
+      "establishes": "Directions for use: adults, 1-2 tablets (capsules) 1-2 times a day with meals. Duration of intake: 1 month. If necessary, intake of the supplement may be repeated after 3-6 months. Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders* (*for the supplement in tablet form). Consultation with a doctor is recommended before use. Shelf life: 3 years. Store in a dry place, protected from direct sunlight, out of reach of children, at a temperature from 2 C to 25 C.",
+      "doesNotEstablish": "Clinical efficacy."
+    }
+  ]
+}

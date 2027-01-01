@@ -1,0 +1,16 @@
+{
+  "productId": "revilab-sl-01-10",
+  "prepared": "2026-12-31",
+  "status": "proposed — not loaded into Pepita",
+  "sources": [
+    {
+      "id": "doc:revilab-sl-declaration-EAES-N-RU-D-RU.RA01.V.04801-22",
+      "evidenceClass": "regulatory registration",
+      "documentType": "declaration of conformity, not a state registration certificate",
+      "titleEn": "EAEU declaration of conformity EAES N RU D-RU.RA01.V.04801/22",
+      "date": "2022-01-18",
+      "productsNamed": "Revilab peptide SL 01 through SL 10, described as oral-hygiene mouth balsams",
+      "doesNotEstablish": "State registration as a food supplement, clinical efficacy, FDA approval, or directions for use."
+    }
+  ]
+}

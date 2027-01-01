@@ -1,0 +1,19 @@
+{
+  "prepared": "2026-12-31",
+  "status": "proposed — not loaded into Pepita",
+  "sources": [
+    {
+      "id": "doc:patent-RU2290936C1-full-text",
+      "evidenceClass": "patent documentation",
+      "titleEn": "RU 2290936 C1 full specification",
+      "doesNotEstablish": "That the patent covers Zhenoluten. The full text does not name Zhenoluten or ovaries."
+    },
+    {
+      "id": "doc:patent-RU2415676C1",
+      "evidenceClass": "patent documentation",
+      "titleEn": "RU 2415676 C1",
+      "holder": "OOO Garmoniya",
+      "doesNotEstablish": "Coverage of any product. The patent names no product."
+    }
+  ]
+}

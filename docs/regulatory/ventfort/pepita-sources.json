@@ -1,0 +1,26 @@
+{
+  "productId": "ventfort",
+  "prepared": "2026-12-31",
+  "status": "proposed — not loaded into Pepita",
+  "sources": [
+    {
+      "id": "doc:ventfort-sgr-RU.77.99.88.003.R.002285.08.25",
+      "evidenceClass": "regulatory registration",
+      "titleEn": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002285.08.25",
+      "date": "29.08.2025",
+      "sourceUrl": "https://peptides1.ru/upload/iblock/7a8/3kz9dac3zb7up341u1qnrnp4db8nhg39/SGR_Ventfort_2025.pdf",
+      "sha256SuppliedFile": "2bb9e559f87642c2440c4744b587576b0068cf14968dc9688d62aa07022a9f88",
+      "registryUrl": "https://fp.crc.ru/evrazes/?oper=s&type=max&text_prodnm=%C2%C5%CD%D2%D4%CE%D0%D2",
+      "registryResult": "confirmed",
+      "doesNotEstablish": "Clinical efficacy, FDA approval, or authorization outside the EAEU."
+    },
+    {
+      "id": "doc:ventfort-sgr-annex-RU.77.99.88.003.R.002285.08.25",
+      "evidenceClass": "manufacturer's registered usage instructions",
+      "titleEn": "Annex to certificate No. RU.77.99.88.003.R.002285.08.25",
+      "date": "29.08.2025",
+      "establishes": "Directions for use: adults, 1-2 tablets (capsules) 1-2 times a day with meals. Duration of intake: 1 month. If necessary, intake of the supplement may be repeated after 3-6 months. Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders* (*for the supplement in tablet form). Consultation with a doctor is recommended before use. Shelf life: 3 years. Store in a dry place, protected from direct sunlight, out of reach of children, at a temperature from 2 C to 25 C.",
+      "doesNotEstablish": "Clinical efficacy."
+    }
+  ]
+}

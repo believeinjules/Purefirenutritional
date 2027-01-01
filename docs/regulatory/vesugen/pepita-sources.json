@@ -1,0 +1,26 @@
+{
+  "productId": "vesugen",
+  "prepared": "2026-12-31",
+  "status": "proposed — not loaded into Pepita",
+  "sources": [
+    {
+      "id": "doc:vesugen-sgr-RU.77.99.88.003.R.002043.08.25",
+      "evidenceClass": "regulatory registration",
+      "titleEn": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002043.08.25",
+      "date": "07.08.2025",
+      "sourceUrl": "https://peptides1.ru/upload/iblock/6a2/ebry2oxsfyv5al4t2i5q80dh5tzopzc5/SGR_Vezugen_2025.pdf",
+      "sha256SuppliedFile": "ea9c133a90ee59060871ce331aeabf89d1311da8aaa9114b1adb906552e83490",
+      "registryUrl": "https://fp.crc.ru/evrazes/?oper=s&type=max&text_prodnm=%C2%C5%C7%D3%C3%C5%CD",
+      "registryResult": "confirmed",
+      "doesNotEstablish": "Clinical efficacy, FDA approval, or authorization outside the EAEU."
+    },
+    {
+      "id": "doc:vesugen-sgr-annex-RU.77.99.88.003.R.002043.08.25",
+      "evidenceClass": "manufacturer's registered usage instructions",
+      "titleEn": "Annex to certificate No. RU.77.99.88.003.R.002043.08.25",
+      "date": "07.08.2025",
+      "establishes": "Directions for use: adults, 1-2 tablets (capsules) 1-2 times a day with meals. Duration of intake: 1 month. If necessary, intake of the supplement may be repeated after 3-6 months. Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders* (*for the supplement in tablet form). Consultation with a doctor is recommended before use. Shelf life: 3 years. Store in a dry place, protected from direct sunlight, out of reach of children, at a temperature from 2 C to 25 C.",
+      "doesNotEstablish": "Clinical efficacy."
+    }
+  ]
+}

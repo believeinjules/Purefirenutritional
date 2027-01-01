@@ -1,0 +1,26 @@
+{
+  "productId": "cartalax",
+  "prepared": "2026-12-31",
+  "status": "proposed — not loaded into Pepita",
+  "sources": [
+    {
+      "id": "doc:cartalax-sgr-RU.77.99.88.003.R.002082.08.25",
+      "evidenceClass": "regulatory registration",
+      "titleEn": "EAEU Certificate of State Registration No. RU.77.99.88.003.R.002082.08.25",
+      "date": "12.08.2025",
+      "sourceUrl": "https://peptides1.ru/upload/iblock/eb2/amtk00mcm2v3dyblho8o97wu1cwqaio2/SGR_Kartalaks_2025.pdf",
+      "sha256SuppliedFile": "82c7c03e2ebd3ee1763f7299d782ca35a12966901e382db47dea1496ff2bb135",
+      "registryUrl": "https://fp.crc.ru/evrazes/?oper=s&type=max&text_prodnm=%CA%C0%D0%D2%C0%CB%C0%CA%D1",
+      "registryResult": "confirmed",
+      "doesNotEstablish": "Clinical efficacy, FDA approval, or authorization outside the EAEU."
+    },
+    {
+      "id": "doc:cartalax-sgr-annex-RU.77.99.88.003.R.002082.08.25",
+      "evidenceClass": "manufacturer's registered usage instructions",
+      "titleEn": "Annex to certificate No. RU.77.99.88.003.R.002082.08.25",
+      "date": "12.08.2025",
+      "establishes": "Directions for use: adults, 1-2 tablets (capsules) 1-2 times a day with meals. Duration of intake: 1 month. If necessary, intake of the supplement may be repeated after 3-6 months. Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders* (*for the supplement in tablet form). Consultation with a doctor is recommended before use. Shelf life: 3 years. Store in a dry place, protected from direct sunlight, out of reach of children, at a temperature from 2 C to 25 C.",
+      "doesNotEstablish": "Clinical efficacy."
+    }
+  ]
+}
