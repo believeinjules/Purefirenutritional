@@ -1,3 +1,4 @@
+import ZhenolutenAuthenticity from "@/components/documentation/ZhenolutenAuthenticity";
 import { useMemo, useState } from "react";
 import PageSeo from "@/components/seo/PageSeo";
 import { requirePageHead } from "@/lib/seo/publicHeads";
@@ -48,7 +49,7 @@ export default function Documentation() {
             We believe customers should be able to see the documentation associated with the products we carry. This library provides original product registration documents together with English translations for easier review.
           </p>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-stone-500">
-            Shown here: EAEU Certificates of State Registration. A registration certificate is not a certificate of analysis, and it is not evidence of a clinical result.
+            Shown here: EAEU Certificates of State Registration and, separately identified, patent documents. A registration certificate is not a certificate of analysis, and it is not evidence of a clinical result.
           </p>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-stone-500">
             Our supplier relationship:{" "}
@@ -76,7 +77,7 @@ export default function Documentation() {
           </div>
 
           {records.length === 0 ? (
-            <p className="mt-16 text-stone-500">No documents in this category yet.</p>
+            filter === "Other" ? null : <p className="mt-16 text-stone-500">No documents in this category yet.</p>
           ) : (
             <ul className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
               {records.map((record) => (
@@ -104,6 +105,8 @@ export default function Documentation() {
               ))}
             </ul>
           )}
+
+          {(filter === "All Documentation" || filter === "Other") && <ZhenolutenAuthenticity />}
 
           <section className="mt-20 max-w-2xl">
             <h2 className="text-[11px] uppercase tracking-[0.22em] text-stone-500">About these documents</h2>

@@ -239,7 +239,9 @@ describe("formula type map", () => {
         const md = PRODUCT_FACTS[id].manufacturerDirections;
         const ok = (md.status === "verified" && md.text === src.text) || (id === "endoluten" && PRODUCT_FACTS[id].pdp?.directions === src.text);
         expect(ok, id).toBe(true);
-        expect(src.attribution).toBe("As listed by the manufacturer:");
+        expect(src.attribution).toBe(id === "zhenoluten"
+            ? "Translated from the registered directions in the annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002508.09.25, for the capsule form:"
+            : "As listed by the manufacturer:");
       } else if (src.kind === "package") {
         // Revilab ML: the package text already on main (product-facts storefrontUsage), plain text.
         expect(id, id).toMatch(/^revilab-ml-0\d$/);

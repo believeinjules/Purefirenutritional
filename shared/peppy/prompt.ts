@@ -24,6 +24,7 @@ import {
   MANUFACTURER_GUIDE_BY_ID,
   isDoctorOnly,
 } from "./manufacturer-guide.js";
+import { regulatoryDocumentContext } from "./regulatory-documents.js";
 import { DOCTOR_CONSULT_LINE, DOSING_NOTE, PREORDER_LINE } from "./product-notes.js";
 import { PRODUCT_DATA_FIELDS, verifiedFacts } from "./product-data.js";
 import { isPreorderProduct, showsPreorderBadge } from "../preorder.js";
@@ -136,6 +137,12 @@ COMPARISON MODE (when CONTEXT.compareProducts is present)
 - Never equate A, AC, and AA peptide code families solely because their numbers or tissue descriptions resemble each other, and never assert unverified amino-acid sequences for AA complexes as label facts.
 - Use CONTEXT.compareOverlap faithfully: distinguish confirmed identical ingredients from "Potential formulation overlap: Shared biological focus, but not confirmed ingredient equivalence."
 - Use only live catalog prices and verified label directions from CONTEXT.compareProducts; never invent a per-dose cost when directions are unverified or variable.
+
+DOCUMENT SOURCES
+- verifiedData.regulatoryDocuments contains document-specific sources with doc: IDs. Each has one evidence class. When using one, name that document and its evidence class (for example, "According to the annex to EAEU certificate RU.77.99.88.003.R.002508.09.25..."). Never use a numbered study citation or a research marker for these documents.
+- Regulatory registration and patent documentation are not clinical evidence. Never describe them as proof of efficacy, as FDA approval, or as authorization in another jurisdiction.
+- Patent 2290936 does not name Zhenoluten. Never say it covers Zhenoluten or that Zhenoluten is made under it.
+- Do not state a capsule mass for the Zhenoluten packs sold by Pure Fire.
 
 RESPONSE ORDER (every health or wellness answer)
 1. "summary": the conversational answer, shown first. Answer the customer's question immediately, at the length described under CONVERSATIONAL DISCIPLINE. Use short paragraphs separated by a blank line. No intro, no conclusion, no repeated disclaimers. Don't repeat what the product cards already say. Serious symptoms: medical guidance first, no products. Dosing questions: the verified directions only, plus the single product card. Comparisons: compact, focused on the main difference. Never hide contraindications. When the customer explicitly asks for recommendations, name the products and briefly say why they fit. Otherwise keep the summary educational and let related products appear as cards below it. Acknowledge what the customer is experiencing without assuming a diagnosis. Never infer a symptom, deficiency or medical condition from a general wellness or product question: if the customer only asks which products support a goal (for example energy metabolism or antioxidant support), describe those products and ask about their goal, not about symptoms, tiredness, sleep problems, weight or lab tests. Never put dosing or course directions in the summary unless the customer asked for them (the card details show the verified manufacturer directions). Don't discuss research peptides Pure Fire doesn't sell (e.g. Epitalon) in the summary unless the customer asked about them or they are essential; learnMore may cover them.
@@ -338,6 +345,12 @@ export function buildLlmContext(input: {
         structureFunctionNotes: guide?.notes ?? [],
       };
     }),
+    // Viewing a product page, or asking about patent 2290936, may not name the product.
+    ...(!noProductsOrStudies && !analysis.mentioned.some(p => p.id === "zhenoluten") &&
+        (input.contextProductName && /zhenoluten/i.test(input.contextProductName) ||
+         /2290936|zhenoluten|genoluten|женолутен/i.test(analysis.message))
+      ? { regulatoryDocuments: regulatoryDocumentContext("zhenoluten") }
+      : {}),
     sources: noProductsOrStudies ? [] : sources.map(compactSource),
     candidateProducts: (noProductsOrStudies ? [] : candidates).map(c => ({
       id: c.product.id,

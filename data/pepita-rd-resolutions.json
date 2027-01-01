@@ -19,5 +19,15 @@
     "source": "https://peptid.ru/catalog/citogeny/kartalaks/",
     "decidedBy": "Julia Shulman",
     "decidedOn": "2026-10-13"
+  },
+  "zhenoluten": {
+    "labelDirections": "For women: 1–2 capsules 1–2 times a day with meals, for a 1-month course. If needed, the course may be repeated after 3–6 months.",
+    "courseDuration": "1 month; if needed, the course may be repeated after 3–6 months",
+    "timing": "with meals",
+    "audience": "women",
+    "contraindications": "Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders (tablet form). Before use, consultation with a doctor is recommended.",
+    "source": "doc:zhenoluten-sgr-annex-RU.77.99.88.003.R.002508.09.25",
+    "decidedBy": "Julia Shulman",
+    "decidedOn": "2026-12-31"
   }
 }

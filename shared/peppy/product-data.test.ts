@@ -41,7 +41,7 @@ describe("product data layer (single JSON file)", () => {
   it("no product shows a schedule without a per-product RD source", () => {
     for (const r of RECORDS)
       for (const s of r.schedules) {
-        expect(s.source, r.id).toMatch(/^(RD|shared\/product-facts\.json).*(https?:\/\/|Manufacturer directions \(RU\))/);
+        expect(s.source, r.id).toMatch(/^(RD|shared\/product-facts\.json).*(https?:\/\/|Manufacturer directions \(RU\)|doc:zhenoluten-sgr)/);
         expect(["label", "manufacturer-protocol", "research-regimen"]).toContain(s.protocolType);
       }
   });

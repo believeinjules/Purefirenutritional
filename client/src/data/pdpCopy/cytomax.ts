@@ -550,7 +550,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
     about:
       "Zhenoluten contains A-15, a naturally derived peptide complex obtained from the ovaries of young animals. It is part of the Khavinson Cytomax collection of single-tissue formulas, and the ovarian complex is its only listed active ingredient.",
     manufacturerDirections: {
-      source: brochure(37, "It is recommended to take ZHENOLUTEN® 1-2 capsules or tablets 1-2 times a day with meals. The duration of admission is 30 days. It is advisable to repeat the course in 4-6 months."),
+      source: { kind: "manufacturer", attribution: "Translated from the registered directions in the annex to EAEU certificate of state registration No. RU.77.99.88.003.R.002508.09.25, for the capsule form:", text: "For women: 1–2 capsules 1–2 times a day with meals, for a 1-month course. If needed, the course may be repeated after 3–6 months.", short: "(EAEU registration, RU.77.99.88.003.R.002508.09.25)" },
       line: LINE,
     },
     research:
@@ -559,7 +559,7 @@ const DRAFT: Record<string, FormulaPdpContent> = {
     dosageCourse: true,
     flags: [
       "Amount per capsule not published: brochure p. 37 prints 10 mg per capsule or tablet; not verified.",
-      "product-facts.json marks directions \"conflicting\"; brochure p. 37 quoted.",
+      "Julia selected the registered annex directions on 2026-12-31.",
     ],
   },
 };

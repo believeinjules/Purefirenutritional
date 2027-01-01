@@ -32,6 +32,7 @@ import { questionDepth, type AnswerDepth } from "./disclosure.js";
 import { cardRelevance, meaningfulScience, productIntentFor, readerLevel } from "./communication.js";
 import { discoveryAnswer, discoveryCandidates, isWellnessShopping, wellnessAnswer } from "./discovery.js";
 import { withIngredientCautions } from "./safety.js";
+import { regulatoryDocumentAnswer } from "./regulatory-documents.js";
 import { cardFindingsFor, withCardScience } from "./card-science.js";
 import { conditionTopic, isMedicalContext, medicalContextProducts, medicalDiscoveryAllowed, presentProducts, scienceKind } from "./presentation.js";
 import { citedSourcesOnly, scoreCitation, stripCitationMarkers } from "./citations.js";
@@ -388,7 +389,17 @@ export async function answerPeppy(
   const withFacts = finished.products.some(c => !c.protocol)
     ? { ...finished, products: finished.products.map(c => (c.protocol ? c : { ...c, protocol: protocolLine(c.product.id), alternatives: c.alternatives ?? productAlternatives(c.product.id) })) }
     : finished;
-  return { ...result, response: withoutHiddenProducts(withCardScience(withFacts, result.analysis)) };
+  const documentSections =
+    a.redFlag || withFacts.mode === "urgent" || a.shippingQuestion
+      ? []
+      : regulatoryDocumentAnswer(a.message, Array.from(new Set([
+          ...a.mentioned.map(p => p.id),
+          ...(!a.mentioned.length && args[0].productId ? [args[0].productId] : []),
+        ])));
+  const withDocuments = documentSections.length
+    ? { ...withFacts, depth: "complete" as const, sections: [...withFacts.sections, ...documentSections] }
+    : withFacts;
+  return { ...result, response: withoutHiddenProducts(withCardScience(withDocuments, result.analysis)) };
 }
 
 /** Safety, dosing, urgent and store-policy answers are shown in full; others follow the question's depth. */

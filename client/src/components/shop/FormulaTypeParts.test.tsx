@@ -189,6 +189,13 @@ describe("round 3 on every rolled-out capsule page", () => {
         expect(ld.text, id).toBe(md.text);
         continue;
       }
+      if (id === "zhenoluten") {
+        expect(src.kind, id).toBe("manufacturer");
+        expect(ld.heading, id).toBe("Manufacturer's Labeled Directions");
+        expect(ld.attribution, id).toContain("RU.77.99.88.003.R.002508.09.25");
+        expect(ld.text, id).toBe("For women: 1–2 capsules 1–2 times a day with meals, for a 1-month course. If needed, the course may be repeated after 3–6 months.");
+        continue;
+      }
       expect(src.kind, id).toBe("brochure");
       expect(ld.attribution, id).toBe(`As printed in the Cytomax and Cytogen product brochure (p. ${src.page}):`);
       expect(ld.text, id).toBe(`"${src.text}"`);

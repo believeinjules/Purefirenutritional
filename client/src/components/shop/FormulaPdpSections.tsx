@@ -1,3 +1,5 @@
+import { Link } from "wouter";
+import { getProductFacts } from "@shared/product-facts";
 import { isPrimePeptide } from "@/data/formulaType";
 import {
   DOSAGE_COURSE_HEADING,
@@ -138,6 +140,7 @@ export function StreamlinedPdpBody({
   recommendedCombination?: string;
 }) {
   const st = content.streamlined!;
+  const registration = getProductFacts(productId)?.regulatoryRegistration;
   const questions = doctorQuestionsWithout(st.omitDoctorQuestions);
   const label = (content.labelLines ?? labelLines).filter((x) => !/^See the full ingredient list/i.test(x));
   const cosmetic = content.form === "cosmetic";
@@ -234,6 +237,16 @@ export function StreamlinedPdpBody({
               </ul>
             )}
             <p className={`mt-2 ${note}`}>{st.ingredientsNote}</p>
+            {registration && (
+              <div className="pt-4 border-t border-gray-200 mt-4 text-sm text-gray-600 space-y-2" data-testid="pdp-storage-registration">
+                <h3 className="font-semibold text-gray-900">Storage &amp; Registration</h3>
+                <p>{registration.storage} {registration.shelfLife}</p>
+                <p>Registration No. {registration.number}. {registration.note}</p>
+                <Link href={"/authenticity#" + productId} className="inline-block underline underline-offset-2">
+                  View certificate, annex &amp; English translations
+                </Link>
+              </div>
+            )}
           </div>
         </PdpAccordion>
       </div>

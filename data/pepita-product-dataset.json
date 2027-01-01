@@ -4595,16 +4595,18 @@
   "ingredients_confidence": "manufacturer-claim",
   "quantities_as_printed": "",
   "quantities_confidence": "unverified",
-  "directions_confidence": "manufacturer-claim",
+  "directions_confidence": "verified",
   "with_or_without_food": "with meal",
-  "course_duration": "Average course: 1 month.",
+  "course_duration": "1 month; if needed, the course may be repeated after 3–6 months",
   "pack_20_vs_60_differences": "Manufacturer (peptid.ru): one capsule instruction, same directions for both packs; capsule weight not printed in the captured page.",
   "pack_differences_confidence": "manufacturer-claim",
-  "sex_specific_notes": "",
-  "sex_specific_confidence": "unverified",
-  "contraindications_warnings_as_printed": "RU (peptid.ru): \"При хронических заболеваниях, беременности и кормлении грудью перед приемом препарата рекомендуется консультация лечащего врача. Женолутен противопоказан при индивидуальной непереносимости компонентов.\"",
-  "contraindications_confidence": "manufacturer-claim",
+  "sex_specific_notes": "Registered directions are for women.",
+  "sex_specific_confidence": "verified",
+  "contraindications_warnings_as_printed": "Contraindications: individual intolerance to the components, pregnancy, breastfeeding, and a tendency to bowel function disorders (tablet form). Before use, consultation with a doctor is recommended.",
+  "contraindications_confidence": "verified",
   "source_documents": [
+   "doc:zhenoluten-sgr-RU.77.99.88.003.R.002508.09.25",
+   "doc:zhenoluten-sgr-annex-RU.77.99.88.003.R.002508.09.25",
    "https://peptid.ru/catalog/naturalnye-peptidnye-kompleksy-tsitomaksy/zhenoluten/",
    "/workspace/pepita-live/endo/peptidru.json",
    "/workspace/pepita-live/endo/organs.json"
@@ -4615,13 +4617,13 @@
   "overall_status": "partial",
   "label_directions": [
    {
-    "source": "https://peptid.ru/catalog/naturalnye-peptidnye-kompleksy-tsitomaksy/zhenoluten/",
-    "text": "Взрослым от 14 лет принимать по 1–2 капсулы 1–2 раза в сутки во время еды. Средняя продолжительность курса — 1 месяц.",
-    "language": "ru"
+    "source": "doc:zhenoluten-sgr-annex-RU.77.99.88.003.R.002508.09.25",
+    "text": "For women: 1–2 capsules 1–2 times a day with meals, for a 1-month course. If needed, the course may be repeated after 3–6 months.",
+    "language": "en"
    }
   ],
-  "label_directions_confidence": "manufacturer-claim",
-  "label_directions_en_as_printed": "adults by 1–2 capsules 1–2 times a day during meals. Average course: 1 month.",
+  "label_directions_confidence": "verified",
+  "label_directions_en_as_printed": "For women: 1–2 capsules 1–2 times a day with meals, for a 1-month course. If needed, the course may be repeated after 3–6 months.",
   "manufacturer_protocols": "No named maintenance/preventive/intensive protocol on the manufacturer page.",
   "manufacturer_protocols_confidence": "manufacturer-claim",
   "research_study_regimens": [],

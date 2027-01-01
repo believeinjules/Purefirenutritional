@@ -15,6 +15,7 @@
 import DATA from "./product-data.json" with { type: "json" };
 import { compositionText, getProductFacts } from "../product-facts.js";
 import STOREFRONT from "./storefront-directions.json" with { type: "json" };
+import { regulatoryDocumentContext, regulatoryDocumentsFor, documentCitation } from "./regulatory-documents.js";
 
 export type FieldStatus = "verified" | "unverified";
 export interface DataField {
@@ -187,6 +188,16 @@ export function verifiedFacts(id: string): Record<string, unknown> {
     const v = verified(id, f);
     if (v) out[f] = v;
   }
+  const documents = regulatoryDocumentContext(id);
+  if (documents.length) out.regulatoryDocuments = documents;
+  const registration = getProductFacts(id)?.regulatoryRegistration;
+  if (registration) out.storageAndRegistration = {
+    storage: registration.storage,
+    shelfLife: registration.shelfLife,
+    registrationNumber: registration.number,
+    note: registration.note,
+    sources: registration.sources,
+  };
   const cautions = getProductFacts(id)?.ingredientCautions;
   if (cautions?.length) out.ingredientCautions = cautions;
   const store = storefrontDirections(id);
@@ -243,6 +254,8 @@ export function dosingAnswer(
     };
   }
   const parts = [`The manufacturer's directions for ${name}: ${end(plainAudience(label))}`];
+  const registered = regulatoryDocumentsFor(id).find(d => d.evidenceClass === "manufacturer's registered usage instructions");
+  if (registered) parts[0] = "The registered directions for " + name + ": " + end(plainAudience(label));
   // Endoluten (Pepita-only override): the course length, not pack arithmetic, is the guide.
   const all = sched && id !== "endoluten" ? packDurations(id, sched) : [];
   const mine = all.filter(p => packUnits && p.format.startsWith(`${packUnits}-`));
@@ -254,6 +267,10 @@ export function dosingAnswer(
   const sex = verified(id, "sexSpecificNotes");
   if (sex) parts.push(end(sex));
   if (!isCosmeticProduct(id)) parts.push("That's manufacturer guidance, not results from clinical trials of this product.");
+  if (registered) {
+    parts.push(documentCitation(registered));
+    return { verified: true, dose: plainAudience(label), source: documentCitation(registered), text: parts.join(" ") };
+  }
   return { verified: true, dose: plainAudience(label), source: "Manufacturer label directions", text: parts.join(" ") };
 }
 

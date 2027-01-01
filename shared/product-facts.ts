@@ -95,6 +95,14 @@ export interface ProductFacts {
    */
   pepitaOverride?: { text: string; basis: string; source: string; exception: string };
   pdp?: PdpContent;
+  regulatoryRegistration?: {
+    number: string;
+    date: string;
+    note: string;
+    storage: string;
+    shelfLife: string;
+    sources: string[];
+  };
 }
 
 export const PRODUCT_FACTS: Record<string, ProductFacts> = (FACTS as unknown as { products: Record<string, ProductFacts> }).products;

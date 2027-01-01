@@ -26,8 +26,14 @@ describe("full PDP copy (shared/product-facts.json → pdp)", () => {
       expect(p.faq.length).toBeGreaterThanOrEqual(4);
       expect(p.faq.length).toBeLessThanOrEqual(6);
       expect(p.safety).toMatch(/pregnan/i);
-      expect(p.safety).toMatch(/allerg/i);
-      expect(p.safety).toMatch(/healthcare professional/i);
+      if (f.id === "zhenoluten") {
+        expect(p.safety).toMatch(/individual intolerance to the components/i);
+        expect(p.safety).toMatch(/breastfeeding/i);
+        expect(p.safety).toMatch(/before use, consultation with a doctor is recommended/i);
+      } else {
+        expect(p.safety).toMatch(/allerg/i);
+        expect(p.safety).toMatch(/healthcare professional/i);
+      }
       expect(p.disclaimer).toMatch(/Food and Drug Administration/);
       expect(p.metaDescription.length).toBeGreaterThanOrEqual(150);
       expect(p.metaDescription.length).toBeLessThanOrEqual(160);
@@ -72,8 +78,14 @@ describe("full PDP copy (shared/product-facts.json → pdp)", () => {
       expect(p.faq.length).toBeGreaterThanOrEqual(3);
       expect(p.faq.length).toBeLessThanOrEqual(5);
       expect(p.safety).toMatch(/pregnan/i);
-      expect(p.safety).toMatch(/allerg/i);
-      expect(p.safety).toMatch(/healthcare professional/i);
+      if (f.id === "zhenoluten") {
+        expect(p.safety).toMatch(/individual intolerance to the components/i);
+        expect(p.safety).toMatch(/breastfeeding/i);
+        expect(p.safety).toMatch(/before use, consultation with a doctor is recommended/i);
+      } else {
+        expect(p.safety).toMatch(/allerg/i);
+        expect(p.safety).toMatch(/healthcare professional/i);
+      }
       expect(p.disclaimer).toMatch(/Food and Drug Administration/);
       expect(p.metaDescription.length).toBeGreaterThanOrEqual(150);
       expect(p.metaDescription.length).toBeLessThanOrEqual(160);
